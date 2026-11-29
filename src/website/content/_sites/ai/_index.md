@@ -26,30 +26,22 @@ navigation:
         title: http4k Pro
         url: https://http4k.org/pro
 features:
-    -   title: A Fake for<br>every provider
-        icon: testability
-        colour: green
-        description: "**OpenAI**, **Anthropic**, **Azure**, **Ollama**, **LM Studio** and **TypeSafe** all ship with an **in-memory Fake**. No API keys, no network, no token bill. Run them in a unit test or start them as a real server."
-    -   title: Deterministic<br>by design
-        icon: supportive
-        colour: blue
-        description: "Script the exact response your test needs with a **ChatCompletionGenerator** or **DecisionAnswerer**. Same input, same output, every run. No more flaky assertions on model whims."
-    -   title: Chaos<br>included
-        icon: footprint
-        colour: red
-        description: "Every Fake is **chaos-enabled**. Inject latency, errors and outages to prove your app copes when the model is slow or down - before production finds out for you."
     -   title: One<br>interface
         icon: support
         colour: indigo
         description: "**Chat**, **StreamingChat**, **ImageGeneration** and **Decide** are single-function interfaces. Swap providers without touching application code, and **avoid vendor lock-in**."
-    -   title: HTTP<br>transparency
-        icon: testability
-        colour: cyan
-        description: "Every client is an http4k **HttpHandler**. Plug in any http4k client to add **metrics**, **tracing** and **debugging** - nothing is hidden behind a framework."
-    -   title: Tiny<br>footprint
+    -   title: Deterministic<br>by design
         icon: supportive
-        colour: pink
-        description: "**Minimal dependencies** and **zero reflection**. Perfect for **serverless** and security-conscious deployments. Use it from http4k, or from any JVM application."
+        colour: blue
+        description: "Script the exact response your test needs with a **ChatCompletionGenerator** or **DecisionAnswerer**. Same input, same output, every run. No more flaky assertions on model whims."
+    -   title: A Fake for<br>every provider
+        icon: testability
+        colour: green
+        description: "**OpenAI**, **Anthropic**, **Azure**, **Ollama**, **LM Studio** and **TypeSafe** all ship with an **in-memory Fake**. No API keys, no network, no token bill. Run them in a unit test or start them as a real server."
+    -   title: Chaos<br>included
+        icon: footprint
+        colour: red
+        description: "Every Fake is **chaos-enabled**. Inject latency, errors and outages to prove your app copes when the model is slow or down - before production finds out for you."
     -   title: MCP<br>& A2A
         icon: footprint
         colour: violet
@@ -58,6 +50,14 @@ features:
         icon: support
         colour: orange
         description: "Add [Wiretap](https://wiretap.http4k.org/) **Intercept** to your tests for **OpenTelemetry** capture, **HTML reports** and **sequence diagrams** of every LLM, MCP and agent call."
+    -   title: HTTP<br>transparency
+        icon: testability
+        colour: cyan
+        description: "Every client is an http4k **HttpHandler**. Plug in any http4k client to add **metrics**, **tracing** and **debugging** - nothing is hidden behind a framework."
+    -   title: Tiny<br>footprint
+        icon: supportive
+        colour: pink
+        description: "**Minimal dependencies** and **zero reflection**. Perfect for **serverless** and security-conscious deployments. Use it from http4k, or from any JVM application."
 post_how_tos_partial: product/stack.html
 code_steps_title: From prompt to passing test
 code_steps_lede: "One tiny app, four steps. Every test below runs in milliseconds, offline, for free."
