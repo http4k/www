@@ -12,6 +12,7 @@
         <div class="product-hero__badges">
             <span class="product-hero__kicker">{{ if eq .Params.tier "pro" }}// HTTP4K PRO{{ else }}// HTTP4K{{ end }}</span>
             {{ if .Params.early_access }}<span class="chip-ink chip-ink--ea">Early Access</span>{{ end }}
+            {{ if .Params.coming_soon }}<span class="chip-ink chip-ink--ea">Coming Soon</span>{{ end }}
         </div>
         <h1 class="hero-title">{{ .Params.tagline }}</h1>
         <p class="hero-sub">{{ .Params.description | markdownify }}</p>
@@ -91,7 +92,7 @@
     </div>
     <p class="product-pricing__foot">All <a href="{{ "/pro" | absURL }}">http4k Pro</a> modules are also automatically included with the <a href="{{ "/enterprise" | absURL }}">Enterprise Edition</a>. Need bulk seats, team licensing, or custom terms? <a href="mailto:solutions@http4k.org">Get in touch</a>.</p>
 </section>
-{{ else if eq .Params.tier "pro" }}
+{{ else if or (eq .Params.tier "pro") .Params.email_form_id }}
 <section class="product-subscribe" id="subscribe">
     {{ if .Params.ee_included }}
     <h2>Included with http4k Enterprise Edition</h2>
