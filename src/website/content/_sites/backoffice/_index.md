@@ -48,17 +48,16 @@ features:
         icon: testability
         colour: red
         description: A standalone solution that works with your existing OpenAPI services, requiring no changes to your backend implementation.
-how_tos:
-    -   section: Integration with your infrastructure
-        steps:
-            -   description: Step 1 - Simply import the **http4k-backoffice** library to your Kotlin project and configure manual or **automatic service discovery**.
-                alt: Configure your Gateway
-            -   description: Step 2 - Define **access controls** with code-based whitelist/blacklist APIs for both developers and AI systems.
-                alt: Define access controls
-            -   description: Step 3 - Implement **custom extensions** through our simple notification auditing **connector APIs**.
-                alt: Implement extensions
-            -   description: Step 4 - Deploy to **your cloud environment** using your standard deployment process. **No SaaS, Cloud or Vendor lock-in**.
-                alt: Deploy to cloud
+code_steps_title: "Integration with your infrastructure"
+code_steps:
+    -   title: "Add the library"
+        description: "Import the **http4k-backoffice** library into your Kotlin project, and configure manual or **automatic service discovery**."
+    -   title: "Control access"
+        description: "Define **access controls** in code, with allow and deny lists for developers and AI systems."
+    -   title: "Extend it"
+        description: "Write **custom extensions** with the simple notification and auditing **connector APIs**."
+    -   title: "Deploy it"
+        description: "Deploy to **your own cloud** with your standard deployment process. **No SaaS, cloud or vendor lock-in**."
 large_image: backoffice-big.png
 email_form_id: c6f89bd51f
 ---

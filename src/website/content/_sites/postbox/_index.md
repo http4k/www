@@ -38,17 +38,24 @@ features:
       icon: support
       colour: blue
       description: "**Database transactions**, **retries with incremental backoff**, and a **claim-lease** model so concurrent processors never double-handle work."
-how_tos:
-    - section: Getting started with the Postbox module in http4k
-      steps:
-          - description: "Step 1 - To implement a Transactional Outbox, replace your HTTP client or handler with a **`PostboxHandlers` interceptor**. Requests are stored **transactionally** and returned as `202 Accepted`."
-            alt: Intercept requests
-          - description: "Step 2 - Create the storage with **`JdbcPostboxSchema.create(datasource)`** and wrap it in a **`PostboxTransactor`** for transactional processing."
-            alt: Set up transactional storage
-          - description: "Step 3 - Run **`ScheduledPostboxProcessing`** in the background to **claim** pending requests, process them with your `HttpHandler`, and store the responses."
-            alt: Process in the background
-          - description: "Step 4 - Serve the stored responses with the Postbox **status handler** - consume them immediately or later, with **idempotent** retries."
-            alt: Serve responses
+code_steps_title: "Getting started with Postbox"
+code_steps:
+    -   title: "Create the storage"
+        description: "Create the schema with **`JdbcPostboxSchema.create`**, and wrap the data source in a **`PostboxTransactor`**."
+        file: "Storage.kt"
+        code: "step1.kt"
+    -   title: "Intercept requests"
+        description: "Replace your HTTP client with a **`PostboxHandlers` interceptor**. Requests are stored **transactionally**, and the caller gets `202 Accepted`."
+        file: "Outbox.kt"
+        code: "step2.kt"
+    -   title: "Process in the background"
+        description: "Run **`ScheduledPostboxProcessing`** to **claim** pending requests, send them with your `HttpHandler`, and store the responses."
+        file: "Processing.kt"
+        code: "step3.kt"
+    -   title: "Serve the responses"
+        description: "Serve the stored responses with the Postbox **status handler** - now or later, with **idempotent** retries."
+        file: "Status.kt"
+        code: "step4.kt"
 pricing_table:
     id: prctbl_1UE8XuG47sNzv4yXUkK4Nmv7
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

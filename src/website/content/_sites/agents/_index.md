@@ -61,17 +61,26 @@ features:
         icon: testability
         colour: cyan
         description: "**OAuth**, **API keys**, **mTLS**, and **OpenID Connect** security schemes. First-class **tenant isolation** across tasks, storage, and routing."
-how_tos:
-    -   section: Build a complete AI agent system
-        steps:
-            -   description: "Define **MCP tools** and **A2A Agent Cards** with type-safe, testable functions - the building blocks of your agent system."
-                alt: Define agent capabilities
-            -   description: "Add **Wiretap Intercept** to your tests - one annotation for full OpenTelemetry capture with HTML reports. Use **@RegisterExtension** for multi-agent sequence diagrams."
-                alt: Test with Intercept
-            -   description: "Compose into production servers with **security**, **payments**, and **observability**. Wrap with **Wiretap()** for a full runtime console."
-                alt: Compose and deploy
-            -   description: "Connect agents via **A2A** for multi-agent collaboration. Gate premium tools with **X402/MPP** payments. Debug with **Claude** via Wiretap's MCP server."
-                alt: Connect and monetise
+code_steps_title: "Build a complete AI agent system"
+code_steps:
+    -   title: "Define tools and agents"
+        description: "Define **MCP tools** and **A2A Agent Cards** with type-safe, testable functions - the building blocks of your agent system."
+        file: "Capabilities.kt"
+        code: "step1.kt"
+    -   title: "Test with Intercept"
+        description: "Test the tool **in memory**. **Wiretap Intercept** captures every call as OpenTelemetry traces, with an HTML report."
+        file: "RecipeToolTest.kt"
+        code: "step2.kt"
+        status: "&#10003; Tests passed: 1 of 1"
+        status_kind: "pass"
+    -   title: "Compose for production"
+        description: "Compose the tools into a server with **OAuth security** and **X402 payments** on premium tools. Wrap it with **Wiretap()** for a full runtime console."
+        file: "Server.kt"
+        code: "step3.kt"
+    -   title: "Connect agents"
+        description: "Call other agents over **A2A**. The X402 client filter **pays automatically** when an agent asks for payment."
+        file: "ChefClient.kt"
+        code: "step4.kt"
 pricing_table:
     id: prctbl_1TDP7sG47sNzv4yXlmeptCzt
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

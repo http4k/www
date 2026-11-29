@@ -55,21 +55,29 @@ features:
         icon: testability
         colour: red
         description: "Home dashboard with **live stats**, **latency distribution**, traffic timeline charts, and JVM metrics. **Built-in HTTP client** for ad-hoc requests and embedded **Swagger UI** for your OpenAPI spec."
-how_tos:
-    -   section: Four ways to Wiretap
-        steps:
-            -   description: "**@ExtendWith(Intercept::class)** on any test class - OpenTelemetry data captured automatically, Gantt-style HTML report on failure. That's it."
-                image: wiretap-intercept.webp
-                alt: Add Intercept to your tests
-            -   description: "**@RegisterExtension** with your app factory - full in-memory HTTP testing with traffic capture and multi-service sequence diagrams."
-                image: wiretap-traffic.webp
-                alt: Register extension for in-memory testing
-            -   description: "Wrap your **HttpHandler** with **Wiretap()** - one function call adds the full console to your running app on the same port."
-                image: wiretap-launch.webp
-                alt: Wrap your app with Wiretap
-            -   description: "Connect **Claude Code** or any MCP client to **/_wiretap/mcp** for AI-assisted debugging and chaos testing."
-                image: wiretap-claude.webp
-                alt: Connect an MCP client
+code_steps_title: "Four ways to Wiretap"
+code_steps:
+    -   title: "Intercept your tests"
+        description: "Add **@ExtendWith(Intercept::class)** to any test class. Wiretap captures the OpenTelemetry data, and writes a Gantt-style HTML report on failure. That's it."
+        file: "OtelCaptureTest.kt"
+        code: "step1.kt"
+        status: "&#10003; Tests passed: 1 of 1"
+        status_kind: "pass"
+    -   title: "Capture the traffic"
+        description: "**@RegisterExtension** with your app factory gives full in-memory HTTP testing, with traffic capture and sequence diagrams across services."
+        file: "TrafficCaptureTest.kt"
+        code: "step2.kt"
+        status: "&#10003; Tests passed: 1 of 1"
+        status_kind: "pass"
+    -   title: "Add the console"
+        description: "Wrap your **HttpHandler** with **Wiretap()**. One function call adds the full console to your running app."
+        file: "Main.kt"
+        code: "step3.kt"
+    -   title: "Ask Claude"
+        description: "Connect **Claude Code** or any MCP client to **/_wiretap/mcp** for AI-assisted debugging and chaos testing."
+        file: "Claude Code"
+        image: "wiretap-claude.webp"
+        alt: "Claude Code connected to the Wiretap MCP server"
 showcase:
     -   title: Intercept JUnit Reports
         tabs:

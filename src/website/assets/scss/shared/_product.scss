@@ -21,14 +21,6 @@
 .product-feature h4 { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.25; }
 .product-feature p { font-size: 0.9rem; line-height: 1.55; color: var(--text-muted); margin: 0; }
 
-.product-howto + .product-howto { margin-top: 24px; }
-.product-howto__title { font-size: var(--fs-h2); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 28px; }
-.product-steps { gap: 28px; }
-.product-step p { font-size: 1rem; line-height: 1.6; color: var(--text-muted); margin: 0 0 14px; }
-.product-step img { width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--border); }
-.product-howto__cta { margin-top: 28px; display: flex; align-items: center; gap: 20px; justify-content: center; background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px 28px; }
-.product-howto__cta img { height: 56px; }
-.product-howto__cta p { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--ink); }
 .product-large-image { display: flex; justify-content: center; margin-top: 28px; }
 .product-large-image img { max-width: 70%; border-radius: var(--radius-lg); border: 1px solid var(--border); }
 
@@ -73,19 +65,27 @@
 .code-step__text h3 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); margin: 0 0 10px; }
 .code-step__text p { font-size: 1.05rem; line-height: 1.6; color: var(--text-muted); margin: 0; }
 .code-step__text code { font-family: var(--font-mono); font-size: 0.88em; color: var(--ink); background: var(--off-white); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
-.code-window { margin: 0; background: #1E1F22; border: 1px solid #2B2D30; border-radius: var(--radius-xl); overflow: hidden; box-shadow: 0 30px 60px -30px rgba(11, 22, 34, 0.55), 0 10px 24px -12px rgba(11, 22, 34, 0.25); }
-.code-window img { display: block; width: 100%; height: auto; }
-.code-window__bar { display: flex; align-items: center; gap: 18px; height: 40px; padding: 0 16px; background: #2B2D30; }
-.code-window__dots { display: flex; gap: 7px; }
-.code-window__dots i { width: 11px; height: 11px; border-radius: 50%; background: #FF5F57; }
-.code-window__dots i:nth-child(2) { background: #FEBC2E; }
-.code-window__dots i:nth-child(3) { background: #28C840; }
-.code-window__tab { display: inline-flex; align-items: center; gap: 8px; align-self: flex-end; height: 32px; padding: 0 14px; background: #1E1F22; border-radius: 8px 8px 0 0; font-family: var(--font-mono); font-size: 12.5px; color: #DFE1E5; }
-.code-window__tab::before { content: ""; width: 11px; height: 11px; background: linear-gradient(135deg, #E44857, #C711E1 50%, #7F52FF); clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%); }
-.code-window__status { display: flex; align-items: center; gap: 8px; padding: 10px 18px; border-top: 1px solid #2B2D30; font-family: var(--font-mono); font-size: 12.5px; color: #9DA0A8; }
-.code-window__status p { margin: 0; }
-.code-window__status--pass { color: #5FB865; background: rgba(95, 184, 101, 0.08); }
-.code-window__status--info { color: var(--blue); background: rgba(97, 192, 255, 0.06); }
+.code-step__card { margin: 0; }
+.code-card__lead { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.code-card__tag { text-align: right; }
+.code-card__tag p { margin: 0; }
+.code-card__shot { display: block; width: 100%; height: auto; }
+.code-step__card .code-card__body { position: relative; }
+.code-card .highlight pre { margin: 0; padding: 0; background: none; }
+.code-card .copy-button.fs-2 { position: absolute; top: 14px; right: 14px; font-size: 1rem !important; line-height: 1; color: #5E7387; }
+.code-card .copy-button:hover { color: #C7D3E0; }
+.code-card .chroma :is(.k, .kc, .kd, .kn, .kp, .kr) { color: var(--blue); }
+.code-card .chroma :is(.kt, .nc, .nd, .nn) { color: #E2B36B; }
+.code-card .chroma :is(.s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .sx, .dl) { color: #7FD08A; }
+.code-card .chroma .si { color: #C7D3E0; }
+.code-card .chroma :is(.c, .c1, .ch, .cm, .cs) { color: #5E7387; }
+.code-card .chroma :is(.m, .mb, .mf, .mh, .mi, .il, .mo) { color: #D98E73; }
+.code-steps__group { margin: 48px 0 0; text-align: center; font-size: var(--fs-h3); font-weight: 700; color: var(--ink); }
+.code-step--text { grid-template-columns: minmax(0, 1fr); }
+.code-step--text .code-step__text { max-width: 760px; }
+.code-steps__cta { margin-top: 40px; display: flex; align-items: center; gap: 20px; justify-content: center; background: var(--off-white); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px 28px; }
+.code-steps__cta img { height: 56px; }
+.code-steps__cta p { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--ink); }
 
 // AI stack (partials/product/stack.html): layered architecture of copyable module chips + a cross-cutting rail.
 .ai-stack { position: relative; overflow: hidden; background: var(--ink); color: var(--text-on-ink); }

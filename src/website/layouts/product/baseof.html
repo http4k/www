@@ -50,32 +50,7 @@
 
 {{ if .Params.post_features_partial }}{{ partial .Params.post_features_partial . }}{{ end }}
 
-{{ if .Params.how_tos }}
-<section class="section-rail">
-    {{ range .Params.how_tos }}
-    <div class="product-howto">
-        <h2 class="product-howto__title">{{ .section }}</h2>
-        <div class="card-grid card-grid--2 product-steps">
-            {{ range $index, $element := .steps }}
-            <div class="product-step">
-                <p>{{ $element.description | markdownify }}</p>
-                {{ with $.Resources.GetMatch $element.image }}<img src="{{ .RelPermalink }}" alt="{{ $element.alt }}">{{ end }}
-            </div>
-            {{ end }}
-        </div>
-        {{ if .cta }}
-        <div class="product-howto__cta">
-            {{ with $.Resources.GetMatch $.Params.cta_image }}<img src="{{ .RelPermalink }}" alt="{{ $.Params.title }}">{{ end }}
-            <p>{{ .cta | markdownify }}</p>
-        </div>
-        {{ end }}
-    </div>
-    {{ end }}
-    {{ with .Resources.GetMatch .Params.large_image }}
-    <div class="product-large-image"><img src="{{ .RelPermalink }}" alt="{{ $.Params.title }}"></div>
-    {{ end }}
-</section>
-{{ end }}
+{{ partial "product/code_steps.html" . }}
 
 {{ partial "product/showcase.html" . }}
 

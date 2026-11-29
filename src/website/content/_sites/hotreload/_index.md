@@ -38,15 +38,16 @@ features:
       icon: support
       colour: blue
       description: Use the Gradle integration (including multi-project support) or extend it to leverage your existing building tools.
-how_tos:
-    - section: Set it up in two easy steps
-      steps:
-          - description: Step 1 - Create the **factory class**
-            image: hotreload-step1.png
-            alt: Create your factory class
-          - description: Step 2 - **Jus run it** with the HotReloadServer
-            image: hotreload-step2.png
-            alt: Run it with the HotReloadServer
+code_steps_title: "Set it up in two easy steps"
+code_steps:
+    -   title: "Make it reloadable"
+        description: "Create a **factory class** that builds your app."
+        file: "ExampleHttpApp.kt"
+        code: "step1.kt"
+    -   title: "Run it"
+        description: "**Run it** with the HotReloadServer. It compiles and reloads your app when your code changes."
+        file: "Main.kt"
+        code: "step2.kt"
 pricing_table:
     id: prctbl_1TEEK2G47sNzv4yXswGXeFeT
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

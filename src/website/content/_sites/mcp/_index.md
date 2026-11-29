@@ -56,22 +56,26 @@ features:
       icon: testability
       colour: red
       description: "Build your own **AI agents** with pure Kotlin MCP protocol clients. Plug any **A2A agent** straight into **Claude Desktop**, **Cursor**, or any MCP client via the provided bridge."
-how_tos:
-    - section: Getting started with MCP in http4k
-      steps:
-          - description: Step 1 - Define **typesafe** MCP tools and capabilities using **simple**, **testable** functions
-            image: mcp-tool.png
-            alt: Defining MCP tools
-          - description: Step 2 - Integrate MCP by **composing capabilities**, with **Capability Packs**, add **security** into a **lightweight** server
-            image: mcp_server.webp
-            alt: Creating an MCP server
-          - description: Step 3 - Integrate your AI-powered MCP Server or MCP App with **Claude Desktop** as a standard MCP connector 
-            image: mcp_app.webp
-            alt: Using Claude with an MCP server
-          - description: Step 4 - Access your MCP server from other agents using our **pure Kotlin MCP Client**
-            image: mcp_client.webp
-            alt: Inter-agent communication
-      cta: Ready to build? Start experimenting with MCP Servers and Apps at the [http4k toolbox](https://toolbox.http4k.org)
+code_steps_title: "Getting started with MCP"
+code_steps_cta: "Ready to build? Start experimenting with MCP Servers and Apps at the [http4k toolbox](https://toolbox.http4k.org)"
+code_steps:
+    -   title: "Define a tool"
+        description: "Define **typesafe** MCP tools and capabilities with **simple**, **testable** functions."
+        file: "WeatherTool.kt"
+        code: "step1.kt"
+    -   title: "Serve it"
+        description: "Compose capabilities into a **lightweight** server, with **security** built in."
+        file: "McpServer.kt"
+        code: "step2.kt"
+    -   title: "Use it from Claude"
+        description: "Connect your MCP Server or MCP App to **Claude Desktop** as a standard MCP connector."
+        image: "mcp_app.webp"
+        frame: "none"
+        alt: "Using Claude with an MCP server"
+    -   title: "Call it from code"
+        description: "Call your MCP server from other agents with the **pure Kotlin MCP Client**."
+        file: "McpClient.kt"
+        code: "step4.kt"
 pricing_table:
     id: prctbl_1TDPvYG47sNzv4yXs9cSnAlN
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

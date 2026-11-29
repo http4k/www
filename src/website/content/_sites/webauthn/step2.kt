@@ -7,10 +7,10 @@ import org.http4k.core.then
 import org.http4k.routing.bind
 import org.http4k.routing.routes
 
-
-    val app = routes(
-        "/passkeys" bind noPasswordRequired.routes,
-        "/account" bind GET to noPasswordRequired.authFilter.then { Response(OK).body("members only") },
-        "/logout" bind GET to noPasswordRequired.logout,
-        "/" bind GET to { Response(OK).body("public home") }
-    )
+val app = routes(
+    "/passkeys" bind passkeys.routes,
+    "/account" bind GET to passkeys.authFilter
+        .then { Response(OK).body("members only") },
+    "/logout" bind GET to passkeys.logout,
+    "/" bind GET to { Response(OK).body("public home") }
+)

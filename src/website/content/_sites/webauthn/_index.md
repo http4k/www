@@ -36,21 +36,26 @@ features:
         icon: supportive
         colour: orange
         description: "Ships with **InsecurePasskeyVerifier**, **InMemoryPasskeyPersistence**, and a fake authenticator so you can drive the entire passkey flow in fast, **out-of-container** tests - the http4k way."
-how_tos:
-    -   section: "Passkeys, start to finish"
-        steps:
-            -   description: "**Instantiate** - provide a verifier, credential store, session strategy and choose a user mode. That's the whole setup."
-                alt: Instantiate Passkeys
-                image: webauthn-step1.webp
-            -   description: "**Mount** the pre-wired registration & authentication routes into your app, and use a filter to protect resources."
-                alt: Mount the passkey routes
-                image: webauthn-step2.webp
-            -   description: "**Register** - the browser prompts the user to create a passkey with their fingerprint, face, or device PIN."
-                alt: Passkey registration prompt
-                image: webauthn-step3.webp
-            -   description: "**Sign in** - one tap. The user authenticates with the passkey and your server establishes the session."
-                alt: Passkey sign-in prompt
-                image: webauthn-step4.webp
+code_steps_title: "Passkeys, start to finish"
+code_steps:
+    -   title: "Create your passkeys"
+        description: "Give it a verifier, a credential store and a session strategy, and choose a user mode. That's the whole setup."
+        file: "Passkeys.kt"
+        code: "step1.kt"
+    -   title: "Mount the routes"
+        description: "**Mount** the ready-made registration and sign-in routes in your app, and protect resources with a filter."
+        file: "App.kt"
+        code: "step2.kt"
+    -   title: "Register"
+        description: "The browser prompts the user to create a passkey with their fingerprint, face or device PIN."
+        file: "localhost:8080"
+        image: "webauthn-step3.webp"
+        alt: "Passkey registration prompt"
+    -   title: "Sign in"
+        description: "One tap. The user signs in with the passkey, and your server starts the session."
+        file: "localhost:8080"
+        image: "webauthn-step4.webp"
+        alt: "Passkey sign-in prompt"
 pricing_table:
     id: prctbl_1TnFtlG47sNzv4yX7yZwnkHx
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

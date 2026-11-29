@@ -58,17 +58,26 @@ features:
         icon: testability
         colour: red
         description: "**(Coming soon)** Reliable message delivery with **database consistency**. Ensure payment events, notifications, and downstream messages are **never lost**, even when services fail."
-how_tos:
-    -   section: Getting started with Internet Payments
-        steps:
-            -   description: "Add the X402 or MPP dependency. **Protect a server endpoint** with a payment filter - one line wrapping your handler."
-                alt: Add payment filter
-            -   description: "Add the **client filter** to automatically handle 402 responses. Your client signs payment challenges and **retries transparently**."
-                alt: Add client filter
-            -   description: "Use **X402Security** or **MppSecurity** for per-route payment protection in your http4k **routing DSL**."
-                alt: Route-level security
-            -   description: "Test everything **in-memory** using the built-in **FakeX402Facilitator**. No real transactions, no external services, full-speed tests."
-                alt: Test with fakes
+code_steps_title: "Getting started with Internet Payments"
+code_steps:
+    -   title: "Protect an endpoint"
+        description: "Add the X402 or MPP dependency, and wrap your handler in a **payment filter**."
+        file: "PremiumServer.kt"
+        code: "step1.kt"
+    -   title: "Pay automatically"
+        description: "Add the **client filter**. On a 402 response it signs the payment challenge and **retries transparently**."
+        file: "PayingClient.kt"
+        code: "step2.kt"
+    -   title: "Protect single routes"
+        description: "Use **X402Security** or **MppSecurity** to protect single routes in the http4k **routing DSL**."
+        file: "Routes.kt"
+        code: "step3.kt"
+    -   title: "Test with fakes"
+        description: "Test everything **in memory** with the built-in **FakeX402Facilitator**. No real transactions, no external services, full-speed tests."
+        file: "PremiumContentTest.kt"
+        code: "step4.kt"
+        status: "&#10003; Tests passed: 2 of 2"
+        status_kind: "pass"
 pricing_table:
     id: prctbl_1TDOnIG47sNzv4yXxEeW5RRv
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

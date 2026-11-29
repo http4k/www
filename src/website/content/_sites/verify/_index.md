@@ -39,13 +39,18 @@ features:
         icon: supportive
         colour: orange
         description: "Works seamlessly through **Artifactory**, **Nexus**, or any repository manager proxying **maven.http4k.org**. Fits into your existing infrastructure with no changes."
-how_tos:
-    -   section: "One line. That's it."
-        steps:
-            -   description: "**Step 1** - Apply the Verify plugin to your build. Every http4k dependency is now verified before compilation."
-                image: verify-install.webp
-                alt: Apply the plugin
-            -   description: "**Step 2** - On first build, all artifact signatures are verified and cached. Subsequent builds have zero overhead."
-                image: verify-run.webp
-                alt: Verification output
+code_steps_title: "One line. That's it."
+code_steps:
+    -   title: "Apply the plugin"
+        description: "Apply the Verify plugin to your build. Every http4k dependency is now verified before compilation."
+        file: "build.gradle.kts"
+        snippet: |
+            plugins {
+                id("org.http4k.verify") version "6.40.0.0"
+            }
+    -   title: "Build"
+        description: "On the first build, every artifact signature is verified and cached. Later builds have zero overhead."
+        image: "verify-run.webp"
+        frame: "none"
+        alt: "Verification output"
 ---

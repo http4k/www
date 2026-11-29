@@ -55,25 +55,25 @@ features:
       icon: testability
       colour: cyan
       description: "Built-in **Wiretap** support for A2A servers. **Intercept** JUnit extension. **Wiretap Console** for live **traffic monitoring** and **OpenTelemetry tracing** across agent interactions."
-how_tos:
-    - section: Getting started with Agent2Agent in http4k
-      steps:
-          - description: "Step 1 - Define agent capabilities with **type-safe Agent Cards** and **Skills**"
-            kotlin_file: step1.kt
-            alt: Define Agent Cards
-            image: a2a-step1.webp
-          - description: "Step 2 - Handle tasks and messages with **pure**, **testable** functions"
-            kotlin_file: step2.kt
-            alt: Handle tasks
-            image: a2a-step2.webp
-          - description: "Step 3 - Test **in-memory** - no server, no ports, no flaky CI"
-            kotlin_file: step3.kt
-            alt: Test in-memory
-            image: a2a-step3.webp
-          - description: "Step 4 - Connect to other agents using the **pure Kotlin A2A Client**"
-            kotlin_file: step4.kt
-            image: a2a-step4.webp
-            alt: Connect to agents
+code_steps_title: "Getting started with Agent2Agent"
+code_steps:
+    -   title: "Describe your agent"
+        description: "Define what your agent can do with **type-safe Agent Cards** and **Skills**."
+        file: "AgentCard.kt"
+        code: "step1.kt"
+    -   title: "Handle messages"
+        description: "Handle tasks and messages with **pure**, **testable** functions."
+        file: "MessageHandler.kt"
+        code: "step2.kt"
+    -   title: "Test it in memory"
+        description: "Talk to your agent **in memory** - no server, no ports, no flaky CI."
+        file: "AgentTest.kt"
+        code: "step3.kt"
+        status: "&#8644; No server, no ports"
+    -   title: "Talk to other agents"
+        description: "Connect to other agents with the **pure Kotlin A2A Client**."
+        file: "Client.kt"
+        code: "step4.kt"
 pricing_table:
     id: prctbl_1TTTrDG47sNzv4yXHvLYP1Yr
     key: pk_live_51QVe22G47sNzv4yXpAdUo8zZKsS97wLXlkTOBr6WILnYRIm3UYQ1WhMwz3azZMoTRnUzOwebV1m5E4FDicDtGUaG001uo16uL0

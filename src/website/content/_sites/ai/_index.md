@@ -58,7 +58,6 @@ features:
         icon: support
         colour: orange
         description: "Add [Wiretap](https://wiretap.http4k.org/) **Intercept** to your tests for **OpenTelemetry** capture, **HTML reports** and **sequence diagrams** of every LLM, MCP and agent call."
-post_features_partial: product/code_steps.html
 post_how_tos_partial: product/stack.html
 code_steps_title: From prompt to passing test
 code_steps_lede: "One tiny app, four steps. Every test below runs in milliseconds, offline, for free."
@@ -66,28 +65,28 @@ code_steps:
     -   title: Code against Chat
         description: "One function, one request, one result. Your app does not know which model is behind it, and it has a **fallback** for when the model fails."
         file: Sommelier.kt
-        image: ai-step1.webp
+        code: step1.kt
         alt: A Sommelier app that codes against the Chat interface
     -   title: Test with a Fake
         description: "Plug in **FakeOpenAI**. The `Echo` generator makes every response **deterministic**. No network, no API key, no tokens."
         file: SommelierTest.kt
-        image: ai-step2.webp
+        code: step2.kt
         alt: Testing the Sommelier against FakeOpenAI
         status: "&#10003; Tests passed: 1 of 1"
         status_kind: pass
     -   title: Break it on purpose
         description: "Switch on **chaos**. One line takes the model down, so you can **prove** that the fallback works - before production does it for you."
         file: SommelierChaosTest.kt
-        image: ai-step3.webp
+        code: step3.kt
         alt: Testing the fallback with a chaotic FakeOpenAI
         status: "&#10003; Tests passed: 1 of 1"
         status_kind: pass
     -   title: Go live with any model
         description: "Swap in **Anthropic**, or any other provider. The same code, with **OpenTelemetry** tracing on every LLM call."
         file: Production.kt
-        image: ai-step4.webp
+        code: step4.kt
         alt: Running the Sommelier against Anthropic in production
-        status: "&#8644; Every LLM call traced with OpenTelemetry"
+        status: "&#8644; Traced with OpenTelemetry"
 stack:
     title: The http4k AI stack
     lede: "From the HTTP wire to multi-agent systems, every layer is a plain function. Every layer is testable. Take only the layers you need."

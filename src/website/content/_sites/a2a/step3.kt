@@ -7,9 +7,10 @@ import org.http4k.ai.a2a.model.MessageId
 import org.http4k.ai.a2a.model.Part.Text
 import org.http4k.routing.a2aJsonRpc
 
+val server = a2aJsonRpc(recipeAgent, messageHandler = handler)
 
-val server = a2aJsonRpc(agentCard, messageHandler = handler)
 val testClient = server.testA2AJsonRpcClient()
-val response = testClient.message(
+
+val testReply = testClient.message(
     Message(MessageId.random(), ROLE_USER, listOf(Text("Find pasta recipes")))
 )
