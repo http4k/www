@@ -1,0 +1,30 @@
+{{ with .Params.code_steps }}
+<section class="code-steps">
+    <div class="section-rail">
+        <div class="section-head section-head--center">
+            <div class="eyebrow">// HOW IT WORKS</div>
+            <h2 class="section-h2">{{ $.Params.code_steps_title }}</h2>
+            {{ with $.Params.code_steps_lede }}<p class="section-lede">{{ . | markdownify }}</p>{{ end }}
+        </div>
+        <ol class="code-steps__list">
+            {{ range $i, $s := . }}
+            <li class="code-step">
+                <div class="code-step__text">
+                    <span class="code-step__num">{{ printf "%02d" (add $i 1) }}</span>
+                    <h3>{{ $s.title }}</h3>
+                    <p>{{ $s.description | markdownify }}</p>
+                </div>
+                <figure class="code-window">
+                    <div class="code-window__bar">
+                        <span class="code-window__dots"><i></i><i></i><i></i></span>
+                        <span class="code-window__tab">{{ $s.file }}</span>
+                    </div>
+                    {{ with $.Resources.GetMatch $s.image }}<img src="{{ .RelPermalink }}" width="{{ div .Width 2 }}" height="{{ div .Height 2 }}" alt="{{ $s.alt }}" loading="lazy">{{ end }}
+                    {{ with $s.status }}<figcaption class="code-window__status code-window__status--{{ $s.status_kind | default "info" }}">{{ . | markdownify }}</figcaption>{{ end }}
+                </figure>
+            </li>
+            {{ end }}
+        </ol>
+    </div>
+</section>
+{{ end }}

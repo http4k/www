@@ -1,0 +1,82 @@
+{{ define "partials/product/stack-chip.html" }}
+<span class="stack-chip-pair">
+    {{- if .m.name }}
+    <button type="button" class="stack-chip" data-copy='{{ if .m.test }}testImplementation{{ else }}implementation{{ end }}("{{ .group }}:{{ .m.name }}")'>{{ .m.label }}</button>
+    {{- else }}
+    <span class="stack-chip stack-chip--static">{{ .m.label }}</span>
+    {{- end }}
+    {{- if .m.fake }}<button type="button" class="stack-chip stack-chip--fake" data-copy='testImplementation("{{ .group }}:{{ .m.name }}-fake")'>+fake</button>{{ end -}}
+</span>
+{{ end }}
+{{ with .Params.stack }}
+<section class="ai-stack" id="modules">
+    <div class="ink-hero__glow"></div>
+    <div class="section-rail">
+        <div class="section-head section-head--center">
+            <div class="eyebrow">// THE STACK</div>
+            <h2 class="section-h2">{{ .title }}</h2>
+            <p class="section-lede">{{ .lede | markdownify }}</p>
+        </div>
+        <div class="ai-stack__grid">
+            {{ $count := len .layers }}
+            {{ with .tests }}
+            <div class="stack-tests-blob" style="grid-row: 1 / {{ add $count 2 }}"></div>
+            <div class="stack-tests-head">
+                <span class="stack-layer__kicker">{{ upper .kicker }}</span>
+                <h3>{{ .title }}</h3>
+            </div>
+            {{ end }}
+            {{ with .here }}<div class="stack-here" style="--step: {{ $count }}"><span class="stack-here__pill"><span class="stack-here__pin"></span>{{ upper . }}<span class="stack-here__arrow">&darr;</span></span></div>{{ end }}
+            {{ range $i, $l := .layers }}
+            <div class="stack-layer stack-layer--{{ .colour }}{{ if .cap }} stack-layer--cap{{ end }}" style="--step: {{ sub (sub $count 1) $i }}; grid-row: {{ add $i 2 }}">
+                <div class="stack-layer__intro">
+                    {{ if or .kicker .tier }}
+                    <div class="stack-layer__head">
+                        {{ with .kicker }}<span class="stack-layer__kicker">{{ upper . }}</span>{{ end }}
+                        {{ with .tier }}<span class="stack-tier stack-tier--{{ . }}">{{ if eq . "pro" }}PRO{{ else }}OPEN SOURCE{{ end }}</span>{{ end }}
+                    </div>
+                    {{ end }}
+                    <h3>{{ .name }}</h3>
+                    <p>{{ .description | markdownify }}</p>
+                    {{ with .interfaces }}<div class="stack-layer__ifaces">{{ range . }}<code>{{ . }}</code>{{ end }}</div>{{ end }}
+                </div>
+                {{ with .groups }}
+                <div class="stack-layer__groups">
+                    {{ range . }}
+                    {{ $grp := . }}
+                    <div class="stack-group">
+                        {{ with .title }}<span class="stack-group__title">{{ . }}</span>{{ end }}
+                        <div class="stack-group__chips">
+                            {{ range .modules }}{{ partial "product/stack-chip.html" (dict "group" $grp.group "m" .) }}{{ end }}
+                        </div>
+                    </div>
+                    {{ end }}
+                </div>
+                {{ end }}
+            </div>
+            {{ with .test }}
+            <div class="stack-test stack-test--{{ $l.colour }}" style="grid-row: {{ add $i 2 }}">
+                <span class="stack-test__title">{{ .title }}</span>
+                <p>{{ .description | markdownify }}</p>
+                {{ with .module }}{{ partial "product/stack-chip.html" (dict "group" .group "m" .) }}{{ end }}
+            </div>
+            {{ end }}
+            {{ end }}
+        </div>
+        {{ with .cta }}<div class="ai-stack__cta">{{ . | markdownify }}</div>{{ end }}
+    </div>
+</section>
+<script>
+(function () {
+    document.querySelectorAll(".stack-chip[data-copy]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(chip.dataset.copy).then(function () {
+                chip.classList.add("copied");
+                setTimeout(function () { chip.classList.remove("copied"); }, 1400);
+            });
+        });
+    });
+})();
+</script>
+{{ end }}
