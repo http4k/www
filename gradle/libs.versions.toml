@@ -233,6 +233,7 @@ http4k-testing-webdriver = { module = "org.http4k:http4k-testing-webdriver" }
 http4k-testing-webdriver-datastar = { module = "org.http4k:http4k-testing-webdriver-datastar" }
 http4k-tools-hotreload = { module = "org.http4k.pro:http4k-tools-hotreload" }
 http4k-tools-trafficcapture = { module = "org.http4k:http4k-tools-traffic-capture" }
+http4k-validation = { module = "org.http4k:http4k-validation" }
 http4k-web-datastar = { module = "org.http4k:http4k-web-datastar" }
 http4k-web-htmx = { module = "org.http4k:http4k-web-htmx" }
 http4k-webhook = { module = "org.http4k:http4k-webhook" }

@@ -67,6 +67,7 @@ dependencies {
     testImplementation(platform(libs.forkhandles.bom))
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.http4k.core)
+    testImplementation(libs.http4k.validation)
     testImplementation(libs.http4k.incubator)
     testImplementation(libs.http4k.postbox)
     testImplementation(libs.bundles.http4k.ai)
