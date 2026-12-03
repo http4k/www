@@ -46,7 +46,7 @@ code_steps:
         file: "build.gradle.kts"
         snippet: |
             plugins {
-                id("org.http4k.verify") version "6.40.0.0"
+                id("org.http4k.verify") version "6.67.0.0-ee"
             }
     -   title: "Build"
         description: "On the first build, every artifact signature is verified and cached. Later builds have zero overhead."
