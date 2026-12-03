@@ -23,6 +23,6 @@ standalone under the [http4k Commercial License](/commercial-license/), or come 
 <div class="callout-orange">
     <span class="callout-orange__lead">Looking for supply-chain verification?</span>
     <span><a href="https://verify.http4k.org">http4k Verify</a> brings build-time artifact verification and
-    supply-chain tooling - signed artifacts, SBOMs and SLSA provenance, checked before your code compiles - and
+    supply-chain tooling - signed artifacts, SBOMs, CBOMs and SLSA provenance, checked before your code compiles - and
     comes with the <a href="/enterprise/">http4k Enterprise</a> subscription.</span>
 </div>

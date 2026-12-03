@@ -8,7 +8,7 @@
 | http4k Pro modules | - | [Details](/pro) |
 | Priority updates | - | Security patches, bug fixes |
 | Guaranteed support term | - | up to 24 months |
-| Supply chain security | - | SLSA L2/L3, SBOMs, cosign |
+| Supply chain security | - | SLSA L2/L3, SBOMs, CBOMs, cosign |
 | Build-time verification | - | [Custom plugin](https://verify.http4k.org) |
 | License reporting | - | Signed, per module |
 

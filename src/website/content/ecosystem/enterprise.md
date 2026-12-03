@@ -11,7 +11,7 @@ The http4k Enterprise ecosystem provides the infrastructure and tooling that org
 
 ## What's Included
 
-- **[Enterprise Repository](/ecosystem/enterprise/reference/repository/)** - Authenticated Maven repository at [maven.http4k.org](https://maven.http4k.org) delivering all http4k artifacts with cryptographically signed provenance, CycloneDX SBOMs, and license compliance reports. Setup guides for Gradle, Maven, Artifactory, and Nexus.
+- **[Enterprise Repository](/ecosystem/enterprise/reference/repository/)** - Authenticated Maven repository at [maven.http4k.org](https://maven.http4k.org) delivering all http4k artifacts with cryptographically signed provenance, CycloneDX SBOMs and CBOMs, and license compliance reports. Setup guides for Gradle, Maven, Artifactory, and Nexus.
 
 - **[Verify Plugin](/ecosystem/enterprise/reference/verify/)** - Gradle plugin for automatic build-time verification of all http4k artifact signatures. Exports verification artifacts for independent inspection and generates attestation reports.
 

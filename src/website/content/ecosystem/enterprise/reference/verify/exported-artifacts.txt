@@ -7,6 +7,8 @@ build/http4k-verify/
             http4k-core-0.0.0.0-jar-sigstore.json
             http4k-core-0.0.0.0-cyclonedx.json
             http4k-core-0.0.0.0-cyclonedx-sigstore.json
+            http4k-core-0.0.0.0-cbom.json
+            http4k-core-0.0.0.0-cbom-sigstore.json
             http4k-core-0.0.0.0-provenance.json
             http4k-core-0.0.0.0-provenance-sigstore.json
             http4k-core-0.0.0.0-license-report.json

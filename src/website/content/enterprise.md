@@ -10,7 +10,7 @@ highlights:
         description: Guaranteed security and critical updates for the LTS stable release channel, including source access, allowing you to focus on feature delivery.
         icon: "/images/footprint.svg"
     -   title: Supply chain security
-        description: SLSA Level 2 provenance, signed SBOMs, signed per-module licence reports and cosign signatures for every artifact, verified at build time with [http4k Verify](https://verify.http4k.org).
+        description: SLSA Level 2 provenance, signed SBOMs and CBOMs, signed per-module licence reports and cosign signatures for every artifact, verified at build time with [http4k Verify](https://verify.http4k.org).
         icon: "/images/extendable.svg"
     -   title: Know before it's public
         description: Advance notice of vulnerabilities in http4k as soon as we confirm them, ahead of public disclosure - giving teams time to assess exposure and plan remediation.
@@ -27,7 +27,7 @@ highlights:
 faq:
     -   question: "What evidence do we receive with each artifact?"
         answer: >-
-            Every artifact in the http4k Enterprise Repository ships with an SBOM, build provenance,
+            Every artifact in the http4k Enterprise Repository ships with an SBOM, a CBOM, build provenance,
             a signed licence report and cosign signatures. None of it is published to Maven Central,
             which carries PGP signatures only. The
             [supply chain security](/supply-chain-security/) page has the detail.

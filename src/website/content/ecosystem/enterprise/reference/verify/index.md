@@ -8,7 +8,7 @@ title: "Verify"
 description: Gradle plugin for automatic verification of http4k artifact signatures, with exported artifacts and attestation reports
 ---
 
-The **http4k Verify** plugin automatically verifies cosign signatures on every http4k dependency before your code compiles. It covers JARs, CycloneDX SBOMs, SLSA provenance attestations, and license compliance reports - and exports all verification artifacts to your project for independent inspection and attestation.
+The **http4k Verify** plugin automatically verifies cosign signatures on every http4k dependency before your code compiles. It covers JARs, CycloneDX SBOMs, CycloneDX CBOMs, SLSA provenance attestations, and license compliance reports - and exports all verification artifacts to your project for independent inspection and attestation.
 
 ### Installation (Gradle)
 
@@ -64,6 +64,8 @@ For each http4k module, the following are exported:
 - **`-jar-sigstore.json`** - Cosign signature bundle for the JAR
 - **`-cyclonedx.json`** - CycloneDX SBOM listing all dependencies
 - **`-cyclonedx-sigstore.json`** - Cosign signature bundle for the SBOM
+- **`-cbom.json`** - CycloneDX CBOM listing the module's cryptography
+- **`-cbom-sigstore.json`** - Cosign signature bundle for the CBOM
 - **`-provenance.json`** - SLSA Build L2 provenance attestation
 - **`-provenance-sigstore.json`** - Cosign signature bundle for the provenance
 - **`-license-report.json`** - Curated license compliance report
@@ -120,11 +122,15 @@ All verification artifacts can also be verified manually using [Cosign](https://
 
 {{< shell file="verify-sbom.sh" >}}
 
+#### Verify a CBOM
+
+{{< shell file="verify-cbom.sh" >}}
+
 #### Verify Provenance
 
 {{< shell file="verify-provenance-example.sh" >}}
 
-The `--private-infrastructure` flag tells cosign to skip public transparency log verification, which is expected for privately distributed artifacts. All signatures include trusted timestamps from the Sigstore Timestamp Authority.
+The `--insecure-ignore-tlog` flag tells cosign to skip public transparency log verification, which is expected for privately distributed artifacts. All signatures include trusted timestamps from the Sigstore Timestamp Authority.
 
 ### Gradle Dependency Verification
 

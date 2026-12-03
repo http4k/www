@@ -1,14 +1,14 @@
 ---
 title: Supply Chain Security
-description: Cryptographically signed provenance and SBOMs for every http4k artifact, exclusively for http4k Enterprise Edition subscribers.
+description: Cryptographically signed provenance, SBOMs and CBOMs for every http4k artifact, exclusively for http4k Enterprise Edition subscribers.
 type: solutions
 email: enterprise@http4k.org
 highlights:
     -   title: SLSA Level 2 Provenance
         description: Know exactly where every artifact came from. Each build is cryptographically linked to the source commit and CI pipeline that produced it, giving your security team complete traceability.
         icon: "/images/footprint.svg"
-    -   title: CycloneDX SBOMs
-        description: Stay ahead of compliance requirements with machine-readable Software Bills of Materials for every module, ready for audit and vulnerability scanning out of the box.
+    -   title: CycloneDX SBOMs and CBOMs
+        description: Stay ahead of compliance requirements with machine-readable Software Bills of Materials for every module, ready for audit and vulnerability scanning out of the box, and a Cryptography Bill of Materials for each.
         icon: "/images/connections.svg"
     -   title: License Compliance
         description: Signed, per-module license reports delivered with every artifact - ready for audit and regulatory review.
@@ -21,9 +21,9 @@ faq:
     -   question: "Where do I get the public key for verification?"
         answer: The http4k signing keys are published at https://http4k.org/.well-known/cosign-keys.json. The http4k Verify plugin downloads this automatically. For manual verification, extract the public key from the key list document.
     -   question: "Are community (org.http4k) artifacts also covered?"
-        answer: Yes. Both community (org.http4k) and pro (org.http4k.pro) artifacts published to the http4k Enterprise Repository include full provenance, SBOMs, and cosign signatures.
+        answer: Yes. Both community (org.http4k) and pro (org.http4k.pro) artifacts published to the http4k Enterprise Repository include full provenance, SBOMs, CBOMs, and cosign signatures.
     -   question: "Where are provenance artifacts published?"
-        answer: All provenance artifacts - SBOMs, signed JARs, license reports, and SLSA attestations - are delivered through the http4k Enterprise Repository at **[maven.http4k.org](https://maven.http4k.org)** as part of your Enterprise Edition subscription.
+        answer: All provenance artifacts - SBOMs, CBOMs, signed JARs, license reports, and SLSA attestations - are delivered through the http4k Enterprise Repository at **[maven.http4k.org](https://maven.http4k.org)** as part of your Enterprise Edition subscription.
 ---
 
 As part of the **http4k Enterprise Edition**, every http4k artifact is published with cryptographically signed provenance, complete dependency transparency, and verified build attestations - giving your organisation the supply chain assurance it needs to ship with confidence.
@@ -38,6 +38,7 @@ For every http4k module, the following provenance artifacts are published to **[
 <thead><tr><th>Artifact</th><th>Description</th></tr></thead>
 <tbody>
 <tr><td><strong>CycloneDX SBOM</strong></td><td>Machine-readable bill of materials listing all transitive dependencies</td></tr>
+<tr><td><strong>CycloneDX CBOM</strong></td><td>Cryptography bill of materials listing the algorithms and protocols the module uses</td></tr>
 <tr><td><strong>JAR signature</strong></td><td>Cosign signature bundle for the compiled JAR</td></tr>
 <tr><td><strong>License report</strong></td><td>Curated license compliance report for all dependencies</td></tr>
 <tr><td><strong>SLSA provenance</strong></td><td>Build L2 provenance attestation linking artifact to source commit and CI pipeline</td></tr>
@@ -78,7 +79,7 @@ To discuss SLSA Level 3 provenance for your organisation, [contact us](mailto:en
 
 ## Verifying Artifacts
 
-The **[http4k Verify](/ecosystem/enterprise/reference/verify/)** plugin provides automatic build-time verification of all http4k artifact signatures. It exports all verification artifacts (SBOMs, provenance, license reports, sigstore bundles) to your project directory for independent inspection, and generates a JSON attestation report as proof that your http4k dependencies were validated.
+The **[http4k Verify](/ecosystem/enterprise/reference/verify/)** plugin provides automatic build-time verification of all http4k artifact signatures. It exports all verification artifacts (SBOMs, CBOMs, provenance, license reports, sigstore bundles) to your project directory for independent inspection, and generates a JSON attestation report as proof that your http4k dependencies were validated.
 
 See the [http4k Verify reference documentation](/ecosystem/enterprise/reference/verify/) for full setup, configuration, and usage details - including manual verification with cosign and Gradle's built-in dependency verification.
 

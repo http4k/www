@@ -34,7 +34,7 @@ features:
     -   title: Full<br/>Coverage
         icon: support
         colour: indigo
-        description: "Covers all **200+ http4k modules** - verifies **JARs**, **CycloneDX SBOMs**, **SLSA provenance attestations**, and **license compliance reports** for every dependency."
+        description: "Covers all **200+ http4k modules** - verifies **JARs**, **CycloneDX SBOMs** and **CBOMs**, **SLSA provenance attestations**, and **license compliance reports** for every dependency."
     -   title: Enterprise<br>Ready
         icon: supportive
         colour: orange

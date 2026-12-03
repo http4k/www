@@ -6,7 +6,7 @@ title: Enterprise Maven
 description: Setup and configuration for the http4k Enterprise Repository at maven.http4k.org
 ---
 
-All http4k Enterprise Edition artifacts are available through **[maven.http4k.org](https://maven.http4k.org)**. This includes community (`org.http4k`) and pro (`org.http4k.pro`) modules, each published with cryptographically signed provenance, CycloneDX SBOMs, and license compliance reports.
+All http4k Enterprise Edition artifacts are available through **[maven.http4k.org](https://maven.http4k.org)**. This includes community (`org.http4k`) and pro (`org.http4k.pro`) modules, each published with cryptographically signed provenance, CycloneDX SBOMs and CBOMs, and license compliance reports.
 
 Access credentials are included with your [http4k Enterprise Edition](/enterprise/) subscription.
 
