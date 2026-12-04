@@ -1,8 +1,10 @@
 {{- $social := "" -}}
+{{- $socialHeight := 630 -}}
 {{- with .Params.image -}}
   {{- with $.Resources.GetMatch . -}}
     {{- with .Process "jpg resize 1200x" -}}
       {{- $social = .Permalink -}}
+      {{- $socialHeight = .Height -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}
@@ -26,6 +28,7 @@
 {{- with $social }}
 <meta property="og:image" content="{{ . }}">
 <meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="{{ $socialHeight }}">
 {{- end }}
 {{- if .IsPage }}
 {{- with .Date }}

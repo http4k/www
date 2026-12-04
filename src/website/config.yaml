@@ -38,7 +38,7 @@ params:
   logo: "/images/logo.png"
   logoSvg: "/images/logo.svg"
   images:
-    - "/images/social-logo.png"
+    - "/images/social-preview.png"
 
   versions:
     http4k: "6.61.0.0"
