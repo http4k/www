@@ -13,7 +13,7 @@ import org.openqa.selenium.By
 fun main() {
     val home = """
         <html><body>
-            <button id="btn" data-on-click="@get('/clicked')">go</button>
+            <button id="btn" data-on:click="@get('/clicked')">go</button>
             <div id="out">before</div>
         </body></html>
     """.trimIndent()
