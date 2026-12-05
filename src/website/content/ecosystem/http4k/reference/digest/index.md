@@ -39,6 +39,12 @@ then transmits them to the server, along with the plaintext `username`
    and compares is to the one supplied by the client.  If they match, it grants the client access to the protected resource
 
 
+### Choose the hash algorithm
+
+A server names its hash in the `algorithm` field of the challenge. Give the provider `DigestAlgorithm.SHA_256`, as the example below does. MD5 is weak, so use it only for an old client that cannot use SHA-256.
+
+The client uses the algorithm that the challenge names: MD5, SHA-256 or SHA-512/256, each also in its `-sess` form. A challenge with no `algorithm` field means MD5, as RFC 7616 says, so the client then sends an MD5 hash.
+
 ### Example Provider 
 
 This example has an integrated username/password store; you will want to come up with your own version, with credentials encrypted at rest.

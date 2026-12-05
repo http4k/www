@@ -10,7 +10,7 @@ import org.http4k.routing.bind
 import org.http4k.routing.path
 import org.http4k.routing.routes
 import org.http4k.security.Nonce
-import org.http4k.security.digest.DigestAlgorithm.MD5
+import org.http4k.security.digest.DigestAlgorithm.SHA_256
 import org.http4k.server.SunHttp
 import org.http4k.server.asServer
 
@@ -32,7 +32,7 @@ fun main() {
         passwordLookup = { username -> users[username] },
         nonceGenerator = Nonce.SECURE_NONCE,
         nonceVerifier = { true },
-        algorithm = MD5
+        algorithm = SHA_256
     )
 
     authFilter
