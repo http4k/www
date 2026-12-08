@@ -29,6 +29,8 @@ dependencies {
 }
 ```
 
+To intercept an A2A agent, also add `org.http4k.pro:http4k-ai-a2a-sdk` and `org.http4k.pro:http4k-ai-a2a-client`.
+
 ## Intercept: JUnit Extension
 
 ### Zero-Config
