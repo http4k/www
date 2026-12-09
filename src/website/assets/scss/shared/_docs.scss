@@ -126,15 +126,17 @@
 .docs .aside h2 a { color: var(--ink); text-decoration: none; }
 
 .docs .aside h6 {
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     font-weight: 400;
-    color: var(--text-muted);
+    color: #43505f;
     margin-top: 0.4rem;
+    padding-left: 12px;
 }
 
 .docs .aside h6 .badge {
     background: var(--blue-wash) !important;
     color: var(--docs-link) !important;
+    font-size: 1em;
     font-weight: 600;
 }
 
