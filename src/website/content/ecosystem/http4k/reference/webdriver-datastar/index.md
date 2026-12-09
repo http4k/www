@@ -56,8 +56,6 @@ Pass `plugins` to model what the driver doesn't:
 - An `AttributePlugin` models a `data-*` attribute. A plugin with the name of a built-in attribute replaces it.
 - A `WatcherPlugin` sees every element that a patch carries.
 
-`ScriptNavigation` is a `WatcherPlugin` that follows a patched `<script>` which sets `window.location`.
-
 #### Code
 
 {{< kotlin file="plugins.kt" >}}
