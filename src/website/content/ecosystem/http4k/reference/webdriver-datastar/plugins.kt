@@ -9,7 +9,6 @@ import org.http4k.webdriver.datastar.AttributePlugin
 import org.http4k.webdriver.datastar.DatastarAttribute
 import org.http4k.webdriver.datastar.DatastarPage
 import org.http4k.webdriver.datastar.DatastarWebDriver
-import org.http4k.webdriver.datastar.ScriptNavigation
 import org.jsoup.nodes.Element
 import org.openqa.selenium.By
 
@@ -32,7 +31,7 @@ fun main() {
 
     val app = routes("/" bind GET to { Response(OK).body(home) })
 
-    val driver = DatastarWebDriver(app, plugins = listOf(Upper, ScriptNavigation))
+    val driver = DatastarWebDriver(app, plugins = listOf(Upper))
 
     driver.get("/")
 
