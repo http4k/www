@@ -35,3 +35,12 @@ Note that the `SdkTracerProvider` must have at least one span processor register
 Both Server and Client filters are available for recording request counts and latency, optionally overriding values for the metric names, descriptions and request identification.
 
 {{< kotlin file="example_metrics.kt" >}}
+
+### SSE and PolyHandler metrics
+
+The same request counts and latency are available for Server-Sent Events. A stream is counted when it connects, and it is timed from connect to close.
+
+- `ServerFilters.OpenTelemetrySseMetrics` gives `RequestCounter()` and `RequestTimer()` as `SseFilter`s for an SSE handler.
+- `PolyFilters.OpenTelemetryMetrics` gives `RequestCounter()` and `RequestTimer()` as `PolyFilter`s. They record the HTTP requests and the SSE streams of a `PolyHandler` under the same metric names.
+
+{{< kotlin file="example_poly_metrics.kt" >}}
