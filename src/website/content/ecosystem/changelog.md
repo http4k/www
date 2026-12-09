@@ -10,19 +10,19 @@ http4k is released in two flavours. Community releases (`A.B.C.D`) are published
 
 <ul class="nav nav-tabs mb-4" role="tablist">
     <li class="nav-item" role="presentation">
-        <button class="nav-link active" data-bs-toggle="tab" data-changelog-tab="community" data-bs-target="#changelog-community" type="button" role="tab">Community</button>
+        <button class="nav-link active" data-bs-toggle="tab" data-changelog-tab="enterprise" data-bs-target="#changelog-enterprise" type="button" role="tab">Enterprise</button>
     </li>
     <li class="nav-item" role="presentation">
-        <button class="nav-link" data-bs-toggle="tab" data-changelog-tab="enterprise" data-bs-target="#changelog-enterprise" type="button" role="tab">Enterprise</button>
+        <button class="nav-link" data-bs-toggle="tab" data-changelog-tab="community" data-bs-target="#changelog-community" type="button" role="tab">Community</button>
     </li>
 </ul>
 
 <div class="tab-content">
-<div class="tab-pane fade show active" id="changelog-community" role="tabpanel">
-{{< remote remote="https://raw.githubusercontent.com/http4k/http4k/refs/heads/master/CHANGELOG.md" >}}
-</div>
-<div class="tab-pane fade" id="changelog-enterprise" role="tabpanel">
+<div class="tab-pane fade show active" id="changelog-enterprise" role="tabpanel">
 {{< remote remote="https://raw.githubusercontent.com/http4k/http4k/refs/heads/ee/CHANGELOG.md" >}}
+</div>
+<div class="tab-pane fade" id="changelog-community" role="tabpanel">
+{{< remote remote="https://raw.githubusercontent.com/http4k/http4k/refs/heads/master/CHANGELOG.md" >}}
 </div>
 </div>
 
