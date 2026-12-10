@@ -14,7 +14,7 @@
 
 .pro-catalogue__count { font-family: var(--font-mono); font-size: 13px; color: var(--text-faint); }
 
-.pro-grid { gap: 22px; }
+.pro-grid { --card-gap: 22px; }
 
 .pro-module {
     display: flex;

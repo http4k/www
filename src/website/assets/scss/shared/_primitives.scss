@@ -120,11 +120,14 @@
 .mosaic { display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--radius-xl); overflow: hidden; }
 .mosaic > * { background: var(--paper); }
 
-.card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.card-grid--2 { grid-template-columns: repeat(2, 1fr); }
-.card-grid--4 { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 991.98px) { .card-grid, .card-grid--4 { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 767.98px) { .card-grid, .card-grid--2, .card-grid--4 { grid-template-columns: 1fr; } }
+.card-grid { --cols: 3; --card-gap: 20px; display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: var(--card-gap); }
+.card-grid--2 { --cols: 2; }
+.card-grid--4 { --cols: 4; }
+@media (max-width: 991.98px) { .card-grid, .card-grid--4 { --cols: 2; } }
+@media (max-width: 767.98px) { .card-grid, .card-grid--2, .card-grid--4 { --cols: 1; } }
+// Centres a short last row.
+.card-grid--centred { display: flex; flex-wrap: wrap; justify-content: center; }
+.card-grid--centred > * { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--card-gap)) / var(--cols)); min-width: 0; }
 
 .callout-orange { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; background: var(--orange-wash); border: 1px solid var(--border); border-left: 3px solid var(--orange); border-radius: var(--radius-lg); padding: 18px 22px; margin-top: 22px; color: var(--text-muted); }
 .callout-orange__lead { font-weight: 700; color: var(--ink); }

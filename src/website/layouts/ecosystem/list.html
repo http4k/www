@@ -26,7 +26,7 @@
             <p class="section-lede">Start in Core and reach into the others as you need them. Nothing is bundled you
                 didn't ask for.</p>
         </div>
-        <div class="card-grid card-grid--2">
+        <div class="card-grid card-grid--2 card-grid--centred">
             {{ range where hugo.Data.ecosystem "family" true }}
             <a class="ui-card eco-family" href="{{ with .url }}{{ . }}{{ else }}/ecosystem/{{ .ref }}/{{ end }}">
                 <div class="eco-family__top">

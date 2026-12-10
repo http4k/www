@@ -1,4 +1,4 @@
-<div class="card-grid card-grid--2 pro-grid my-4">
+<div class="card-grid card-grid--2 card-grid--centred pro-grid my-4">
     {{ range .Params }}
     {{ with site.GetPage (printf "/_sites/%s" .) }}
     <a class="ui-card pro-module text-decoration-none" href="https://{{ .Params.subdomain }}.http4k.org">
