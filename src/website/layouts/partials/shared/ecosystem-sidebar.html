@@ -60,8 +60,14 @@
                     {{ $refsFromLists := where $allRefs ".Params.ecosystem" "intersect" (slice $primaryEco) }}
                     {{ $refs = $refs | append $refsFromLists }}
                     {{ $refs = sort (sort ($refs | uniq) "Title") "Weight" }}
+                    {{ $allSorted := $refs }}
                     {{ range $refs }}
-                    <li class="mt-1">
+                    {{ $self := . }}
+                    {{ $nested := false }}
+                    {{ range $allSorted }}
+                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix $self.RelPermalink .RelPermalink) }}{{ $nested = true }}{{ end }}
+                    {{ end }}
+                    <li class="mt-1{{ if $nested }} ms-3{{ end }}">
                         <a href="{{ .RelPermalink }}" class="ecoLink {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .Title }}</a>
                         {{ if and .Params.tier (ne $primaryEco "http4k Enterprise") (ne $primaryEco "http4k Pro") }}
                         <a href="/pro" class="text-decoration-none" title="Get http4k Pro modules!">
