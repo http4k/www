@@ -1,0 +1,5 @@
+<div id="seats">
+{{#each rows}}
+  <div class="row">{{label}} {{#each seats}}<button id="seat-{{seat}}" class="seat{{#if taken}} taken{{/if}}" data-on:click="@post('seats/{{seat}}/reserve')">{{number}}</button>{{/each}}</div>
+{{/each}}
+</div>

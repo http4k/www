@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="{{shell.base}}">
+  <meta charset="utf-8">
+  <title>Box office</title>
+  <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; }
+    .row { display: flex; gap: .4rem; margin: .4rem 0; }
+    .seat { width: 2.4rem; height: 2.4rem; border: 1px solid #ccc; border-radius: .4rem; background: white; cursor: pointer; }
+    .seat.taken { background: #bbb; color: transparent; }
+  </style>
+</head>
+<body data-init="{{shell.connect}}">
+  <h1>Midnight Owls</h1>
+  {{{shell.regions.seats}}}
+</body>
+</html>

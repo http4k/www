@@ -1,100 +1,47 @@
 ---
-title: "Live Apps with Fanbelt Part 3: The feature"
-description: States, presence, rules and operations, tested with no HTTP
+title: "Live Apps with Fanbelt Part 3: Who's here"
+description: Show who is looking at the show, as fans come and go
 weight: 3
 series: Live Apps with Fanbelt
 ---
 
-One ring out: what people can see and do with that domain. There's still no web, and everything here runs in a test with no server.
+In this part the page shows who else is looking at the show. The list changes when someone opens the page, and again when they close it.
 
-## Step 4. The feature, and who acts
+## Step 1. A name for each fan
 
-**A feature is one area of the app: what people can see and do.** First, say who acts:
+Add a name to `FanId` in `domain.kt`, so the page can show someone:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/domain/show.kt" region="actor" >}}
+{{< kotlin file="domain.kt" region="fan" >}}
 
-Not every actor is a person: a fan reserves seats, and the job that takes payment acts as `System`. Then declare the feature, with a function that builds its domain for each transaction:
+## Step 2. Presence
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="feature" >}}
+Add a presence and a visit to `BoxOfficeFeature` in `feature.kt`:
 
-The box office is a class because its domain needs a `Clock` and a `Random`. A feature whose domain needs nothing can be an `object`. The box office has a second feature, orders, which reads the box office's states and builds on it: see [several features](/ecosystem/aether/reference/fanbelt/reference/#several-features).
+{{< kotlin file="feature.kt" region="watching" >}}
 
-**You have:** an empty feature, ready for what people see, who may act, and what they do.
+- **A presence is the third kind of state:** who is here now. You read it as you read any state, and it has a topic too.
+- **It isn't stored.** A fan holds a lease while their page is open. Joining and leaving publish its topic, as an operation does.
+- **A visit says what happens when a page connects.** `watch` joins `watching`, and `join` returns the lease. When the page closes its stream, Fanbelt closes the lease, and the fan leaves.
 
-## Step 5. States
+## Step 3. Show who is watching
 
-**A state is a named read, and its name is its topic.** It's what part of a page shows:
+Change `page.kt`:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="states" >}}
+{{< kotlin file="page.kt" >}}
 
-`shows.topic()` is the topic "shows": the name an operation uses to say this state changed. Most states take a key, so `bookings.topic(id)` is "bookings:<id>", and a reservation on show A redraws show A and no other.
+- **The `watching` region shows the presence.** Its model is each fan who is here.
+- **`Viewing(::fan, BoxOfficeFeature.watch)`** runs the visit when each page connects.
 
-**You have:** what people can see, by name.
+Add the region to the page template:
 
-## Step 6. Derived states
+{{< html file="ShowPageView.hbs" >}}
 
-**A derived state is built from other states, in one snapshot.** The seat map needs the show's layout and the bookings still held:
+Create its template:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="seatMap" >}}
+{{< html file="WatchingView.hbs" >}}
 
-- **`ctx.read(bookings, id)` takes on the bookings' topic,** so when the bookings change, so does the seat map.
-- **`ctx.stale` re-reads it when a reservation lapses.** Nobody acts when that happens; time just passes.
-- **With no such show, the seat map is `null`,** and the page shows that (step 13).
+## Step 4. Run it
 
-The rest of `ctx` is in [states](/ecosystem/aether/reference/fanbelt/reference/#states).
+Run `main`, and open the page in a normal window and a private window. Each lists two fans. Close one, and a few seconds later the other lists one.
 
-**You have:** composite views that can't drift from their sources.
-
-## Step 7. Presence
-
-**Presence is who's here, while their page is open.** It's the third kind of state:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="presence" >}}
-
-Read it like any other state. A page joins it as it connects (step 15), and joining and leaving publish like any change. The show's header, how many seats are left and who is watching, is a derived state over the seat map and presence:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="header" >}}
-
-**You have:** what people can see: what's stored, what's built from it, and who's here.
-
-## Step 8. Rules: who may act
-
-**A rule decides who may do something, and hands down what it found.** It answers `Allowed(found)`, or refuses:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="rules" >}}
-
-(`seatField` is `FieldName.of("seat")`, the field the page shows an error against.)
-
-- **`fan` finds an `Actor.Fan`,** and `yourBooking` builds on it with `flatMap` to find the booking, so whatever it guards needn't load it again.
-- **`Rejected` carries a reason the page shows.** `Denied` (403) and `Hidden` (404) show nothing.
-- **Rules are the security boundary.** Anyone can send the POST by hand, so refuse in the rule, and let the page hide the button.
-
-The same rule guards an operation (next), a page (step 14) and a route that only reads, so they can't disagree. See [rules](/ecosystem/aether/reference/fanbelt/reference/#rules), and [who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page) for roles.
-
-**You have:** who may act, decided in one place.
-
-## Step 9. Operations: one block, in a transaction
-
-**An operation is a change.** It names its rule, and is given the domain, the actor, a typed input and what the rule found:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="reserve" >}}
-
-- **If `fan` refuses, the block never runs,** and the refusal is the operation's answer.
-- **`Changes.of(…)` names what changed,** and is published after commit. A topic carries no data: whoever hears it re-reads the state.
-- **It runs in one transaction with its rule,** so nothing can change between the check and the write.
-
-Ann and Bob click F12 at the same moment. A tenant's writes don't interleave, so whichever runs second sees the first reservation, and is told "Someone just took F12".
-
-The outcomes, and checking input that arrives as text, are in [operations](/ecosystem/aether/reference/fanbelt/reference/#operations).
-
-**You have:** what people can do, with refusals they can understand.
-
-## Step 10. Test it, with no HTTP
-
-**A test tenant is the app, minus HTTP.** The feature has no web dependency, so the `testing` module's `TestTenant` drives it directly:
-
-{{< kotlin file="TestTenantTest.kt" region="tenant" >}}
-
-The storage, bus and presence are real, in memory. The clock and randomness are under the test's control. And the tenant checks every state the test has read: if a value changes and none of its topics was published, the next step fails. The likeliest bug in this design is a change that doesn't say what changed, and this catches it in milliseconds. See [testing](/ecosystem/aether/reference/fanbelt/reference/#testing).
-
-**You have:** fast tests of every behaviour, including "everyone watching sees it".
+So far the theatre has one show. In the next part it has many, and each one updates on its own.

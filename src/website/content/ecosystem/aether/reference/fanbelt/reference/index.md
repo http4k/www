@@ -79,7 +79,7 @@ Register every value type stored in a row with one JSON object, and pass it to d
 
 ## The domain class
 
-Your queries and changes over the tables, built per transaction ([tutorial step 3](/tutorial/building_with_fanbelt/part2/#step-3-the-domain-class)). It never checks permissions, publishes, or names a state, and takes `Random` and `Clock` from its constructor.
+Your queries and changes over the tables, built per transaction. It never checks permissions, publishes, or names a state, and takes `Random` and `Clock` from its constructor.
 
 ## Features
 
@@ -102,7 +102,7 @@ A state is named after its property, and that name is its topic. A value of `nul
 - **Presence carrying a value:** `by presence(Members, carrying = CellRef)`, or per key `presence(Members, Keys, carrying = CellRef)`, where `CellRef` is a value type, read as `Map<Member, CellRef?>`. Carry one with `scope.carry(here, actor, key, value)`, or bind it to a route: `workspace.carry(here, actor) { cellRef(it) }`. Only someone present can carry a value: anyone else's post answers 404 and is reported as `CarryRefused`, with the presence, who and the key. The value goes when the member's last lease ends. See [Recipe: per-viewer, short-lived state](/howto/build_live_ui_with_fanbelt/#per-viewer-short-lived-state).
 - **Derived:** `by derived { ctx, key -> … ctx.read(a, key) … }` reads other states, in one transaction; with no key, `by derived { ctx -> … }`.
 
-**A derived state's block** ([tutorial step 6](/tutorial/building_with_fanbelt/part3/#step-6-derived-states)) gets a `ctx` (a `StateContext`) and the key; a rule's gets `ctx`, the actor and the key:
+**A derived state's block** gets a `ctx` (a `StateContext`) and the key; a rule's gets `ctx`, the actor and the key:
 
 - `ctx.read(state, key)` reads any state, and takes on its topics.
 - `ctx.watch(topic)` adds a topic that isn't a state.
@@ -167,7 +167,7 @@ An app holds any number of features over the same storage, bus and presence. A f
 
 {{< kotlin file="../code/boxoffice/feature/OrdersFeature.kt" region="job" >}}
 
-A job is work on one key ([tutorial step 19](/tutorial/building_with_fanbelt/part5/#step-19-jobs)), a value type whose factory it is given. Its body gets the tenant's `scope` and the key, with no transaction open, reads what it needs (here the order), and records what it did by executing operations.
+A job is work on one key, a value type whose factory it is given. Its body gets the tenant's `scope` and the key, with no transaction open, reads what it needs (here the order), and records what it did by executing operations.
 
 - **Named by an operation:** `Changes.of(charge.topic(order.id))`, with as many keys as you like. That records a row for the job and key in the tenant's `fanbelt_jobs` table, in the operation's own transaction, and after commit wakes every node running `Jobs`, which runs it at once. If the wake is lost, the work is late, never lost.
 - **Done when the body returns:** the row is deleted.
@@ -289,7 +289,7 @@ Mount the tenant's routes and pages with `workspace.routes(…)` beside the app'
 - **An operation that writes in a tenant that doesn't exist is `Hidden`,** and writes nothing. That is what a request gets when a delete wins the race with it.
 - **A delete sends the viewers of the tenant's open pages away,** to where the page's `Viewing` sends a refused viewer (`/` unless it names `leaveTo`), and ends their streams.
 - **A scope is only ever handed to you,** never fetched: a job's and a visit's body are given one, as are a Viewing's `onConnect` and a Layout's view, to read once what it shows frozen. Routes bind operations, rules and presence instead. `workspace.uri(request)` is the tenant's root.
-- **`App` creates no tenants;** `main` creates the ones it starts with ([tutorial step 18](/tutorial/building_with_fanbelt/part5/#step-18-the-app)).
+- **`App` creates no tenants;** `main` creates the ones it starts with ([tutorial part 4](/tutorial/building_with_fanbelt/part4/#step-4-routes-and-theatres)).
 - **Membership ("not yours") is a rule:** a page names it in its `Viewing`, and a route that reads state binds it. See [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
 
 
@@ -308,7 +308,7 @@ What the app keeps about a tenant, such as its name, goes in a table of its own 
 
 ## Wiring: `App`
 
-`fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`, as in [tutorial step 18](/tutorial/building_with_fanbelt/part5/#step-18-the-app).
+`fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
 
 - **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
 - **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:

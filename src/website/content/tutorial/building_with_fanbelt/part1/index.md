@@ -1,46 +1,21 @@
 ---
-title: "Live Apps with Fanbelt Part 1: Setting up"
-description: What you'll build, how the tutorial is laid out, and setting up the box office
+title: "Live Apps with Fanbelt Part 1: A live page"
+description: Build a seat map that changes in every open browser when someone clicks a seat
 weight: 1
 series: Live Apps with Fanbelt
 ---
 
-This tutorial builds one app, a box office, from plain Kotlin values up to a live, multi-user page, one concept at a time. Each part adds one ring around the last: the domain, the feature, the web, and the app that runs it.
+In this tutorial you build a box office. Fans pick seats for a show, and everyone looking at the show sees each seat go, in their own browser, as it happens. At the end of each part you have an app that runs.
 
-**Who it's for.** You know Kotlin and the web (HTTP, forms, cookies). You don't need to know http4k or Datastar, the small browser library Fanbelt uses: the web part introduces just enough of both.
+In this part you build the smallest live app: one show, a seat map, and a click that reserves a seat for everyone watching.
 
-**Before you start,** read [what Fanbelt is](/ecosystem/aether/reference/fanbelt/): the problem it solves, and how a page stays live. This tutorial shows how to build with it. The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the full API and its gotchas, and each step links to the part it uses.
+## Pre-requisites
 
-## The box office
+- JDK 21 or greater, and a Gradle project for Kotlin.
+- An familiarisation with [Fanbelt](/ecosystem/aether/reference/fanbelt) concepts.
+- Until v7, Fanbelt is only available through the [http4k Enterprise Edition](/enterprise)
 
-Fans reserve seats for a show. Everyone watching sees a seat go. When two fans click the same seat, one wins. A reservation lapses after five minutes, and checking out takes payment in the background.
-
-## The steps
-
-```
-the domain       plain Kotlin, no web                            step
-  values           every id and name is a type                     1
-  rows, tables     typed access to the database                    2
-  domain class     your logic over your rows                       3
-the feature      what people can see and do, still no web
-  feature, actor   one area of the app, and who acts in it         4
-  states           stored, derived, and who is here              5–7
-  rules            who may act, and what they get                  8
-  operations       one block, in a transaction                     9
-  TestTenant       drives it, with no HTTP                        10
-the web          http4k on the server, Datastar in the browser    11
-  routes           an operation bound to a POST                   12
-  regions, pages   live parts of a page, over one stream       13–14
-  viewers          who is watching, and what is theirs         15–16
-  liveness         what happens on a click, end to end            17
-the app          runtime and infrastructure in, a node out     18–21
-```
-
-Each theatre is a **tenant**: its own storage, in its own URL. Until step 12, where a route finds the tenant from the URL, everything runs inside one.
-
-## Setting up
-
-The box office runs in memory, so its build needs the core, a template engine, a server and the test kit:
+## Step 1. Set up the project
 
 ```kotlin
 dependencies {
@@ -48,6 +23,69 @@ dependencies {
     implementation("org.http4k:http4k-fanbelt")
     implementation("org.http4k:http4k-template-handlebars")
     implementation("org.http4k:http4k-server-jetty")
-    testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```
+
+Put every Kotlin file in this tutorial in `src/main/kotlin/boxoffice/`, and start each one with `package boxoffice`. Put every template in `src/main/resources/boxoffice/`. http4k finds a template by the name of its view model: `boxoffice.SeatsView` renders `boxoffice/SeatsView.hbs`.
+
+## Step 2. The domain
+
+Create `domain.kt`:
+
+{{< kotlin file="domain.kt" >}}
+
+- **`SeatRef` is a value type.** It accepts only a seat that exists, such as `C4`, so the rest of the app never handles raw text.
+- **`Booking` is a row.** Fanbelt stores each row as a JSON document, keyed by its `id`.
+- **`BoxOffice` is your logic.** It gets the tables for one transaction, and it reads and writes the bookings.
+
+## Step 3. The feature
+
+Create `feature.kt`:
+
+{{< kotlin file="feature.kt" >}}
+
+A feature says what people can see and what they can do.
+
+- **`taken` is a state: a read with a name.** Its name is also its **topic**, which is how Fanbelt says "this state changed".
+- **`reserve` is an operation: a change.** It writes in a transaction, and it ends with the topics it changed. After the transaction commits, Fanbelt tells every page that shows `taken` to read it again.
+
+## Step 4. The page
+
+Create `page.kt`:
+
+{{< kotlin file="page.kt" >}}
+
+- **A region is a live part of a page.** It shows one state through a view model. When the state changes, the region renders again and sends the new HTML to every browser that shows it.
+- **A page is one URL.** It sends the first render, and then the browser asks the same URL for a stream that carries each new render.
+
+Create the two templates. The page:
+
+{{< html file="ShowPageView.hbs" >}}
+
+And the region:
+
+{{< html file="SeatsView.hbs" >}}
+
+The browser side is [Datastar](https://data-star.dev), a small script that gives HTML attributes behaviour:
+
+- **`data-init="{{shell.connect}}"`** opens the page's stream when it loads.
+- **`data-on:click="@post('…')"`** posts to the server when you click.
+- **`id="seats"`** is how Datastar finds where to put the next render of the region. The template's first element must carry the region's id.
+
+## Step 5. The app
+
+Create `App.kt`:
+
+{{< kotlin file="App.kt" >}}
+
+- **The route binds `reserve` to a POST.** The path lens turns `C4` into a `SeatRef`, and text such as `Z9` gets a 400.
+- **The workspace puts each theatre at its own URL.** A theatre is a **tenant**: it has its own storage, and code in one theatre can't see another. Here there is only `demo`.
+- **`Node` is the server.** It holds the app and the storage, and it starts them both.
+
+## Step 6. Run it
+
+Run `main`, and open `http://localhost:9000/theatres/demo/` in two browsers. Click a seat in one. It turns grey in both.
+
+The click posted to `reserve`. The operation wrote the booking and named the topic `taken`. The seat map in each browser read `taken` again, rendered, and Datastar put the new HTML in place. The [overview](/ecosystem/aether/reference/fanbelt/#how-it-works) follows that loop step by step.
+
+Anyone can take any seat, and nobody can give one back. In the next part you make it right.

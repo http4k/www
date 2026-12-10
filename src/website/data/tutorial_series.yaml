@@ -11,4 +11,4 @@
   description: Build Agent2Agent agents with http4k's type-safe A2A SDK for inter-agent communication and task streaming.
 
 - name: Live Apps with Fanbelt
-  description: Build a live, multi-user box office with Fanbelt, from plain Kotlin values to pages that update in every browser.
+  description: Build a live box office with Fanbelt, with an app that runs at the end of each part, then test it in memory, in an emulated browser and in Chromium.

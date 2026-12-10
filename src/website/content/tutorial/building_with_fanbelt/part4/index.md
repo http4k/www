@@ -1,147 +1,65 @@
 ---
-title: "Live Apps with Fanbelt Part 4: The web"
-description: Routes, regions and pages that stay live in every browser
+title: "Live Apps with Fanbelt Part 4: Many shows"
+description: Give each show its own seats and its own audience, and run more than one theatre
 weight: 4
 series: Live Apps with Fanbelt
 ---
 
-Out of process: two new things, the browser and HTTP.
+In this part the theatre has many shows, each with its own seats and its own audience. A reservation at one show changes the pages for that show and no other. The app also runs more than one theatre.
 
-## Step 11. Just enough http4k and Datastar
+## Step 1. Shows
 
-**http4k is the server side.** A server is a function from `Request` to `Response` (an `HttpHandler`), and `routes` composes them:
+Change `domain.kt`:
 
-{{< kotlin file="http.kt" region="routes" >}}
+{{< kotlin file="domain.kt" >}}
 
-Everything Fanbelt gives you to mount is one of those functions. A `Filter` wraps a handler (`filter.then(handler)`). A **lens** reads a typed value from a request: `Path.value(ShowId).of("show")` is a `(Request) -> ShowId`, and answers 400 if it doesn't parse. A `PolyHandler` (`poly(…)`) serves HTTP and server-sent events (SSE) together. Templates come from any http4k template module, given a `ViewModel` data class. The box office uses Handlebars, from `http4k-template-handlebars`.
+- **`ShowId` is the show's address,** such as `midnight-owls`.
+- **`ShowSeat` is a seat at a show,** such as `midnight-owls:C4`. It is the booking's id, and the booking also keeps its `show`, to filter on.
+- **`bookings(show)` reads only that show's bookings.** The filter runs in the database.
 
-**[Datastar](https://data-star.dev) is the browser side:** a small script that gives HTML attributes behaviour. An attribute posts to the server, and the response is HTML to swap in, or a signal.
+## Step 2. A key for each show
 
-**Signals** are the browser's small piece of state: the text in a field, an error message. In attributes, `$errors.seat` reads one and `$title = 'x'` writes one. In Fanbelt you never declare them yourself; the page renders them from a Kotlin class (step 14).
+Change `feature.kt`:
 
-| Attribute | Meaning |
-|---|---|
-| `data-on:click="…"`, `data-on:submit`, `data-on:change` | Runs the expression on that event. `evt` is the event. |
-| `data-bind:title` | Two-way binds an input's value to `$title`. |
-| `data-show="$errors.seat"` | Shows the element only while the expression is truthy. |
-| `data-text="$errors.seat"` | Sets the element's text. |
-| `data-init="…"` | Runs the expression when the element appears. |
+{{< kotlin file="feature.kt" >}}
 
-**Actions** talk to the server: `@post('…')` sends every signal as JSON, and `@get(url)` makes a GET. A response patches **signals**, or **elements**: HTML that Datastar matches to the page *by id* and morphs in, changing only what differs. An action whose response is an event stream keeps it open and applies each patch as it arrives. That's how a page stays live.
+- **`bookings` and `watching` now take a key: the show.** `bookings.topic(show)` is a different topic for each show, so a reservation at one show reads and renders that show's pages again, and no others.
+- **`Theatres` is a tenancy.** It says how to make a new theatre: here, with its shows. Each theatre has its own storage.
 
-That's all of either that this tutorial needs.
+## Step 3. Two pages
 
-## Step 12. Routes
+Change `page.kt`:
 
-**An operation is bound to a POST route by invoking it** with the workspace, the actor and where its input comes from:
+{{< kotlin file="page.kt" >}}
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/BoxOfficeRoutes.kt" region="routes" >}}
+- **`TheatrePage` lists the shows.** Its region has no key.
+- **`ShowPage` takes its key from the URL** with the `showId` lens, and each of its regions reads that show. Everyone looking at one show shares one model.
+- **The `yours` view gets the fan and the key.**
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/lenses.kt" region="lenses" >}}
+Create the templates for the list of shows:
 
-```html
-<button id="seat-{{seat}}" class="seat" data-on:click="@post('shows/{{../../show}}/seats/{{seat}}/reserve')">{{number}}</button>
-```
+{{< html file="TheatrePageView.hbs" >}}
 
-- **The workspace finds the tenant** from the URL, and the operation runs in that tenant.
-- **The actor is a function of the request.** Here it's an anonymous cookie the app sets on its home page. A real app authenticates with http4k: see [authentication](/howto/secure_a_fanbelt_app/#authentication).
-- **The input comes from the path lenses,** so "12F" is a 400 before the operation runs.
+{{< html file="ShowsView.hbs" >}}
 
-When the operation is `Rejected`, the route sets the `errors.seat` signal for this viewer only, and the page shows it: `<p class="error" data-show="$errors.seat" data-text="$errors.seat"></p>`. Otherwise the route answers with no UI at all. The page changes because regions re-render, for everyone at once, the person who clicked included. The other answers are in [routes](/ecosystem/aether/reference/fanbelt/reference/#routes).
+The show page's templates now put the show in each URL:
 
-**You have:** a way for the browser to act.
+{{< html file="ShowPageView.hbs" >}}
 
-## Step 13. Regions
+{{< html file="SeatsView.hbs" >}}
 
-**A region is a live part of a page, showing one state.** It has a view model, a function from the state's model to it, and a template:
+{{< html file="YoursView.hbs" >}}
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/view/views.kt" region="showsView" >}}
+## Step 4. Routes and theatres
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/TheatrePage.kt" region="shows" >}}
+Change `App.kt`:
 
-```html
-<div id="shows">
-  <ul>{{#each shows}}<li><a href="shows/{{id}}">{{title}}</a></li>{{/each}}</ul>
-</div>
-```
+{{< kotlin file="App.kt" >}}
 
-- **The model is read once,** and shared by everyone watching. If it's equal to the last one, nothing is sent, so models are data classes.
-- **The template's root element carries the region's id.** That's how Datastar knows where to morph the next version in. http4k finds the template by the view model's name: `ShowsView` renders `ShowsView.hbs`.
+`main` opens two theatres, each with its own shows.
 
-The seat map is one per show, so its region takes a key from the request, with the same lens the routes use:
+## Step 5. Run it
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/ShowPage.kt" region="seats" >}}
+Run `main`, and open `http://localhost:9000/theatres/demo/`. Open one show in two windows, and a different show in a third. Reserve a seat in the first window. The second window shows it, and the third doesn't change. Then open `http://localhost:9000/theatres/palace/`: a different theatre, with its own shows.
 
-Everyone watching one show shares one model. When the show is gone, the model is `null`, and the view renders a "gone" view with the same id. Keys, topics and absence are in [regions](/ecosystem/aether/reference/fanbelt/reference/#regions).
-
-**You have:** one state, rendered, for each thing it's about.
-
-## Step 14. Pages
-
-**A page is one route for the first render and the stream.**
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/view/views.kt" region="theatrePageView" >}}
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/TheatrePage.kt" region="theatrePage" >}}
-
-The `Layout` is what the page draws, and the `Viewing` is who may view it: the actor from the request, and the rule they must pass. The page template is given the `PageShell`:
-
-```html
-<head>
-  <base href="{{shell.base}}">
-  <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js"></script>
-</head>
-<body data-init="{{shell.connect}}">
-  <h1>What's on</h1>
-  {{{shell.regions.shows}}}
-</body>
-```
-
-- **`shell.regions.shows`** is the region's first render; the triple braces stop Handlebars escaping it.
-- **`shell.connect`** opens the stream when the page loads, and reopens it whenever it drops.
-- **`shell.base`** is the tenant's root, such as `/theatres/demo/`, so every URL in a template is relative (`shows/{{id}}`), and templates never mention tenants.
-
-See [pages](/ecosystem/aether/reference/fanbelt/reference/#pages).
-
-**You have:** a page that keeps itself up to date, for every viewer.
-
-## Step 15. Who's watching
-
-**A page can join presence as it connects.** Declare what arriving at a show means on the feature, as a visit guarded by the same `fan` rule as the page:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOfficeFeature.kt" region="watch" >}}
-
-The show page binds it:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/ShowPage.kt" region="page" >}}
-
-- **The `Viewing` names the page's key, `showId`,** beside the actor and the rule.
-- **The visit runs when the page connects.** `join` returns the lease, so leaving the page leaves the show.
-- **The page mixes regions from both features** over its one stream: the header and seat map from the box office, and the basket from orders.
-- **`subject = seats`** makes the page a 404 when the show doesn't exist.
-
-Tests open the visit without a page: `tenant.open(boxOffice.watch, Actor.Fan(id), show)`.
-
-## Step 16. Per-viewer detail
-
-**Share the model; vary the view.** Your seats are amber, but the seat map is rendered once and shared. Each seat says who reserved it, and one CSS rule on each viewer's page colours theirs:
-
-```html
-<!-- shared seat map: SeatButton(seat, number, reservedBy) -->
-<button id="seat-E7" data-reservedBy="{{reservedBy}}">7</button>
-
-<!-- each viewer's page: ShowPageView(shell, show, viewer) -->
-<style>[data-reservedBy="{{viewer}}"] { background: var(--mine) }</style>
-```
-
-**When what is read differs per viewer, key the region on them too.** "Reserved for you" is keyed on the show and the fan:
-
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/web/ShowPage.kt" region="basket" >}}
-
-Those renders aren't shared, so keep it for when the data really differs.
-
-## Step 17. Try it
-
-Run the box office, and open one show in two browsers. Reserve a seat in one, and watch it go in the other. The [overview](/ecosystem/aether/reference/fanbelt/#how-it-works) follows that click through every concept, from the POST to the patch in each browser.
-
-**You have:** every concept on the show page.
+The app is complete. In the next three parts you test it, with one scenario that runs three ways.

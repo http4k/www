@@ -1,0 +1,4 @@
+<div id="yours">
+  <h2>Your seats</h2>
+  <ul>{{#each seats}}<li>{{this}} <button id="release-{{this}}" data-on:click="@post('shows/{{../show}}/seats/{{this}}/release')">Release</button></li>{{/each}}</ul>
+</div>

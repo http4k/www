@@ -1,50 +1,72 @@
 ---
-title: "Live Apps with Fanbelt Part 2: The domain"
-description: Values, rows and tables, and the domain class of the box office
+title: "Live Apps with Fanbelt Part 2: Make it right"
+description: Know who each fan is, let one fan win each seat, and let fans give seats back
 weight: 2
 series: Live Apps with Fanbelt
 ---
 
-Start at the centre: the values, the rows and your logic. None of it depends on Fanbelt's web side, and most of it doesn't depend on Fanbelt at all.
+In part 1 anyone could take any seat, and nobody could give one back. In this part each fan gets an identity, a seat goes to the first fan who clicks it, and a fan can release their own seats.
 
-## Step 1. Values
+## Step 1. Who each fan is
 
-**Every id and name is a type.** A value type validates its own shape, so "12F" can never become a `SeatRef`, and nothing downstream handles raw text. Fanbelt uses [values4k](https://github.com/fork-handles/forkhandles/tree/trunk/values4k):
+Fanbelt doesn't authenticate anyone: that is your app's job, with ordinary http4k. Here a cookie gives each browser an anonymous id. Create `fans.kt`:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/domain/show.kt" region="values" >}}
+{{< kotlin file="fans.kt" >}}
 
-A `SeatRef` only says that "F12" is well formed. Whether a show *has* an F12 is the domain's question (step 9). `ShowSeat` is the seat at a show, a value type built from the two so it can be a row's id, and most of the box office works on it.
+`EnsureFan` gives a browser without the cookie a new id, and sends it back to the page. `fan` reads the id from each request.
 
-**You have:** a vocabulary that can't hold an invalid value.
+## Step 2. Who holds each seat
 
-## Step 2. Rows and tables
+Change `domain.kt`. A booking now records its fan, and the box office can find and release a booking:
 
-**Rows are data classes; tables are typed handles to them.** A row knows its id:
+{{< kotlin file="domain.kt" >}}
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/domain/show.kt" region="rows" >}}
+`FanId` is a value type too. `seatField` names the field that an error is shown against.
 
-A booking is identified by the seat at the show, a `ShowSeat` value type, and keeps its `show` beside it to filter on. It's reserved by a fan until it expires, or sold once it has an order.
+## Step 3. Rules and refusals
 
-You don't write SQL. Fanbelt stores every row as a JSON document, and you name the tables in a **tables object**:
+Change `feature.kt`:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/store/BoxOfficeTables.kt" region="tables" >}}
+{{< kotlin file="feature.kt" >}}
 
-The `tables` handed in are locked to one theatre: they can't see another's rows, so your code never names one.
+- **The feature's second type is its actor:** who does each operation. Here it is the fan, so each operation gets the `FanId` of the fan who clicked.
+- **`reserve` refuses a seat someone else holds.** `Rejected` carries a message that the page shows to that fan only. Two fans can click one seat at the same moment, but a theatre's writes never overlap, so the second fan always sees the first fan's booking.
+- **`yourBooking` is a rule.** It decides who may act on a seat, and it hands the booking it found to the operation. A fan with no booking gets `Rejected`. A fan who tries to release someone else's seat gets `Denied`, a 403, because the page never offers them that button.
+- **`release` names its rule,** so its block runs only when the rule allows it.
 
-A `Table<ID, T>` has `get`, `insert`, `update`, `delete`, `count`, and one query, `page`:
+Rules are your security. Anyone can send a POST by hand, so refuse in the rule. The page only hides the button.
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOffice.kt" region="page" >}}
+## Step 4. Your seats, and errors
 
-The filter runs in the database. The filters, orders and cursors are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). For joins or aggregates, use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
+Change `page.kt`:
 
-**You have:** typed access to storage.
+{{< kotlin file="page.kt" >}}
 
-## Step 3. The domain class
+- **The seat map is the same for everyone.** Each seat carries the id of the fan who holds it, and each fan's page colours their own seats with one CSS rule.
+- **`yours` lists your seats.** All fans share one model, the bookings, and the view picks the seats of whoever is looking.
+- **`Viewing(::fan)`** tells the page how to find the fan for each request.
+- **`ShowSignals`** declares the page's signals: small pieces of state in the browser. A `Rejected` on `seatField` sets `$errors.seat`.
 
-**The domain class is your logic over your rows.** It's built for each transaction, from that transaction's tables:
+Change the templates. The page shows the error, colours your seats and adds the `yours` region:
 
-{{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOffice.kt" region="domain" >}}
+{{< html file="ShowPageView.hbs" >}}
 
-It works on rows: no HTTP, no permissions and no publishing. It takes its `Clock` and `Random` from its constructor, so tests can move time and repeat themselves. A transaction may run more than once, so it makes no outside calls: payment is taken by a job (step 19). See [the domain class](/ecosystem/aether/reference/fanbelt/reference/#the-domain-class).
+Each seat says who holds it:
 
-**You have:** the business rules, in a plain class.
+{{< html file="SeatsView.hbs" >}}
+
+Create the template for your seats:
+
+{{< html file="YoursView.hbs" >}}
+
+## Step 5. The routes
+
+Change `App` in `App.kt`. It binds `release`, gives each operation the fan, and puts `EnsureFan` in front:
+
+{{< kotlin file="App.kt" region="app" >}}
+
+## Step 6. Run it
+
+Run `main`, and open the page in two browsers: one normal window and one private window, so that each is a different fan. Reserve a seat in one. It shows in orange there, and in grey in the other. Click the same seat in the second window, and it says "Someone just took" that seat. Release it in the first window, and it is free in both.
+
+In the next part, the page shows who else is watching.
