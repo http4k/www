@@ -10,4 +10,4 @@ image: "/images/logo-aether.png"
 **http4k Aether** takes the 200+ modules of the http4k ecosystem and composes them into products, each built around
 its own vision.
 
-{{< product-cards "fanbelt" "wiretap" "verify" "storyboard" >}}
+{{< product-cards "fanbelt" "wiretap" "verify" "storyboard" "backoffice" >}}

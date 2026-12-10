@@ -7,6 +7,7 @@ layout: "product"
 type: "product"
 subdomain: backoffice
 tier: pro
+coming_soon: true
 description: "Connect developers and AI models to your OpenAPI powered services via a secure, audited gateway with MCP integration"
 navigation:
     -   name: http4k Pro
