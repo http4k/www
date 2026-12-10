@@ -14,7 +14,7 @@ dependencies {
 }
 ```
 
-[Fanbelt](/ecosystem/aether/reference/fanbelt/) is part of http4k Enterprise Edition. Its `-ee` releases come from [Enterprise Maven](/ecosystem/enterprise/reference/repository/). The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available through the [http4k Enterprise Edition](/enterprise). The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Authentication
 
