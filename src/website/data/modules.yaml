@@ -23,6 +23,7 @@
 - dynamodb
 - eventbridge
 - evidently
+- fanbelt
 - failsafe
 - firehose
 - fory
