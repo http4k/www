@@ -125,31 +125,7 @@ Start at the centre: the values, the rows and your logic. None of it depends on 
 
 **Every id and name is a type.** A value type validates its own shape, so "12F" can never become a `SeatRef`, and nothing downstream handles raw text. Fanbelt uses [values4k](https://github.com/fork-handles/forkhandles/tree/trunk/values4k):
 
-```kotlin
-class SeatRef private constructor(value: String) : StringValue(value) {
-    val row get() = value.first()
-    val number get() = value.drop(1).toInt()
-
-    companion object : StringValueFactory<SeatRef>(::SeatRef, { it.matches(Regex("[A-Z][0-9]{1,2}")) })
-}
-
-class ShowId private constructor(value: UUID) : UUIDValue(value) {
-    companion object : UUIDValueFactory<ShowId>(::ShowId)
-}
-
-class ShowTitle private constructor(value: String) : StringValue(value) {
-    companion object : ValueFactory<ShowTitle, String>(::ShowTitle, (1..80).length.and { it.isNotBlank() }, String::trim)
-}
-
-class ShowSeat private constructor(value: String) : StringValue(value) {
-    val show get() = ShowId.parse(value.substringBefore(':'))
-    val seat get() = SeatRef.of(value.substringAfter(':'))
-
-    companion object : StringValueFactory<ShowSeat>(::ShowSeat, { it.matches(Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:[A-Z][0-9]{1,2}")) })
-}
-
-fun ShowSeat(show: ShowId, seat: SeatRef) = ShowSeat.of("$show:$seat")
-```
+{{< kotlin file="../code/boxoffice/domain/show.kt" region="values" >}}
 
 A `SeatRef` only says that "F12" is well formed. Whether a show *has* an F12 is the domain's question (step 9). `ShowSeat` is the seat at a show, a value type built from the two so it can be a row's id, and most of the box office works on it.
 
@@ -159,45 +135,19 @@ A `SeatRef` only says that "F12" is well formed. Whether a show *has* an F12 is 
 
 **Rows are data classes; tables are typed handles to them.** A row knows its id:
 
-```kotlin
-data class Layout(val rows: Int, val seatsPerRow: Int) {
-    val seats get() = ('A'..'Z').take(rows).flatMap { row -> (1..seatsPerRow).map { SeatRef.of("$row$it") } }
-
-    operator fun contains(seat: SeatRef) = seat.row < 'A' + rows && seat.number in 1..seatsPerRow
-}
-
-data class Show(override val id: ShowId, val title: ShowTitle, val layout: Layout) : Identified<ShowId>
-
-data class Booking(override val id: ShowSeat, val fan: ViewerId, val expiresAt: Instant, val order: OrderId? = null, val show: ShowId = id.show) : Identified<ShowSeat> {
-    fun holdsSeatAt(now: Instant) = order != null || now < expiresAt
-}
-```
+{{< kotlin file="../code/boxoffice/domain/show.kt" region="rows" >}}
 
 A booking is identified by the seat at the show, a `ShowSeat` value type, and keeps its `show` beside it to filter on. It's reserved by a fan until it expires, or sold once it has an order.
 
 You don't write SQL. Fanbelt stores every row as a JSON document, and you name the tables in a **tables object**:
 
-```kotlin
-class BoxOfficeTables(tables: Tables) {
-    val shows = tables<ShowId, Show>(SHOWS)
-    val bookings = tables<ShowSeat, Booking>(BOOKINGS)
-    // and orders …
-
-    companion object {
-        val SHOWS = TableName.of("shows")
-        val BOOKINGS = TableName.of("bookings")
-        // …
-    }
-}
-```
+{{< kotlin file="../code/boxoffice/store/BoxOfficeTables.kt" region="tables" >}}
 
 The `tables` handed in are locked to one theatre: they can't see another's rows, so your code never names one.
 
 A `Table<ID, T>` has `get`, `insert`, `update`, `delete`, `count`, and one query, `page`:
 
-```kotlin
-tables.bookings.page(Booking::show eq show).items   // the bookings for one show
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOffice.kt" region="page" >}}
 
 The filter runs in the database; `eq` and the others are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). A page with a limit comes with a cursor for the next. When documents don't fit, say for joins or aggregates, use your own SQL tables in the same transaction: see [Recipe: your own SQL tables](/ecosystem/aether/reference/fanbelt/recipes/#your-own-sql-tables).
 
@@ -207,26 +157,7 @@ The filter runs in the database; `eq` and the others are in the [reference](/eco
 
 **The domain class is your logic over your rows.** It's built for each transaction, from that transaction's tables:
 
-```kotlin
-class BoxOffice(private val tables: BoxOfficeTables, private val clock: Clock) {
-    fun shows() = tables.shows.page().items
-
-    fun show(id: ShowId) = tables.shows.get(id)
-
-    fun bookings(show: ShowId) = tables.bookings.page(Booking::show eq show).items
-
-    fun stillHeld(bookings: List<Booking>) = bookings.filter { it.holdsSeatAt(clock.instant()) }
-
-    fun booking(pick: ShowSeat) = tables.bookings.get(pick)?.takeIf { it.holdsSeatAt(clock.instant()) }
-
-    fun reserve(pick: ShowSeat, fan: ViewerId) {
-        val booking = Booking(pick, fan, clock.instant() + RESERVED_FOR)
-        if (tables.bookings.get(booking.id) == null) tables.bookings.insert(booking) else tables.bookings.update(booking.id) { booking }
-    }
-
-    fun release(booking: Booking) = tables.bookings.delete(booking.id)
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOffice.kt" region="domain" >}}
 
 Three rules:
 
@@ -246,16 +177,9 @@ One ring out: what people can see and do with that domain. There's still no web,
 
 **A feature is one area of the app: what people can see and do.** It owns its domain, built for each transaction, and declares who acts:
 
-```kotlin
-sealed interface Actor {
-    data class Fan(val id: ViewerId) : Actor
-    data object System : Actor
-}
+{{< kotlin file="../code/boxoffice/domain/show.kt" region="actor" >}}
 
-class BoxOfficeFeature(clock: Clock, random: Random) : Feature<BoxOffice, Actor>({ tables -> BoxOffice(BoxOfficeTables(tables), clock, random) }) {
-    // states, rules and operations: steps 5 to 9
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="feature" >}}
 
 - **The function builds the domain for each transaction.** The feature is a class because its domain needs a `Clock` and a `Random`, which the app hands it. A feature whose domain needs nothing can be an `object`.
 - **The actor is whoever is acting, and not every actor is a person.** A fan reserves seats; the job that takes payment acts as `System`. A feature with nobody to tell apart (the [todo example](https://github.com/http4k/fanbelt-examples/tree/master/todo)) uses `Unit`, and then nothing passes an actor at all.
@@ -267,10 +191,7 @@ class BoxOfficeFeature(clock: Clock, random: Random) : Feature<BoxOffice, Actor>
 
 **A state is a named read, and its name is its topic.** It's what part of a page shows:
 
-```kotlin
-val shows by state { boxOffice -> boxOffice.shows() }
-val bookings by state(ShowId) { boxOffice, id -> boxOffice.bookings(id) }
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="states" >}}
 
 - **It's named after its property.** `shows.topic()` is the topic "shows": the name used to announce that this state changed, and to listen for that.
 - **Most states are about one thing, so they take a key.** `bookings.topic(id)` is "bookings:<id>", so the bookings for show A and show B are different topics, and a reservation on one redraws only that one. A stored state's key is a value type, because it's part of the topic.
@@ -283,15 +204,7 @@ These are **stored** states, read from the domain. The other two kinds, derived 
 
 **A derived state is built from other states, in one snapshot.** The seat map needs the show's layout and the bookings still held:
 
-```kotlin
-val seatMap by derived { ctx, id: ShowId ->
-    val held = ctx.domain.stillHeld(ctx.read(bookings, id))
-    held.filter { it.order == null }.forEach { ctx.stale(at = it.expiresAt) }
-    val holders = held.associate { it.id.seat to it.fan }
-    val show = ctx.domain.show(id)
-    if (show == null) null else SeatMap(show, show.layout.seats.map { seat -> SeatView(seat, holders[seat]) })
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="seatMap" >}}
 
 - **`ctx.read(bookings, id)` reads another state, and takes on its topic:** when the bookings change, so does the seat map. It can read another feature's states too: orders' basket reads the box office's bookings.
 - **`ctx.stale` says when it goes stale by the clock.** Nobody acts when a reservation lapses; time just passes. The seat map is read again at the earliest of those moments, with nothing published, and an unchanged model sends nothing.
@@ -305,9 +218,7 @@ val seatMap by derived { ctx, id: ShowId ->
 
 **Presence is who's here, while their page is open.** It's the third kind of state:
 
-```kotlin
-val watching by presence(ViewerId, ShowId)
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="presence" >}}
 
 - **Read it like any other state.** `ctx.read(watching, show)` is each viewer and the value they carry, if any, and its topic says when it changed.
 - **It isn't an operation:** nothing to validate and no transaction. It's a lease, held while someone's page is open, and joining and leaving publish like any change. A page joins it as it connects (step 15).
@@ -315,12 +226,7 @@ val watching by presence(ViewerId, ShowId)
 
 The show's header, how many seats are left and who is watching, is a derived state over the seat map and presence:
 
-```kotlin
-val header by derived { ctx, id: ShowId ->
-    val map = ctx.read(seatMap, id)
-    if (map == null) null else Header(map.show.title, map.seats.count { it.reservedBy == null }, ctx.read(watching, id).keys)
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="header" >}}
 
 **You have:** what people can see: what's stored, what's built from it, and who's here.
 
@@ -328,20 +234,7 @@ val header by derived { ctx, id: ShowId ->
 
 **A rule decides who may do something, and hands down what it found.** It's given a `ctx`, the actor and a key, and answers `Allowed(found)`, or refuses:
 
-```kotlin
-val fan by rule { ctx, actor -> if (actor is Actor.Fan) Allowed(actor) else Denied }
-
-val yourBooking by rule { ctx, actor, pick: ShowSeat ->
-    ctx.read(fan, actor).flatMap { fan ->
-        val booking = ctx.domain.booking(pick)
-        when {
-            booking == null -> Rejected(seatField, "You have no reservation of ${pick.seat}")
-            booking.fan != fan.id -> Denied
-            else -> Allowed(booking)
-        }
-    }
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="rules" >}}
 
 (`seatField` is `FieldName.of("seat")`, the field the page shows an error against.)
 
@@ -357,16 +250,7 @@ val yourBooking by rule { ctx, actor, pick: ShowSeat ->
 
 **An operation is a change.** It names its rule, and is given the domain, the actor, a typed input and what the rule found:
 
-```kotlin
-val reserve by operation(fan) { boxOffice, actor, pick: ShowSeat, fan ->
-    val show = boxOffice.show(pick.show) ?: return@operation Rejected(seatField, "No such show")
-    if (pick.seat !in show.layout) return@operation Rejected(seatField, "No such seat at this show")
-    val reservedBy = boxOffice.booking(pick)?.fan
-    if (reservedBy != null && reservedBy != fan.id) return@operation Rejected(seatField, "Someone just took ${pick.seat}")
-    boxOffice.reserve(pick, fan.id)
-    Changes.of(bookings.topic(pick.show))
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="reserve" >}}
 
 - **If `fan` refuses, the block never runs,** and the refusal is the operation's answer. `release` names `yourBooking` instead, and is handed the booking. `operation { … }` with no rule is open to anyone.
 - **It ends in one of four ways:** `Changes`, `Rejected`, `Denied` or `Hidden`.
@@ -394,19 +278,7 @@ Input that arrives as text is checked the same way: `FieldName.check` turns it i
 
 **A test tenant is the app, minus HTTP.** The feature has no web dependency, so the `testing` module's `TestTenant` drives it directly:
 
-```kotlin
-val tenant = TestTenant()
-val boxOffice = BoxOfficeFeature(tenant.runtime.clock, tenant.runtime.random)
-
-with(tenant) {
-    given(PlainTenancy.create)                                        // the tenant exists from here
-    given(boxOffice.reserve, Actor.Fan(bob), ShowSeat(show, a1))      // setup: must be accepted, returns its result
-    join(boxOffice.watching, bob, show)                               // Bob opens the page
-    execute(boxOffice.reserve, Actor.Fan(ann), ShowSeat(show, f12))   // Accepted, Rejected(reasons), Denied or Hidden
-    read(boxOffice.seatMap, show)                                     // read as a page watching it would
-    tick(Duration.ofMinutes(5))                                      // the clock moves; the reservation lapses
-}
-```
+{{< kotlin file="TestTenantTest.kt" region="tenant" >}}
 
 - **Real:** the storage, bus and presence a node runs, in memory, for one tenant, and as many features as you give it.
 - **Controlled:** the clock, randomness and outbound HTTP (`TestTenant(TestRuntime(http = …))`). Jobs you give it run when an operation names them, and again as the clock moves.
@@ -426,9 +298,7 @@ Out of process: two new things, the browser and HTTP.
 
 **http4k is the server side.** A server is a function from `Request` to `Response` (an `HttpHandler`), and `routes` composes them:
 
-```kotlin
-routes("/shows/{show}" bind GET to { request: Request -> Response(OK).body("…") })
-```
+{{< kotlin file="http.kt" region="routes" >}}
 
 Everything Fanbelt gives you to mount is one of those functions. A `Filter` wraps a handler (`filter.then(handler)`). A **lens** reads a typed value from a request: `Path.value(ShowId).of("show")` is a `(Request) -> ShowId`, and answers 400 if it doesn't parse. A `PolyHandler` (`poly(…)`) serves HTTP and server-sent events (SSE) together. Templates come from any http4k template module, given a `ViewModel` data class. The box office uses Handlebars, from `http4k-template-handlebars`.
 
@@ -452,15 +322,9 @@ That's all of either that this guide needs.
 
 **An operation is bound to a POST route by invoking it** with the workspace, the actor and where its input comes from:
 
-```kotlin
-val workspace = Workspace(infra, "/theatres/{theatre}")
-val asFan = { request: Request -> Actor.Fan(principal(request).id) }
-val showId = Path.value(ShowId).of("show")
-val seat = Path.value(SeatRef).of("seat")
+{{< kotlin file="../code/boxoffice/web/BoxOfficeRoutes.kt" region="routes" >}}
 
-"/shows/{show}/seats/{seat}/reserve" bind POST to workspace.execute(boxOffice.reserve, asFan) { ShowSeat(showId(it), seat(it)) },
-"/shows/{show}/seats/{seat}/release" bind POST to workspace.execute(boxOffice.release, asFan) { ShowSeat(showId(it), seat(it)) },
-```
+{{< kotlin file="../code/boxoffice/web/lenses.kt" region="lenses" >}}
 
 ```html
 <button id="seat-{{seat}}" class="seat" data-on:click="@post('shows/{{../../show}}/seats/{{seat}}/reserve')">{{number}}</button>
@@ -489,12 +353,9 @@ The route never answers with new UI and never publishes. The page changes becaus
 
 **A region is a live part of a page, showing one state.**
 
-```kotlin
-data class ShowsView(val shows: List<Show>) : ViewModel
+{{< kotlin file="../code/boxoffice/view/views.kt" region="showsView" >}}
 
-val renderer = HandlebarsTemplates().CachingClasspath()
-val shows = Region("shows", renderer, boxOffice.shows) { shows -> ShowsView(shows) }
-```
+{{< kotlin file="../code/boxoffice/web/TheatrePage.kt" region="shows" >}}
 
 ```html
 <div id="shows">
@@ -510,12 +371,7 @@ val shows = Region("shows", renderer, boxOffice.shows) { shows -> ShowsView(show
 
 The seat map is one per show, so its region takes the key from the request:
 
-```kotlin
-val seats = Region("seats", renderer, showId, boxOffice.seatMap, fallback = ShowGoneView) { map, _ ->
-    if (map == null) return@Region ShowGoneView
-    SeatMapView(map.show.id, map.seats.groupBy { it.seat.row }.map { (row, seats) -> SeatRow(row, …) })
-}
-```
+{{< kotlin file="../code/boxoffice/web/ShowPage.kt" region="seats" >}}
 
 - **The key is *which view*; the topic is *what changed*.** `showId` is the lens the routes use. Everyone watching one show shares one model, and a reservation on one show redraws that show's seat map and no other.
 - **If the server renders from it, it's in the URL.** Changing what you see is following a link, and the new page is live. Filters, page sizes and paging cursors belong in the key, read from the URL; only cosmetic state, such as whether a menu is open, stays in the browser.
@@ -536,14 +392,9 @@ A region is re-read on every change it watches, so read only what's on screen: s
 
 **A page is one route for the first render and the stream.**
 
-```kotlin
-data class TheatrePageView(val shell: PageShell) : ViewModel
+{{< kotlin file="../code/boxoffice/view/views.kt" region="theatrePageView" >}}
 
-val layout = Layout(listOf(shows), renderer) { shell -> TheatrePageView(shell) }
-val theatrePage = Page(workspace, layout, Viewing(asFan, boxOffice.fan))
-
-"/" bind theatrePage
-```
+{{< kotlin file="../code/boxoffice/web/TheatrePage.kt" region="theatrePage" >}}
 
 - **A `Layout` is what the page draws:** its regions, how to render them, and a view of the whole page, built from the `PageShell`.
 - **A `Viewing` is who may view it:** how to get the actor from the request, and the rule they must pass. A viewer it refuses gets 403, or 404 if `Hidden`. They're sent to `/` on arrival, or as soon as the rule stops allowing them.
@@ -573,19 +424,11 @@ The page template is given the `PageShell`:
 
 **A page can join presence as it connects.** What arriving at a show means is declared on the feature as a visit, guarded by the same `fan` rule as the page:
 
-```kotlin
-val watch by visit(fan) { scope, _, show: ShowId, fan -> scope.join(watching, fan.id, show) }
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="watch" >}}
 
 The show page binds it:
 
-```kotlin
-val showPage = Page(
-    workspace,
-    Layout(listOf(header, seats, basket), renderer, subject = seats, signals = ShowSignals()) { shell, (_, show, fan) -> ShowPageView(shell, show, fan.id) },
-    Viewing(asFan, showId, boxOffice.fan, onConnect = boxOffice.watch),
-)
-```
+{{< kotlin file="../code/boxoffice/web/ShowPage.kt" region="page" >}}
 
 - **The `Viewing` names the page's key, `showId`, alongside the actor.** Both are worked out from the request once, and handed on with what the rule found, here the fan, as an `Admitted(actor, key, found)`.
 - **A visit is run when someone's page connects.** It's given the tenant's `scope`, the actor and the page's key, and, guarded by a rule like an operation, what the rule found: here the fan, so it needs no `when` on the sealed `Actor`. Someone the rule refuses opens nothing, and is reported as `VisitRefused`.
@@ -612,11 +455,7 @@ Before varying the view, ask whether the browser already knows the difference.
 
 **When what is read differs per viewer, key the region on them too.** "Reserved for you" is keyed on the show and the fan:
 
-```kotlin
-val basket = Region("basket", renderer, { request -> Shopper(showId(request), principal(request).id) }, orders.basket) { basket, shopper ->
-    BasketView(shopper.show, basket.reserved, …)
-}
-```
+{{< kotlin file="../code/boxoffice/web/ShowPage.kt" region="basket" >}}
 
 Those renders aren't shared, so keep it for when the data really differs. The [features example](https://github.com/http4k/fanbelt-examples/tree/master/features)'s grid pushes sharing furthest: a region per row, your own cursor kept in a browser signal, and everyone else's in one shared `<style>` region.
 
@@ -655,24 +494,7 @@ The outer ring: what the features run on, the work they leave for later, and the
 
 **Runtime and infrastructure in, a node out.** One function wires everything:
 
-```kotlin
-fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node {
-    val infra = infrastructure(runtime)
-    val boxOffice = BoxOfficeFeature(runtime.clock, runtime.random)
-    val orders = OrdersFeature(boxOffice, runtime)
-    val workspace = Workspace(infra, "/theatres/{theatre}")
-    val renderer = HandlebarsTemplates().CachingClasspath()
-
-    val oneTheatre = poly(
-        listOf(BoxOfficeRoutes(boxOffice, orders, workspace)),
-        "/shows/{show}" bind ShowPage(workspace, boxOffice, orders, renderer),
-        "/" bind TheatrePage(workspace, boxOffice, renderer),
-    )
-    val app = …   // http4k filters around workspace.routes(identified.then(oneTheatre))
-
-    return Node(app, infra, orders.charge)
-}
-```
+{{< kotlin file="../code/boxoffice/App.kt" region="app" >}}
 
 - **`AppRuntime`** is everything with side effects: the clock, randomness, the scheduler, the events sink, outbound HTTP and OpenTelemetry. Tests pass a `TestRuntime`.
 - **`AppInfra`** is storage, the bus and presence, shared by every feature; each defaults to in memory.
@@ -682,23 +504,13 @@ fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppI
 
 `main` picks the runtime, the infrastructure and the starting data: here, storage in memory with one theatre, and a fake payment provider over HTTP. It creates the theatre through the app's tenancy, on the infra it gives to `App`, once the node has started. Tests pass test ones.
 
-```kotlin
-val infra = AppInfra(runtime)
-val server = App(runtime) { infra }.asServer(Jetty(9000)).start()
-Theatres(BoxOfficeFeature(runtime.clock, runtime.random)).open(infra, demo, Actor.System, Opening(shows))
-```
+{{< kotlin file="../code/boxoffice/main.kt" region="main" >}}
 
 ### Many nodes
 
 **Swap in a shared bus and presence.** To run several nodes behind any load balancer, with no sticky sessions, `main` gives `AppInfra` a shared transport and presence backend. The features, the pages and `App` don't change. The [features example](https://github.com/http4k/fanbelt-examples/tree/master/features)'s `runDistributed` keeps storage in Postgres, with Redis for the bus and presence:
 
-```kotlin
-App(runtime, { runtime ->
-    AppInfra(runtime, RedisTransport(redis), RedisPresenceBackend(redis), ENV) {
-        ExposedBackend(dataSource(), PostgresDatabase(), it.events).storage(FeaturesJson)
-    }
-}, statusService = statusService.uri())
-```
+{{< kotlin file="../code/features/distributed.kt" region="infra" >}}
 
 - **The bus becomes a backplane.** Each node tells the others which topics changed: names only, no data. If a message is lost, it's caught up: every view re-reads every five minutes (`FANBELT_BACKPLANE_HEAL`), and sends nothing if nothing changed.
 - **Presence leases live in shared storage,** so a dead node's viewers expire.
@@ -711,13 +523,7 @@ App(runtime, { runtime ->
 
 **A job is work on one key, done outside any transaction.** Payment is the box office's job: checkout records a `Pending` order, and a job charges the card for that order and records what happened.
 
-```kotlin
-val order by state(OrderId) { orders, id -> orders.order(id) }
-
-val charge by job(OrderId) { scope, id ->
-    scope.read(order, id)?.takeIf { it.status == OrderStatus.Pending }?.let { take(scope, it) }
-}
-```
+{{< kotlin file="../code/boxoffice/feature/OrdersFeature.kt" region="job" >}}
 
 - **It's declared per key,** a value type given by its factory, here `job(OrderId)`. Its body gets the tenant's `scope` and the key, and reads the current order itself: the job has nothing to do unless it's still `Pending`.
 - **An operation that makes work names the key,** with `charge.topic(order.id)` in its `Changes`, as checkout does. That records the key in the tenant's `fanbelt_jobs` table, in checkout's own transaction, and the job runs at once.
@@ -737,40 +543,15 @@ Pass `orders.charge` to the `Node`: `Node(app, infra, orders.charge)`. A worker 
 
 **Write the tests as a contract:** an interface of what a fan does and sees, and the scenarios written against it. Each area of the app gets its own contract interface, and the app's contract extends them all, so a test class runs everything by implementing one interface and naming its driver:
 
-```kotlin
-interface Fan {
-    fun watches(show: ShowTitle)
-    fun reserved(show: ShowTitle, seat: SeatRef): Verdict
-    fun sees(show: ShowTitle): ShowSeen
-    // releases, checksOut, basket …
-}
+{{< kotlin file="../code/boxoffice/BoxOfficeDriver.kt" region="fan" >}}
 
-interface SeatingContract {
-    val driver: BoxOfficeDriver
+{{< kotlin file="../code/boxoffice/SeatingContract.kt" region="contract" >}}
 
-    @Test
-    fun `a seat reserved by one fan shows as taken for everyone watching`() {
-        val ann = driver.fan("ann")
-        val bob = driver.fan("bob")
-        bob.watches(SHOW)
+{{< kotlin file="../code/boxoffice/CheckoutContract.kt" region="contract" >}}
 
-        assertThat(ann.reserved(SHOW, F12), equalTo(Verdict.Accepted))
+{{< kotlin file="../code/boxoffice/BoxOfficeContract.kt" region="contract" >}}
 
-        eventually { assertThat(bob.sees(SHOW), equalTo(ShowSeen(mine = emptySet(), taken = setOf(F12)))) }
-    }
-}
-
-interface CheckoutContract {
-    val driver: BoxOfficeDriver
-    // checking out, a declined payment …
-}
-
-interface BoxOfficeContract : SeatingContract, CheckoutContract
-
-class BoxOfficeDomainTest : BoxOfficeContract {
-    override val driver = DomainBoxOfficeDriver()
-}
-```
+{{< kotlin file="../code/boxoffice/BoxOfficeDomainTest.kt" region="test" >}}
 
 - **Contracts are interfaces, not classes.** A scenario is a `@Test` default method, and the one abstract member is `val driver`. Split by area of the app (seating, checkout), one file each, so a contract stays small enough to read.
 - **Contracts and drivers' interfaces live in `testFixtures`.** The tests that implement them, and the drivers themselves, stay in `test`.

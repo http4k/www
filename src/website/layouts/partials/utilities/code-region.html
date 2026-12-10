@@ -1,0 +1,23 @@
+{{- $code := .code -}}
+{{- with .region -}}
+  {{- $match := findRESubmatch (printf `(?s)[ \t]*// region %s\n(.*?)\n[ \t]*// endregion %s\n` . .) $code 1 -}}
+  {{- if not $match -}}{{- errorf "No region %q in %s" . $.file -}}{{- end -}}
+  {{- $code = index (index $match 0) 1 -}}
+{{- end -}}
+{{- $code = replaceRE `(?m)^[ \t]*// (end)?region\b.*\n` "" (printf "%s\n" $code) -}}
+{{- $code = replaceRE `(?s)[ \t]*// fold\n.*?[ \t]*// unfold\n` "" $code -}}
+{{- $code = replaceRE `(?s)([ \t]*)// fold ([^\n]*)\n.*?[ \t]*// unfold\n` "$1// $2\n" $code -}}
+{{- $code = replaceRE `(?m)^[ \t]*// (un)?fold\b.*\n` "" $code -}}
+{{- $lines := split (strings.TrimRight "\n" $code) "\n" -}}
+{{- $indent := 1000 -}}
+{{- range $lines -}}
+  {{- if strings.TrimSpace . -}}
+    {{- $width := len (index (findRE `^[ \t]*` . 1) 0) -}}
+    {{- if lt $width $indent -}}{{- $indent = $width -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $out := slice -}}
+{{- range $lines -}}
+  {{- if ge (len .) $indent -}}{{- $out = $out | append (substr . $indent) -}}{{- else -}}{{- $out = $out | append "" -}}{{- end -}}
+{{- end -}}
+{{- return (delimit $out "\n") -}}

@@ -12,13 +12,11 @@ Common patterns, each built from ordinary states, operations, regions and a few 
 
 Authenticate with http4k (OAuth, OIDC, bearer tokens, your own session cookie), and let `Authenticated` put the principal in a `RequestKey` for the page and its stream alike:
 
-```kotlin
-val principal = RequestKey.required<Principal>("principal")
+{{< kotlin file="../code/features/Viewer.kt" region="auth" >}}
 
-val identified = Authenticated(principal, onRefused = { Response(SEE_OTHER).location(Uri.of("/")) }) { request -> yourSessions.find(request) }
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="viewer" >}}
 
-workspace.execute(rooms.say, actor = { request -> principal(request).id }, …)
-```
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="say" >}}
 
 - **Someone it can't identify gets `onRefused`** (a 401 by default), on a page and its stream alike. Past it, pages, views and presence all read the same `principal`, and the view and `onConnect` are given who the page admitted.
 - **Where it goes decides what a stranger learns.** Inside `workspace.routes(identified.then(oneSpace))`, an unknown tenant is a 404 for everyone, so someone signed out can tell which tenants exist. If tenant names are private, put it outside, `identified.then(workspace.routes(oneSpace))`, and everyone signed out gets the same refusal.
@@ -30,20 +28,9 @@ workspace.execute(rooms.say, actor = { request -> principal(request).id }, …)
 
 Verify the token in the authentication filter, and let the claims be the actor:
 
-```kotlin
-data class Claims(val subject: UserId, val tenant: TenantId, val scopes: Set<String>, val expires: Instant)
+{{< kotlin file="claims.kt" region="claims" >}}
 
-val publishableReport by rule { ctx, actor, report: ReportId ->
-    ctx.stale(at = actor.expires)
-    val found = ctx.domain.report(report)
-    when {
-        clock.instant() >= actor.expires -> Hidden
-        found == null || found.tenant != actor.tenant -> Hidden
-        "reports:write" !in actor.scopes -> Denied
-        else -> Allowed(found)
-    }
-}
-```
+{{< kotlin file="claims.kt" region="rule" >}}
 
 - **Keep the actor small and stable.** It's part of the rule's key: leave out `iat`, `jti` and the raw token.
 - **A stream outlives its token.** `ctx.stale(at = actor.expires)` re-reads the rule at expiry, and a page that [names the rule](#who-may-see-a-page) sends the viewer away.
@@ -52,20 +39,9 @@ val publishableReport by rule { ctx, actor, report: ReportId ->
 
 An operation names the rule that guards it, and so does a page, in its `Viewing`. In the features example, a private room is its owner's alone, and only the owner may rename a room:
 
-```kotlin
-val visibleRoom by rule { ctx, viewer, name: RoomName ->
-    val room = ctx.read(room, name)
-    if (room?.visibleTo(viewer) == true) Allowed(room) else Hidden
-}
+{{< kotlin file="../code/features/rooms/RoomsFeature.kt" region="rules" >}}
 
-val yourRoom by rule { ctx, viewer, name: RoomName ->
-    ctx.read(visibleRoom, viewer, name).flatMap { room -> if (room.owner == viewer) Allowed(room) else Denied }
-}
-```
-
-```kotlin
-Viewing(viewer, roomName, rooms.visibleRoom, { workspace.uri(it).appendToPath("rooms") }, rooms.enter)
-```
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="viewing" >}}
 
 | Path | Guarded by | When it asks |
 | --- | --- | --- |
@@ -82,9 +58,7 @@ Viewing(viewer, roomName, rooms.visibleRoom, { workspace.uri(it).appendToPath("r
 
 A viewer the rule refuses gets 403 for `Denied` and 404 for `Hidden`, and is sent to `Viewing`'s `leaveTo`, `/` by default. The same script that moves them on arrival is sent to a page they already have open, and that page stops changing. If their own action sends them elsewhere with `GoTo`, they go there instead. A refused stream gets only the status. Where that is is the app's choice. The features example sends everyone a room is hidden from, or who asks for one that doesn't exist, back to the room list, so a private room can't be told from a missing one:
 
-```kotlin
-Viewing(viewer, roomName, rooms.visibleRoom, { request -> workspace.uri(request).appendToPath("rooms") }, rooms.enter)
-```
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="viewing" >}}
 
 - **Make the location absolute.** The refused answer has no `<base>`, so a relative one resolves against the page that refused.
 
@@ -92,9 +66,7 @@ Viewing(viewer, roomName, rooms.visibleRoom, { request -> workspace.uri(request)
 
 The operation returns the new id as its result, and the route answers with `GoTo`:
 
-```kotlin
-"/rooms" bind POST to workspace.execute(rooms.create, viewer, feedback = GoTo { name -> Uri.of("rooms/$name") }) { signals: NewRoomSignals -> NewRoom(signals.name, signals.private) }
-```
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="create" >}}
 
 Only the person who acted moves; everyone else sees the new room appear. A route can't redirect, because Datastar posts with `fetch`. In tests, `outcome.accepted()` reads the result.
 
@@ -102,11 +74,9 @@ Only the person who acted moves; everyone else sees the new room appear. A route
 
 Cursors, "typing…": carry them in presence, which already knows when a viewer leaves.
 
-```kotlin
-val here by presence(ViewerId, carrying = CellRef)
+{{< kotlin file="../code/features/grid/GridFeature.kt" region="here" >}}
 
-"/cursor/{cell}" bind POST to workspace.carry(grid.here, viewer) { cellRef(it) }
-```
+{{< kotlin file="../code/features/grid/GridRoutes.kt" region="cursor" >}}
 
 - **The page's rule guards the route too.** Only someone already present can carry a value, and a viewer joins in the page's `onConnect`, after its rule has let them in. Anyone else's post is refused with a 404 and reported as `CarryRefused`, whichever node it lands on.
 - **One value per presence state.** For several things that change separately, declare a presence state for each.
@@ -117,14 +87,9 @@ val here by presence(ViewerId, carrying = CellRef)
 
 An operation that checks and changes nothing:
 
-```kotlin
-val checkTitle by operation { todos, actor, raw: String ->
-    todoTitle(raw).orElse { return@operation it }
-    Changes.none()
-}
+{{< kotlin file="validation.kt" region="checkTitle" >}}
 
-"/todos/check" bind POST to workspace.execute(todo.checkTitle) { signals: TodoSignals -> signals.title },
-```
+{{< kotlin file="validation.kt" region="route" >}}
 
 ```html
 <input data-bind:title data-on:input__debounce.300ms="@post('todos/check')">
@@ -136,10 +101,9 @@ Share the check (`todoTitle`) with the real operation, so the two can't disagree
 
 "Show more" is a link. Put the window in the URL and the region's key:
 
-```kotlin
-val show = Query.value(Shown).defaulted("show", Shown.of(20))
-Region("notes", renderer, { show(it) }, notes.newest) { window, shown -> … }
-```
+{{< kotlin file="../code/features/notes/NotesPage.kt" region="show" >}}
+
+{{< kotlin file="../code/features/notes/NotesPage.kt" region="newest" >}}
 
 ```html
 {{#if more}}<a href="notes?show={{more}}">Show more</a>{{/if}}
@@ -151,14 +115,7 @@ For true paging, use a cursor (`?before=…`) instead.
 
 An operation publishes what it knows: `post` knows a note was added, not which windows of the board are open. So the stored state is coarse, the board's count. A region that shows a window reads narrowly instead: a derived state keyed by the window watches the count and asks the domain for only the notes it shows.
 
-```kotlin
-val count by state { it.count() }
-
-val newest by derived { ctx, shown: Shown ->
-    ctx.watch(count.topic())
-    ctx.domain.newest(shown)
-}
-```
+{{< kotlin file="../code/features/notes/NotesFeature.kt" region="newest" >}}
 
 - **A stored state of every note would read the whole board** on every post. The window's read grows with the window instead.
 - **Every `ctx.domain` read is paired with a `ctx.watch`.** Miss one and the test tenant fails the step that changed it.
@@ -176,11 +133,7 @@ Every view is a URL. Make full page loads seamless with View Transitions:
 
 Another system changing what people see is an operation with a non-human actor, bound with `Statuses()` as its feedback so it answers with status codes: `202` when accepted, `400` with the errors as text when rejected, and `403` or `404` when a rule refuses:
 
-```kotlin
-"/builds" bind POST to CatchLensFailure().then(ServerFilters.BearerAuth(ciToken)).then(
-    workspace.execute(builds.report, { Ci }, Statuses()) { it.json<BuildPosted>() }
-)
-```
+{{< kotlin file="../code/features/builds/BuildsPage.kt" region="webhook" >}}
 
 The operation returns its `Changes`, and every page showing the builds updates.
 
@@ -188,15 +141,7 @@ The operation returns its `Changes`, and every page showing the builds updates.
 
 A state can show what an outside service says: call its client inside the read. The features example's status page shows what a status service says about the space:
 
-```kotlin
-class StatusFeature(private val http: HttpHandler, private val clock: Clock) : Feature<Unit, Unit>({ }) {
-    val current by derived { ctx ->
-        ctx.stale(at = clock.instant() + ofMinutes(1))
-        val response = http(Request(GET, "/status/${ctx.tenant}"))
-        if (response.status.successful) ServiceStatus(response.bodyString()) else ServiceStatus.UNKNOWN
-    }
-}
-```
+{{< kotlin file="../code/features/status/StatusFeature.kt" region="feature" >}}
 
 `App` builds the client over `AppRuntime.http`, so tests answer with a fake service. A `Region` over `current` is written like any other, and a rule can ask a service the same way, to guard operations and pages ([who may see a page](#who-may-see-a-page)).
 
@@ -210,13 +155,7 @@ class StatusFeature(private val http: HttpHandler, private val clock: Clock) : F
 
 A job's lock keeps other runners away, not other writers: a fan can cancel an order while its charge is with the provider. When the domain should know a job has started, the body says so with an operation before it calls out:
 
-```kotlin
-val charge by job(OrderId) { scope, id ->
-    val order = scope.read(order, id)?.takeIf { it.status == Pending || it.status == Charging } ?: return@job
-    if (order.status == Pending) scope.execute(charging, Actor.System, id)
-    take(scope, order)
-}
-```
+{{< kotlin file="progress.kt" region="charge" >}}
 
 - **`Charging` is a fact,** so pages show it and rules use it: `cancel` refuses a charging order, and `paid` and `declined` accept only a charging one.
 - **A run that dies mid-charge isn't stuck.** Its recorded key stays, so it runs again at start-up or the next heal, finds `Charging`, and carries on. The key's lock means no other runner is charging it, so there's no lease or timeout to keep; the provider call must be idempotent, as for any job.
@@ -226,19 +165,7 @@ val charge by job(OrderId) { scope, id ->
 
 An edge filter puts the context in a `ThreadLocal`, and an `EventFilter` adds it to every event:
 
-```kotlin
-private val actingUser = ThreadLocal<ViewerId>()
-
-val RememberActingUser = Filter { next -> { request ->
-    actingUser.set(principal(request).id)
-    try { next(request) } finally { actingUser.remove() }
-} }
-
-val AddActingUser = EventFilter { next -> { event ->
-    val user = actingUser.get()
-    next(if (user == null) event else event + ("user" to user.value))
-} }
-```
+{{< kotlin file="events.kt" region="stamping" >}}
 
 Add `AddActingUser` in `runtime.withEvents(…)`, and put `RememberActingUser` outside `ReportFailures`.
 
@@ -248,9 +175,7 @@ Add `AddActingUser` in `runtime.withEvents(…)`, and put `RememberActingUser` o
 
 Every app traces and meters with its runtime's OpenTelemetry. `AppRuntime()` uses `GlobalOpenTelemetry` by default, so an app under the OpenTelemetry Java agent, or one that registers an SDK, needs no wiring. To pass your own:
 
-```kotlin
-val app = App(AppRuntime(openTelemetry = openTelemetrySdk)) { AppInfra(it, RedisTransport(redis), RedisPresenceBackend(redis), ENV) }
-```
+{{< kotlin file="telemetry.kt" region="app" >}}
 
 - **Each request** has a server span, and is counted and timed in `http.server.request.count` and `http.server.request.latency`. A page stream is one span, from when the browser connects until the stream closes.
 - **Each event** carries the trace that is current when it is raised, and **each outbound call** through `runtime.http` has a client span and sends the trace on.
@@ -280,17 +205,9 @@ Anything the server renders from goes in the URL instead.
 
 For joins, aggregates or a table another system owns, use your own tables inside the operation's transaction. `tables.sql { }` gives the tenant and the JDBC connection, on SQL storage only. The [todo example](https://github.com/http4k/fanbelt-examples/tree/master/todo)'s `SqlTodos` keeps its todos this way, in raw JDBC.
 
-```kotlin
-object RoomStats : TenantTable("room_stats") {
-    val status = varchar("status", 16)
-    val count = integer("count")
-}
+{{< kotlin file="sql.kt" region="table" >}}
 
-tables.exposed { it.query { RoomStats.selectAll() } }                                          // filtered by tenant
-tables.exposed { it.insert(RoomStats) { row -> row[status] = "private"; row[count] = 1 } }    // tenant stamped
-
-tables.jooq { it.selectFrom(ROOM_STATS).fetch() }                                              // every table needs a tenant column
-```
+{{< kotlin file="sql.kt" region="usage" >}}
 
 - **Exposed** covers `TenantTable`s in reads, joins (outer ones included), subqueries, inserts, updates and deletes, but not raw SQL. It can't filter an aliased `TenantTable`, so `query { }` refuses one in its FROM or joins (self-joins included); an alias inside a subquery isn't caught. **jOOQ** covers aliases and self-joins too, and refuses an insert from a select.
 - **Make tenant columns `NOT NULL`.** To keep an outer join's unmatched rows, jOOQ lets a NULL tenant through.

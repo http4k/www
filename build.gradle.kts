@@ -73,6 +73,7 @@ dependencies {
     testImplementation(libs.bundles.http4k.ai)
     testImplementation(libs.bundles.http4k.api)
     testImplementation(libs.bundles.http4k.clients)
+    testImplementation(libs.bundles.http4k.fanbelt)
     testImplementation(libs.bundles.http4k.formats)
     testImplementation(libs.bundles.http4k.ops)
     testImplementation(libs.bundles.http4k.misc)

@@ -50,13 +50,7 @@ Every call follows one rule, so a call you haven't seen can be guessed.
 
 ## Values and rows
 
-```kotlin
-class OrderId private constructor(value: UUID) : UUIDValue(value) {
-    companion object : UUIDValueFactory<OrderId>(::OrderId)
-}
-
-data class Order(override val id: OrderId, val show: ShowId, val fan: ViewerId, val seats: List<SeatRef>, val status: OrderStatus, val at: Instant) : Identified<OrderId>
-```
+{{< kotlin file="../code/boxoffice/domain/order.kt" region="order" >}}
 
 An id is a value type, and two ids are the same row when their values are equal. `update` can't change a row's id: delete the row and insert another. An id made of parts (a seat at a show) is a value type built from them; store any part you filter on as a field of its own.
 
@@ -64,15 +58,7 @@ Register every value type stored in a row with one JSON object, and pass it to d
 
 ## Tables
 
-```kotlin
-class BoxOfficeTables(tables: Tables) {
-    val orders = tables<OrderId, Order>(ORDERS)
-
-    companion object {
-        val ORDERS = TableName.of("orders")
-    }
-}
-```
+{{< kotlin file="../code/boxoffice/store/BoxOfficeTables.kt" region="tables" >}}
 
 - **Your migrations create the tables:** the SQL for each `TableName` is in [Schema](#schema). Fanbelt never creates schema.
 - **The `Tables` you're handed is bound to one tenant.** Code can't choose another. It can read which one it is: `tables.tenant` in a domain, and `ctx.tenant` in a rule or derived state.
@@ -81,12 +67,7 @@ class BoxOfficeTables(tables: Tables) {
 
 ### Reading: `page`
 
-```kotlin
-tables.bookings.page(Booking::show eq show).items
-tables.orders.page(Order::fan eq fan, Newest).items
-notes.page(order = Newest, limit = shown.value + 1).items
-lines.count(Line::room eq reader.room)
-```
+{{< kotlin file="paging.kt" region="page" >}}
 
 - `page(where, order, after, limit)` returns `Rows(items, next)`. With a `limit`, `next` is a `Cursor` when there's more.
 - **Filters:** `eq`, `neq`, `oneOf` and `contains` (case-insensitive substring), combined with `and` and `or`. They work on strings, numbers, booleans, value types and null. Reach inside a nested class with `/`: `(Order::address / Address::city) eq city`.
@@ -104,22 +85,13 @@ Your queries and changes over the tables, built per transaction ([guide step 3](
 
 A feature is the states, rules and operations of one area of the app, over its domain:
 
-```kotlin
-class BoxOfficeFeature(clock: Clock, random: Random) : Feature<BoxOffice, Actor>({ tables -> BoxOffice(BoxOfficeTables(tables), clock, random) }) {
-    val shows by state { boxOffice -> boxOffice.shows() }
-    val bookings by state(ShowId) { boxOffice, id -> boxOffice.bookings(id) }
-    val watching by presence(ViewerId, ShowId)
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="states" >}}
 
-    val fan by rule { ctx, actor -> if (actor is Actor.Fan) Allowed(actor) else Denied }
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="presence" >}}
 
-    val reserve by operation(fan) { boxOffice, actor, pick: ShowSeat, fan ->
-        val show = boxOffice.show(pick.show) ?: return@operation Rejected(seatField, "No such show")
-        …
-        boxOffice.reserve(pick, fan.id)
-        Changes.of(bookings.topic(pick.show))
-    }
-}
-```
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="rules" >}}
+
+{{< kotlin file="../code/boxoffice/feature/BoxOfficeFeature.kt" region="reserve" >}}
 
 ### States
 
@@ -140,10 +112,9 @@ A state is named after its property, and that name is its topic. A value of `nul
 
 ### Operations
 
-```kotlin
-val reply by operation(rule, Input::key) { domain, actor, input: Input, found -> … }
-val clear by operation(actorRule) { domain, actor, found -> … }
-```
+{{< kotlin file="../code/features/rooms/RoomsFeature.kt" region="say" >}}
+
+{{< kotlin file="operations.kt" region="clear" >}}
 
 The second form takes no input, guarded by a rule on the actor alone.
 
@@ -158,11 +129,7 @@ A refusal rolls back everything written before it, and nothing publishes.
 
 **Checking input.** `FieldName.check(Values, raw, message)` (or `check<SomeEnum>`) turns input into a value or a `Rejected`; `zip` keeps every error, and `.orElse { return@operation it }` ends the operation. Keep typed text in a String signal: a typed signal that doesn't parse is a 400, not a field error.
 
-```kotlin
-val (status, commit) = FieldName.of("status").check<BuildStatus>(posted.status, "A build is passing, failing or running")
-    .zip(FieldName.of("commit").check(Commit, posted.commit, "A commit is 7 to 40 hex characters")) { status, commit -> status to commit }
-    .orElse { return@operation it }
-```
+{{< kotlin file="../code/features/builds/BuildsFeature.kt" region="check" >}}
 
 **Rules are the security boundary.** A hidden button protects nothing; the rule on the server does. Every operation, page and route runs its rule.
 
@@ -172,14 +139,9 @@ val (status, commit) = FieldName.of("status").check<BuildStatus>(posted.status, 
 
 A rule decides who may do something. Operations, pages and routes share it. It answers `Allowed(found)`, or refuses with the same outcome an operation would: `Hidden`, `Denied` or `Rejected(field, message)`:
 
-```kotlin
-val visibleRoom by rule { ctx, viewer, name: RoomName ->
-    val room = ctx.read(room, name)
-    if (room?.visibleTo(viewer) == true) Allowed(room) else Hidden
-}
+{{< kotlin file="../code/features/rooms/RoomsFeature.kt" region="visibleRoom" >}}
 
-val say by operation(visibleRoom, Said::room) { rooms, viewer, said, room -> … }
-```
+{{< kotlin file="../code/features/rooms/RoomsFeature.kt" region="say" >}}
 
 - **An operation names its rule** and how to get the key from its input, or just the rule when the input is the key. The block gets what the rule found. `operation { … }` with no rule is open.
 - **A rule with no key narrows the actor:** `val fan by rule { ctx, actor -> if (actor is Actor.Fan) Allowed(actor) else Denied }`, then `operation(fan) { boxOffice, actor, pick: ShowSeat, fan -> … }`.
@@ -203,13 +165,7 @@ An app holds any number of features over the same storage, bus and presence. A f
 
 ### Jobs
 
-```kotlin
-val order by state(OrderId) { orders, id -> orders.order(id) }
-
-val charge by job(OrderId) { scope, id ->
-    scope.read(order, id)?.takeIf { it.status == OrderStatus.Pending }?.let { take(scope, it) }
-}
-```
+{{< kotlin file="../code/boxoffice/feature/OrdersFeature.kt" region="job" >}}
 
 A job is work on one key ([guide step 19](/ecosystem/aether/reference/fanbelt/guide/#step-19-jobs)), a value type whose factory it is given. Its body gets the tenant's `scope` and the key, with no transaction open, reads what it needs (here the order), and records what it did by executing operations.
 
@@ -237,11 +193,7 @@ A job is work on one key ([guide step 19](/ecosystem/aether/reference/fanbelt/gu
 
 A region shows one state: a **key** from the request, the state's value as its **model**, and a **view**.
 
-```kotlin
-Region("seats", renderer, showId, boxOffice.seatMap) { map, show ->
-    SeatMapView(map.show.id, map.seats.groupBy { it.seat.row }.map { … })
-}
-```
+{{< kotlin file="../code/boxoffice/web/ShowPage.kt" region="seats" >}}
 
 - **Key:** a function of the request, such as a path lens. A state with no key takes none: `Region("todos", renderer, todo.list) { … }`. Key on the viewer only when the *read* differs per viewer; when only the look differs, do it in the view.
 - **View:** `{ model, key -> … }`, or `{ model, viewer, key -> … }` when the look differs per viewer; a state with no key drops the key: `{ model -> … }`, `{ model, viewer -> … }`. The viewer is whoever the page's `Viewing` admitted, so a region that uses it only fits a page whose actor is that type. The view reads those and nothing else: no request, no storage, no presence. A look that differs per *page* rather than per viewer, such as which channel in a sidebar is the current one, goes in the browser: the page sets a local signal and the template's `data-class` reads it.
@@ -251,18 +203,7 @@ Region("seats", renderer, showId, boxOffice.seatMap) { map, show ->
 
 ## Pages
 
-```kotlin
-Page(
-    workspace = workspace,
-    layout = Layout(
-        regions = listOf(header, seats, basket),
-        renderer = renderer,
-        subject = seats,
-        signals = ShowSignals(),
-    ) { shell, (_, show, fan) -> ShowPageView(shell, show, fan.id) },
-    viewing = Viewing(asFan, showId, boxOffice.fan, onConnect = boxOffice.watch),
-)
-```
+{{< kotlin file="../code/boxoffice/web/ShowPage.kt" region="page" >}}
 
 - **`Viewing(actor, key, rule, leaveTo, onConnect)`** is who may view it, and what about. `actor` and `key` are worked out from the request once; `rule` is the rule they must pass, on the key or on the actor alone, and `leaveTo` is where a refused viewer is sent (`/` by default, on arrival or while watching). Leave out what a page doesn't have: the theatre page's `Viewing(asFan, boxOffice.fan)` has no key, and the grid's `Viewing(principal, grid.arrive { it.actor.id })` neither key nor rule.
 - **The view and `onConnect` are handed an `Admitted(actor, key, found)`:** the viewer and key the rule checked. It destructures: `{ shell, (_, show, fan) -> … }`. With no rule, `found` is `Unit`; with no key, `key` is.
@@ -292,13 +233,9 @@ Page(
 
 Something that needn't stay live, such as a download, is a route that binds a rule and reads once:
 
-```kotlin
-val cells by rule { ctx, _ -> Allowed(ctx.domain.all()) }
+{{< kotlin file="../code/features/grid/GridFeature.kt" region="cells" >}}
 
-"/grid.csv" bind GET to workspace.read(grid.cells, viewer) { cells ->
-    Response(OK).header("content-type", "text/csv").body("cell,text\n" + cells.joinToString("") { … })
-}
-```
+{{< kotlin file="../code/features/grid/GridRoutes.kt" region="csv" >}}
 
 The rule finds what may be served, `Hidden` when it's missing. Later changes don't show until it's fetched again. A panel or modal binds the same way, answering with `datastarElements` into an empty placeholder outside the page's regions.
 
@@ -306,15 +243,9 @@ The rule finds what may be served, `Hidden` when it's missing. Later changes don
 
 Invoke an operation with the workspace, the actor and where its input comes from:
 
-```kotlin
-val asFan = { request: Request -> Actor.Fan(principal(request).id) }
+{{< kotlin file="../code/boxoffice/web/BoxOfficeRoutes.kt" region="routes" >}}
 
-"/shows/{show}/seats/{seat}/reserve" bind POST to workspace.execute(boxOffice.reserve, asFan) { ShowSeat(showId(it), seat(it)) },
-"/shows/{show}/checkout" bind POST to workspace.execute(orders.checkout, asFan, input = showId),
-"/rooms/{room}/say" bind POST to workspace.execute(rooms.say, viewer, roomName, reset = setOf(RoomSignals::line)) { signals: RoomSignals, room ->
-    Said(room, signals.line)
-},
-```
+{{< kotlin file="../code/features/rooms/RoomPages.kt" region="say" >}}
 
 - **With signals,** the input function gets the parsed signals class, and the key when the binding names one (`roomName`, worked out from the request as `Viewing`'s key is); it never gets the request. **Without signals,** the input is worked out from the request alone: a lens (`input = showId`) or a function (`{ ShowSeat(showId(it), seat(it)) }`).
 - **A feature with no actors** (`Feature<Domain, Unit>`) binds without one: `workspace.execute(todo.toggle, input = todoId)`.
@@ -330,29 +261,13 @@ The default `Feedback` is `ErrorSignals`; `GoTo` moves the browser. A route neve
 
 Mount the tenant's routes and pages with `workspace.routes(…)` beside the app's own:
 
-```kotlin
-val oneTheatre = poly(listOf(BoxOfficeRoutes(boxOffice, orders, workspace)), "/shows/{show}" bind ShowPage(workspace, boxOffice, orders, renderer))
-poly(home, workspace.routes(identified.then(oneTheatre)))
-```
+{{< kotlin file="../code/boxoffice/App.kt" region="mount" >}}
 
 ## Tenancy
 
-```kotlin
-class Theatres(boxOffice: BoxOfficeFeature) : Tenancy<BoxOffice, Actor>(boxOffice) {
-    val open by creating { boxOffice, _, opening: Opening ->
-        boxOffice.open(opening)
-        Changes.none()
-    }
+{{< kotlin file="tenancy.kt" region="tenancy" >}}
 
-    val close by deleting { _, actor -> if (actor == Actor.System) Allowed(Unit) else Denied }
-}
-
-val theatres = Theatres(boxOffice)
-theatres.open(infra, demo, Actor.System, Opening(mapOf(title to layout)))
-theatres.close(infra, demo, Actor.System)
-val workspace = Workspace(infra, "/theatres/{theatre}")
-workspace.create(theatres.open, id, Actor.System, opening)   // in a route
-```
+{{< kotlin file="tenancy.kt" region="usage" >}}
 
 - **A tenant exists while its `Tenant` row does.** Fanbelt keeps the row, with the tenant's id and when it was created, in the `fanbelt_tenants` table. Every row of the tenant's belongs to it: in SQL, each document table and `fanbelt_jobs` refer to it (see [Schema](#schema)).
 - **What the app keeps about a tenant goes in the app's own tables,** such as a theatre's name. Its operations change it, and its states read it, so open pages show each change.
@@ -375,16 +290,9 @@ workspace.create(theatres.open, id, Actor.System, opening)   // in a route
 
 What the app keeps about a tenant, such as its name, goes in a table of its own with the tenant as each row's id. Each tenant's operations write its row, and the tenancy reads every tenant's row:
 
-```kotlin
-data class Theatre(override val id: TenantId, val name: TheatreName, val city: City) : Identified<TenantId>
+{{< kotlin file="directory.kt" region="theatre" >}}
 
-// in a tenant
-tables.theatre.insert(Theatre(tables.tenant, opening.name, opening.city))
-tables.theatre.update(tables.tenant) { it.copy(name = name) }
-
-// across every tenant
-workspace.directory(THEATRES, Theatre::class) { it.page(Theatre::city eq london, after = after, limit = 20) }
-```
+{{< kotlin file="directory.kt" region="usage" >}}
 
 - **`workspace.directory(name, type) { directory -> … }` reads a table keyed by `TenantId`,** so each tenant has at most one row in it.
 - **A directory only pages,** with the same `where`, order and cursor as a table. A change goes through an operation in its tenant, so open pages show it.
