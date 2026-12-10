@@ -60,18 +60,25 @@
                     {{ $refsFromLists := where $allRefs ".Params.ecosystem" "intersect" (slice $primaryEco) }}
                     {{ $refs = $refs | append $refsFromLists }}
                     {{ $refs = sort (sort ($refs | uniq) "Title") "Weight" }}
-                    {{ $allSorted := $refs }}
+                    {{ $ordered := slice }}
                     {{ range $refs }}
                     {{ $self := . }}
                     {{ $nested := false }}
-                    {{ $open := false }}
-                    {{ range $allSorted }}
-                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix $self.RelPermalink .RelPermalink) }}
-                    {{ $nested = true }}
-                    {{ if strings.HasPrefix $.Page.RelPermalink .RelPermalink }}{{ $open = true }}{{ end }}
+                    {{ range $refs }}
+                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix $self.RelPermalink .RelPermalink) }}{{ $nested = true }}{{ end }}
+                    {{ end }}
+                    {{ if not $nested }}
+                    {{ $ordered = $ordered | append (dict "page" $self "nested" false) }}
+                    {{ if strings.HasPrefix $.Page.RelPermalink $self.RelPermalink }}
+                    {{ range $refs }}
+                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix .RelPermalink $self.RelPermalink) }}{{ $ordered = $ordered | append (dict "page" . "nested" true) }}{{ end }}
                     {{ end }}
                     {{ end }}
-                    {{ if or (not $nested) $open }}
+                    {{ end }}
+                    {{ end }}
+                    {{ range $ordered }}
+                    {{ $nested := .nested }}
+                    {{ with .page }}
                     <li class="mt-1{{ if $nested }} ms-3{{ end }}">
                         <a href="{{ .RelPermalink }}" class="ecoLink {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .LinkTitle }}</a>
                         {{ if and .Params.tier (ne $primaryEco "http4k Enterprise") (ne $primaryEco "http4k Pro") }}

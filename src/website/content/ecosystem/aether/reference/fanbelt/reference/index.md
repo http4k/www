@@ -4,6 +4,7 @@ type: ecosystem
 ecosystem: http4k Aether
 title: "Fanbelt: Reference"
 linkTitle: "Reference"
+weight: 1
 description: "The API of every Fanbelt concept."
 ---
 
@@ -61,7 +62,7 @@ Register every value type stored in a row with one JSON object, and pass it to d
 
 {{< kotlin file="../code/boxoffice/store/BoxOfficeTables.kt" region="tables" >}}
 
-- **Your migrations create the tables:** the SQL for each `TableName` is in [Schema](#schema). Fanbelt never creates schema.
+- **Your migrations create the tables:** the SQL for each `TableName` is in [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema). Fanbelt never creates schema.
 - **The `Tables` you're handed is bound to one tenant.** Code can't choose another. It can read which one it is: `tables.tenant` in a domain, and `ctx.tenant` in a rule or derived state.
 - A `Table` has `page`, `count`, `get`, `first(where, order)`, `insert`, `update`, `delete(id)` and `delete(where)`, which deletes the rows that match: `delete(everything())` deletes them all.
 - **A write may run more than once,** so make no external calls with side effects inside one. A state's read is read-only; writing from it fails.
@@ -185,7 +186,7 @@ A job is work on one key, a value type whose factory it is given. Its body gets 
 - **At least once.** A node can make the outside call and die before the row is deleted, and the key runs again. Make outside calls idempotent, with a key the far end checks.
 - **A body can run when its work is already done,** so it reads current state first, as `charge` checks the order is still `Pending`.
 - **The key is a value type, and the job is given its factory** (`job(OrderId)`), which writes the key as text and turns the recorded text back into a key.
-- **SQL storage needs the `fanbelt_jobs` table.** Create it in your migrations: the SQL is in [Schema](#schema). If a large backlog is likely on Postgres, index it: `CREATE INDEX ON fanbelt_jobs (seq)`.
+- **SQL storage needs the `fanbelt_jobs` table.** Create it in your migrations: the SQL is in [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema). If a large backlog is likely on Postgres, index it: `CREATE INDEX ON fanbelt_jobs (seq)`.
 - **A body waiting on a slow call keeps its key locked** until it returns. Set a timeout on the client.
 - **A job's name is its property name,** unless given one: `job(OrderId, name = JobName.of("charge")) { … }`. `Jobs` refuses two jobs with the same name.
 - **Recorded rows hold the job's name and key as text.** So renaming a job's property, or narrowing its key's type, strands the rows waiting at deploy. To rename the property safely, keep the old name with `name =`.
@@ -277,7 +278,7 @@ Mount the tenant's routes and pages with `workspace.routes(…)` beside the app'
 
 {{< kotlin file="tenancy.kt" region="usage" >}}
 
-- **A tenant exists while its `Tenant` row does.** Fanbelt keeps the row, with the tenant's id and when it was created, in the `fanbelt_tenants` table. Every row of the tenant's belongs to it: in SQL, each document table and `fanbelt_jobs` refer to it (see [Schema](#schema)).
+- **A tenant exists while its `Tenant` row does.** Fanbelt keeps the row, with the tenant's id and when it was created, in the `fanbelt_tenants` table. Every row of the tenant's belongs to it: in SQL, each document table and `fanbelt_jobs` refer to it (see [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema)).
 - **What the app keeps about a tenant goes in the app's own tables,** such as a theatre's name. Its operations change it, and its states read it, so open pages show each change.
 - **A tenancy is declared as a feature is,** over the feature's domain, or over a domain of its own: `Tenancy<Domain, Actor>({ tables -> … })`. It holds no infra. Its creations and deletions take rules as operations do: `creating(rule) { domain, actor, input, found -> … }` and `deleting(rule) { domain, actor, found -> … }`.
 - **`by creating { domain, actor, input -> … }` creates the tenant, then runs the block in it, as the actor,** to write the tenant's first rows. The block answers as an operation does, so it can name topics and jobs, which run in the new tenant. `theatres.open(infra, tenant, actor, input)` gives the new `Tenant`. If the block or its rule refuses, the tenant isn't created. A tenant that exists already is `Rejected` on the field `tenant`.
@@ -314,16 +315,12 @@ What the app keeps about a tenant, such as its name, goes in a table of its own 
 - **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
 - **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:
 
-| Part | Choices |
-|---|---|
-| storage | `InMemoryDocumentStorage()`, `ExposedBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)` or `ExposedDocumentStorage(db, json, PostgresDatabase(), runtime.events)`, `JooqBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)` or `JooqDocumentStorage(dataSource, json, PostgresDatabase(), runtime.events)` (each with `PostgresDatabase(KeyLocking)` too, or `MySqlDatabase()` on MySQL); each brings the locks `Jobs` takes, and SQL storage reports what it recovers from to the events it's built with |
-| transport | none (one node), `PostgresTransport(dataSource)`, which keeps two of the data source's connections while it runs, or `RedisTransport(uri)` |
-| presence | `InMemoryPresenceBackend()`, `ExposedBackend(…).presence()` or `ExposedPresenceBackend(db)`, `JooqBackend(…).presence()` or `JooqPresenceBackend(dataSource)`, `RedisPresenceBackend(uri)` |
-| env | the `Environment` that `FanbeltSettings` are read from; empty by default |
-
-Mix and match the parts. For storage in SQL, pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`): `ExposedBackend` or `JooqBackend`. Both keep the same tables, so a change of backend is a change of wiring. **Gotcha:** for storage and presence in one SQL database, build both over one Exposed `Database` (one `ExposedBackend` does this), or over one `DataSource` on jOOQ. Otherwise each read that shows presence holds two connections. **Gotcha:** MySQL has no transport, so several nodes on MySQL need `RedisTransport`.
-
-- **A backend is built from its connection details only.** A transport is handed the node's runtime when it starts; presence is told the time on each call, so one presence backend can be shared by nodes in one process.
+| Part | Default | Choices |
+|---|---|---|
+| storage | `InMemoryDocumentStorage()` | SQL on Postgres or MySQL: see [Storage](/ecosystem/aether/reference/fanbelt/storage/) |
+| transport | none: one node | Postgres or Redis: see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/) |
+| presence | `InMemoryPresenceBackend()` | a SQL database or Redis: see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/) |
+| env | empty | the `Environment` that `FanbeltSettings` are read from |
 
 - **`main` picks the technology and the starting data;** `App` creates none, so tests start empty.
 - **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](#jobs).
@@ -355,32 +352,7 @@ It's a convention, not a rule: Fanbelt doesn't look at your folders.
 
 ## Testing
 
-Write scenarios once as a contract, against a driver interface of verbs (`adds`, `watches`, `sees`) that returns a `Verdict` (`Accepted`, `Rejected(reasons)`, `Denied`, `Hidden`, or `Unavailable` when the page offered no way to try). Make one user act and *another*, already watching, see; the domain driver reads the same states, with the same keys, as the regions show. Wrap checks on other people's screens in `eventually { }`. The test kit is the `testing` module.
-
-- **Contracts are interfaces.** A scenario is a `@Test` default method, and the one abstract member is `val driver`. Write one contract for each area of the app, and an app contract that extends them all, so a test class runs everything by implementing one interface and naming its driver.
-- **Contracts and driver interfaces go in `testFixtures`.** The drivers, and the tests that implement the contracts, stay in `test`.
-- **A missed publish is a missing scenario.** Topics are named by hand in `Changes`, and the contract proves them. Say what everyone else sees after each change, and the tests say which topics an operation forgot.
-- **An app's contract runs on one node.** Changes reaching viewers on other nodes, and a node dying with its viewers, are Fanbelt's job, and Fanbelt's own tests prove them. Use `InMemoryCluster` only for something your app adds across nodes.
-
-**Domain driver: `TestTenant()`.** One tenant, `acme`, on a deterministic `TestRuntime`, in memory unless the last argument builds storage from its runtime, as `AppInfra`'s does (`TestTenant { runtime -> storage }`); build features from `tenant.runtime`.
-- **The tenant doesn't exist until a step creates it,** and a step before then is `Hidden`, as in the app. Arrange with `given(theatres.open, Actor.System, opening)`, which returns the new `Tenant` and fails the test if refused, or `given(PlainTenancy.create)` for an empty tenant. `create(creation, actor, input)` and `delete(deletion, actor)` return a `Verdict`, to test the app's own creations and deletions. Build the runtime first, then the features and the tenancy from it: `TestTenant(runtime)`.
-- **Steps run in the tenant,** with the operation or state as the first argument: `tenant.execute(boxOffice.reserve, actor, seat)` returns a `Verdict`; `read(seatMap, show)`, `join(watching, actor, show)` and `carry(here, actor, key, value)` (no key: `read(state)`, `join(presence, actor)`, `carry(presence, actor, value)`). For several steps, use `with(tenant) { … }`.
-- **Arrange with `given(operation, actor, input)`:** it returns the operation's result, and fails the test if it is refused. `tables { … }` reads the tenant's rows no state shows, `tick(duration)` moves the clock and `settle()` runs what's pending.
-- The `TestRuntime` you give it records events in `runtime.events`, so a test can check a failure path.
-- **Attached to an app:** build the infra, give it to `App`, and attach the tenant to it, so the test acts and reads in the app it drives over HTTP: `val infra = AppInfra(runtime)`, `App(runtime) { infra }.apply { start() }`, then create the tenant through the app's tenancy on that infra, and attach to it: `TestTenant(infra, TenantId.of("acme"))`. The app's runtime needs a `TestScheduler`, which the tenant runs as it settles. The node starts and closes the infra.
-- `tenant.runs(orders.charge)` runs those jobs on the tenant's node: a named job has run by the time `execute` returns, and its retries run as `tick` moves the clock. Build the features from the tenant first, so they can be given to it.
-- **Missed publishes fail the step that missed them.** After each `execute`, `given`, `join`, `carry`, `tick` and `settle`, and before each `read`, every state the test has read is read again, and one that changed without its topics being published fails the step. It only checks states the test has read, so read what a page would show before acting. A visit opens as a page's would on connecting (`val visit = tenant.open(rooms.enter, ann, plans)`), settling after arriving and again when it's closed.
-
-**UI driver: `browser(app, scheduler, cookie)`.** A headless Datastar browser over the real `App(TestRuntime(scheduler))`, one per user. `verdictAt(errorSelector)` reads the last action's result, and `close()` closes the tab.
-- **Gotcha:** a control the page hides is `Unavailable` in a UI driver, so assert refusals with `refusedAs(Denied)` or `refusedAs(Hidden)`. The domain driver never answers `Unavailable`, so it proves the exact refusal: rules are the security boundary, not the page.
-
-**Real browser: `Http4kBrowser(chromium, uri)`,** from `http4k-testing-playwright`. `browser.newPage(cookie)` gives each user a page in a context of its own; close the `Playwright` when done; `page.verdictAt`, `page.navigates` and `page.posting` mirror the emulator.
-
-**Several nodes: `InMemoryCluster`.** Build each app with `App(cluster.runtime, cluster.node())`. Its nodes share one storage, in memory unless the last argument builds it from the cluster's runtime (`InMemoryCluster { runtime -> storage }`). `node.dies()` kills one.
-
-Pass fakes for external services to `App`, so the UI driver stays deterministic. A `TestRuntime`'s outbound HTTP answers `501 Not Implemented` until you give it one: `TestRuntime(http = fakePaymentProvider)`.
-
-**Marbles: `MarbleEvents()`.** Pass it as the app's events and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
+The test kit, from in-memory tenants to real browsers, is on [its own page](/ecosystem/aether/reference/fanbelt/testing/).
 
 ## What a change costs
 
@@ -394,55 +366,11 @@ A publish costs one read for each key that watches it, on each node, and then a 
 
 ## Production
 
-- **Schema:** your migrations create every table and an index for each filtered field. The SQL is in [Schema](#schema).
-- **Several nodes:** every node uses the same storage and the same transport. No sticky sessions. The transport tells the other nodes which topics changed: names only, no data. If a message is lost, the heal catches it up: every view re-reads (`FANBELT_BACKPLANE_HEAL`), and sends nothing if nothing changed. Presence leases live in shared storage, so a dead node's viewers expire.
+- **Schema:** your migrations create every table and an index for each filtered field. The SQL is in [Storage](/ecosystem/aether/reference/fanbelt/storage/#schema).
+- **Several nodes:** see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/).
 - **Health:** wrap the app in `ReportFailures(events)`, with no inner `CatchAll`.
 
 The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
-
-### Schema
-
-Fanbelt never creates schema. Your migrations run this SQL, and each statement runs again safely. For migrations written in Kotlin, `PostgresSchema` and `MySqlSchema` give the same statements: `tenants()`, `documents(name)`, `jobs()`, `presence()`, and on MySQL `locks()`. Create `fanbelt_tenants` first: every document table and `fanbelt_jobs` refers to it, so a tenant's rows are deleted with it.
-
-**Postgres:**
-
-```sql
--- fanbelt_tenants, the tenants
-CREATE TABLE IF NOT EXISTS fanbelt_tenants (tenant VARCHAR(100) NOT NULL UNIQUE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
-CREATE INDEX IF NOT EXISTS fanbelt_tenants_tenant_seq ON fanbelt_tenants (tenant, seq);
-
--- A document table, one for each TableName: here `orders`
-CREATE TABLE IF NOT EXISTS orders (tenant VARCHAR(100) NOT NULL REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
-CREATE INDEX IF NOT EXISTS orders_tenant_seq ON orders (tenant, seq);
-
--- fanbelt_jobs, if the app runs jobs
-CREATE TABLE IF NOT EXISTS fanbelt_jobs (tenant VARCHAR(100) NOT NULL REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
-CREATE INDEX IF NOT EXISTS fanbelt_jobs_tenant_seq ON fanbelt_jobs (tenant, seq);
-
--- fanbelt_presence, if presence is kept in Postgres
-CREATE TABLE IF NOT EXISTS fanbelt_presence (key TEXT NOT NULL, connection VARCHAR(64) NOT NULL, who TEXT NOT NULL, expires_at BIGINT NOT NULL, value TEXT NULL, PRIMARY KEY (key, connection));
-```
-
-**MySQL:**
-
-```sql
--- fanbelt_tenants, the tenants
-CREATE TABLE IF NOT EXISTS fanbelt_tenants (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY fanbelt_tenants_seq (seq), KEY fanbelt_tenants_tenant_seq (tenant, seq), KEY fanbelt_tenants_tenant_id (tenant, id(255)), UNIQUE KEY fanbelt_tenants_tenant (tenant));
-
--- A document table, one for each TableName: here `orders`
-CREATE TABLE IF NOT EXISTS orders (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY orders_seq (seq), KEY orders_tenant_seq (tenant, seq), KEY orders_tenant_id (tenant, id(255)), CONSTRAINT orders_tenant FOREIGN KEY (tenant) REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE);
-
--- fanbelt_jobs, if the app runs jobs
-CREATE TABLE IF NOT EXISTS fanbelt_jobs (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY fanbelt_jobs_seq (seq), KEY fanbelt_jobs_tenant_seq (tenant, seq), KEY fanbelt_jobs_tenant_id (tenant, id(255)), CONSTRAINT fanbelt_jobs_tenant FOREIGN KEY (tenant) REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE);
-
--- fanbelt_presence, if presence is kept in MySQL
-CREATE TABLE IF NOT EXISTS fanbelt_presence (`key` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, key_hash BINARY(32) AS (UNHEX(SHA2(`key`, 256))) STORED NOT NULL, connection VARCHAR(64) NOT NULL, who TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, expires_at BIGINT NOT NULL, value TEXT NULL, PRIMARY KEY (key_hash, connection), KEY fanbelt_presence_key (`key`(255)));
-
--- fanbelt_locks, which queues each tenant's writes
-CREATE TABLE IF NOT EXISTS fanbelt_locks (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY);
-```
-
-Add an index for each field you filter or sort on: see [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
 ### Settings
 
@@ -459,7 +387,5 @@ Add an index for each field you filter or sort on: see [Recipe: production](/how
 
 ## Limitations
 
-- `page()` sorts by one field, and has no joins or aggregates beyond `count`. Beyond that, filter a bounded set in Kotlin, or use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
-- Document storage suits new data. An app over an existing relational schema keeps most of its data in [its own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables), beside the documents.
 - Behind a path-rewriting proxy, `Workspace`'s default lookup needs the prefix added.
 - Over HTTP/1.1, a browser stalls after about six open tabs of one app.

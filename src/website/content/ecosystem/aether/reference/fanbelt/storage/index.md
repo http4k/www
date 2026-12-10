@@ -1,0 +1,71 @@
+---
+category: Reference
+type: ecosystem
+ecosystem: http4k Aether
+title: "Fanbelt: Storage"
+linkTitle: "Storage"
+description: "Where a Fanbelt app keeps its data, and the SQL that creates it."
+weight: 2
+---
+
+Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `AppInfra` builds it from the runtime, with its last argument: `AppInfra(runtime) { runtime -> storage }`. With none, it is in memory, on one node.
+
+## Choices
+
+- **In memory:** `InMemoryDocumentStorage()`, on one node.
+- **Exposed:** `ExposedBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)`, or `ExposedDocumentStorage(db, json, PostgresDatabase(), runtime.events)`.
+- **jOOQ:** `JooqBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)`, or `JooqDocumentStorage(dataSource, json, PostgresDatabase(), runtime.events)`.
+- **The database:** `PostgresDatabase()`, `PostgresDatabase(KeyLocking)`, or `MySqlDatabase()` on MySQL.
+
+Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that `Jobs` takes, and SQL storage reports what it recovers from to the events it is built with.
+
+**Gotcha:** for storage and presence in one SQL database, build both over one Exposed `Database` (one `ExposedBackend` does this), or over one `DataSource` on jOOQ. Otherwise each read that shows presence holds two connections.
+
+## Schema
+
+Fanbelt never creates schema. Your migrations run this SQL, and each statement runs again safely. For migrations written in Kotlin, `PostgresSchema` and `MySqlSchema` give the same statements: `tenants()`, `documents(name)`, `jobs()`, `presence()`, and on MySQL `locks()`. Create `fanbelt_tenants` first: every document table and `fanbelt_jobs` refers to it, so a tenant's rows are deleted with it.
+
+**Postgres:**
+
+```sql
+-- fanbelt_tenants, the tenants
+CREATE TABLE IF NOT EXISTS fanbelt_tenants (tenant VARCHAR(100) NOT NULL UNIQUE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
+CREATE INDEX IF NOT EXISTS fanbelt_tenants_tenant_seq ON fanbelt_tenants (tenant, seq);
+
+-- A document table, one for each TableName: here `orders`
+CREATE TABLE IF NOT EXISTS orders (tenant VARCHAR(100) NOT NULL REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
+CREATE INDEX IF NOT EXISTS orders_tenant_seq ON orders (tenant, seq);
+
+-- fanbelt_jobs, if the app runs jobs
+CREATE TABLE IF NOT EXISTS fanbelt_jobs (tenant VARCHAR(100) NOT NULL REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE, id TEXT NOT NULL, seq BIGSERIAL NOT NULL, doc JSONB NOT NULL, PRIMARY KEY (tenant, id));
+CREATE INDEX IF NOT EXISTS fanbelt_jobs_tenant_seq ON fanbelt_jobs (tenant, seq);
+
+-- fanbelt_presence, if presence is kept in Postgres
+CREATE TABLE IF NOT EXISTS fanbelt_presence (key TEXT NOT NULL, connection VARCHAR(64) NOT NULL, who TEXT NOT NULL, expires_at BIGINT NOT NULL, value TEXT NULL, PRIMARY KEY (key, connection));
+```
+
+**MySQL:**
+
+```sql
+-- fanbelt_tenants, the tenants
+CREATE TABLE IF NOT EXISTS fanbelt_tenants (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY fanbelt_tenants_seq (seq), KEY fanbelt_tenants_tenant_seq (tenant, seq), KEY fanbelt_tenants_tenant_id (tenant, id(255)), UNIQUE KEY fanbelt_tenants_tenant (tenant));
+
+-- A document table, one for each TableName: here `orders`
+CREATE TABLE IF NOT EXISTS orders (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY orders_seq (seq), KEY orders_tenant_seq (tenant, seq), KEY orders_tenant_id (tenant, id(255)), CONSTRAINT orders_tenant FOREIGN KEY (tenant) REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE);
+
+-- fanbelt_jobs, if the app runs jobs
+CREATE TABLE IF NOT EXISTS fanbelt_jobs (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, id_hash BINARY(32) AS (UNHEX(SHA2(id, 256))) STORED NOT NULL, seq BIGINT NOT NULL AUTO_INCREMENT, doc JSON NOT NULL, PRIMARY KEY (tenant, id_hash), UNIQUE KEY fanbelt_jobs_seq (seq), KEY fanbelt_jobs_tenant_seq (tenant, seq), KEY fanbelt_jobs_tenant_id (tenant, id(255)), CONSTRAINT fanbelt_jobs_tenant FOREIGN KEY (tenant) REFERENCES fanbelt_tenants (tenant) ON DELETE CASCADE);
+
+-- fanbelt_presence, if presence is kept in MySQL
+CREATE TABLE IF NOT EXISTS fanbelt_presence (`key` TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, key_hash BINARY(32) AS (UNHEX(SHA2(`key`, 256))) STORED NOT NULL, connection VARCHAR(64) NOT NULL, who TEXT CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL, expires_at BIGINT NOT NULL, value TEXT NULL, PRIMARY KEY (key_hash, connection), KEY fanbelt_presence_key (`key`(255)));
+
+-- fanbelt_locks, which queues each tenant's writes
+CREATE TABLE IF NOT EXISTS fanbelt_locks (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY);
+```
+
+Add an index for each field you filter or sort on: see [Recipe: production](/howto/run_fanbelt_in_production/#production).
+
+## Limitations
+
+- `page()` sorts by one field, and has no joins or aggregates beyond `count`. Beyond that, filter a bounded set in Kotlin, or use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
+- Document storage suits new data. An app over an existing relational schema keeps most of its data in [its own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables), beside the documents.
