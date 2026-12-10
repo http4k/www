@@ -163,3 +163,7 @@
     .article-body { font-size: 1.05rem; }
     .article-related { padding: 48px 24px 72px; }
 }
+
+.article-body pre.mermaid,
+pre.mermaid { background: none; border: 0; padding: 0; margin: 24px 0; text-align: center; color: transparent; }
+pre.mermaid[data-processed] { color: inherit; }

@@ -47,6 +47,7 @@
                 {{ end }}
 
                 {{ .Content }}
+                {{ partial "shared/mermaid" . }}
             </div>
 
             {{/* prev/next from the same page set as the sidebar: concepts then references for this ecosystem */}}

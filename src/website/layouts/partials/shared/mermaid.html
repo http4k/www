@@ -1,0 +1,28 @@
+{{ if .Store.Get "hasMermaid" }}
+<script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@12.4.1/dist/mermaid.esm.min.mjs";
+    const css = getComputedStyle(document.documentElement);
+    const v = name => css.getPropertyValue(name).trim();
+    mermaid.initialize({
+        startOnLoad: true,
+        theme: "base",
+        sequence: { mirrorActors: false },
+        themeVariables: {
+            fontFamily: v("--font-sans"),
+            primaryColor: v("--blue-wash"),
+            primaryBorderColor: v("--blue-strong"),
+            primaryTextColor: v("--ink"),
+            lineColor: v("--text-muted"),
+            edgeLabelBackground: v("--white") || "#fff",
+            actorBkg: v("--blue-wash"),
+            actorBorder: v("--blue-strong"),
+            actorTextColor: v("--ink"),
+            signalColor: v("--ink"),
+            signalTextColor: v("--ink"),
+            noteBkgColor: v("--orange-wash"),
+            noteBorderColor: v("--orange"),
+            noteTextColor: v("--ink"),
+        },
+    });
+</script>
+{{ end }}

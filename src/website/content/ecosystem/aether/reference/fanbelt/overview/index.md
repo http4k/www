@@ -31,37 +31,48 @@ Fanbelt keeps the single copy and adds liveness: every screen updates when anyth
 
 **A page is drawn once, then kept live.** The first paint is a GET:
 
-```
-browser ───────────▶ page ──────────────▶ regions ───────────▶ browser
-opens the            checks who is        each reads its       shows the whole
-show's URL           viewing              state, in one        page, as plain
-                                          transaction          HTML
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant P as Page
+    participant R as Regions
+    B->>P: GET the show's URL
+    P->>P: check who is viewing
+    P->>R: read each region's state, in one transaction
+    R-->>B: the whole page, as plain HTML
 ```
 
 That's plain server rendering: one copy of the state, read and rendered as HTML. Then the browser asks the same URL for a stream, which adds the liveness:
 
-```
-browser ───────────▶ stream ────────────▶ regions ───────────▶ quiet
-Datastar asks the    one connection;      listen for the       nothing is sent
-same URL for a       sends what           topics their         until one is
-stream               changed since        reads touched        published
-                     the paint
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant P as Page
+    participant R as Regions
+    B->>P: Datastar asks the same URL for a stream
+    P-->>B: one connection: what changed since the paint
+    P->>R: listen for the topics their reads touched
+    Note over B,R: quiet: nothing is sent until a topic is published
 ```
 
 **Then every change is this loop:**
 
-```
-browser ───────────▶ route ─────────────▶ operation ─────────▶ bus
-a click posts        a POST, bound        changes the          after commit, a
-                     to one operation     database, says       topic: the name
-                                          which states         of what changed
-                                          changed
-                                                                   │
-                                                                   ▼
-browser ◀─────────── stream ◀──────────── region ◀──────────── subscribed
-the new HTML         the page's one       a live part of a     every region
-is swapped in        open connection      page: re-reads,      showing that
-                                          re-renders           state
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant Rt as Route
+    participant O as Operation
+    participant Bus
+    participant Rg as Regions
+    participant S as Streams
+    B->>Rt: a click posts
+    Rt->>O: run its operation
+    O->>O: write, and name the states changed
+    O->>Bus: after commit, publish their topics
+    Bus->>Rg: every region showing them
+    Rg->>Rg: re-read, re-render
+    Rg->>S: the new HTML
+    S-->>B: swapped in, in every open browser
 ```
 
 A POST never answers with new UI. It runs an **operation**, which writes to storage and says *which states it changed*. Every open page showing one of those states is subscribed to it. Each re-reads the state, re-renders that part of itself (a **region**), and sends the HTML down the page's one stream. You still write the domain, the views and the templates. The loop asks two things of that code: an operation names what changed, and a region reads through states, so its reads record what to listen for.

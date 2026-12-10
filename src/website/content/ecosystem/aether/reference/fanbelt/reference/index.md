@@ -11,11 +11,18 @@ description: "Fanbelt's concepts, and the shape of its API."
 
 Fanbelt's concepts, and the one rule that shapes every call. Each concept has a page of its own: what to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from a **box office**: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. Each page shows the parts it uses.
 
-```
-browser action ──▶ POST ──▶ scope.execute(operation) { domain writes; returns Changes.of(states) }
-                                        │ commit, then publish
-                                        ▼
-browser ◀── SSE patch ◀── region re-renders ◀── bus: "topic changed" (on every node)
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant O as Operation
+    participant Bus
+    participant R as Region
+    B->>O: an action POSTs: scope.execute(operation)
+    O->>O: domain writes, returns Changes.of(states)
+    O->>Bus: commit, then publish "topic changed"
+    Note over Bus: on every node
+    Bus->>R: re-render
+    R-->>B: SSE patch
 ```
 
 ## Concepts
