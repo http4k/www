@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Aether
 title: "Fanbelt: Reference"
+linkTitle: "Reference"
 description: "The API of every Fanbelt concept."
 ---
 

@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Aether
 title: "Fanbelt: Theory"
+linkTitle: "Theory"
 description: "The model behind Fanbelt, as rules to argue with."
 ---
 
