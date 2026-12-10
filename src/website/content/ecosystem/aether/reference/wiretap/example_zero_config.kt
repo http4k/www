@@ -1,4 +1,4 @@
-package content.ecosystem.pro.reference.wiretap
+package content.ecosystem.aether.reference.wiretap
 
 import org.http4k.core.Method.GET
 import org.http4k.core.Request

@@ -486,4 +486,4 @@ Capture MCP request arguments and response payloads as span attributes. These ma
 
 `gen_ai.tool.call.*` follows the official OTel spec. `gen_ai.prompt.*`, `gen_ai.completion.*`, and `gen_ai.resource.*` are http4k custom conventions.
 
-When detail modifiers are enabled, [Wiretap Living Test Documents](/ecosystem/http4k/reference/wiretap/#living-test-document) will include the MCP payloads in the generated markdown.
+When detail modifiers are enabled, [Wiretap Living Test Documents](/ecosystem/aether/reference/wiretap/#living-test-document) will include the MCP payloads in the generated markdown.

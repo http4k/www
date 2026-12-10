@@ -37,7 +37,7 @@
   family: true
   badge: Commercial
   tagline: Commercially-licensed power tools for teams running http4k for real - free for individuals and small teams.
-  chips: [Wiretap, WebAuthn, MCP, X402, Hot Reload]
+  chips: [WebAuthn, MCP, X402, Hot Reload]
 - title: http4k Enterprise
   description: All Pro modules, **Long-Term Support** releases, and **supply chain security tooling** - for organisations that need verified dependencies, compliance evidence, and the assurance that every http4k artifact is signed, traceable, and auditable.
   image: "/images/logo-enterprise.png"

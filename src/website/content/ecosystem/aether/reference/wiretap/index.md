@@ -1,14 +1,13 @@
 ---
 category: Reference
 type: ecosystem
-ecosystem:
-  - http4k Core
-  - http4k Enterprise
-  - http4k Pro
-  - http4k Aether
+ecosystem: http4k Aether
 tier: pro
 title: "Wiretap"
+url: /ecosystem/aether/reference/wiretap/
 description: See everything. Capture OpenTelemetry traces from tests with rich reports, monitor live traffic, and debug MCP servers.
+aliases:
+    - /ecosystem/pro/reference/wiretap/
 ---
 
 ## What is Wiretap?
@@ -119,7 +118,7 @@ Self-contained HTML report with three main sections:
 
 Auto-generated markdown file alongside the HTML report. Contains:
 - Mermaid sequence diagrams per trace
-- MCP operation payloads (when [detail span modifiers](/ecosystem/ai/reference/mcp/#opentelemetry-span-modifiers) are enabled)
+- MCP operation payloads (when [detail span modifiers](/ecosystem/pro/reference/mcp/#opentelemetry-span-modifiers) are enabled)
 - Span events (exceptions, state transitions)
 - HTTP transactions with headers table and collapsible bodies
 

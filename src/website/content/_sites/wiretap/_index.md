@@ -8,11 +8,11 @@ type: "product"
 subdomain: wiretap
 tier: pro
 description: "**Wiretap Intercept** captures OpenTelemetry traces, logs, and events from every test with rich HTML reports. **Wiretap Console** gives you real-time traffic monitoring, chaos engineering, and MCP debugging in your running app."
-docs_link: https://http4k.org/ecosystem/pro/reference/wiretap/
+docs_link: https://http4k.org/ecosystem/aether/reference/wiretap/
 navigation:
     -   name: docs
         title: Documentation
-        url: https://http4k.org/ecosystem/http4k/reference/wiretap/
+        url: https://http4k.org/ecosystem/aether/reference/wiretap/
 #    -   name: pricing
 #        title: Pricing
 #        url: "#pricing"

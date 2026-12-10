@@ -1,4 +1,4 @@
-package content.ecosystem.pro.reference.wiretap
+package content.ecosystem.aether.reference.wiretap
 
 import io.opentelemetry.api.GlobalOpenTelemetry
 import io.opentelemetry.api.OpenTelemetry

@@ -1,4 +1,4 @@
-package ecosystem.http4k.reference.wiretap
+package content.ecosystem.aether.reference.wiretap
 
 import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo
