@@ -5,7 +5,7 @@ description: How to use ClientCacheFilters and leverage RFC 9111 for client cach
 tags: [ "http4k Core" ]
 ---
 
-The caching logic in [`ClientCacheFilters.kt`](./ClientCacheFilters.kt) follows
+The caching logic in `ClientCacheFilters` follows
 [RFC 9111 "HTTP Caching"](https://www.rfc-editor.org/rfc/rfc9111.html).
 
 ## The problem
@@ -27,7 +27,7 @@ The filter reads the storage/expiry instructions from the server's response head
 (`Cache-Control`, `Expires`, `Age`, `ETag`, `Last-Modified`, `Vary`) and from the request's own
 `Cache-Control` directives, and automatically fills the cache as traffic flows through it. The
 storage layer is pluggable via `ClientCacheStorage`; the default
-[`InMemoryClientCacheStorage`](./ClientCacheFilters.kt) is a bounded, thread-safe, LRU cache.
+`ClientCacheStorage.InMemory()` is a bounded, thread-safe, LRU cache.
 
 ## How requests are decided
 

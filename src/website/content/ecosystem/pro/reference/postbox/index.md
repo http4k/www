@@ -137,7 +137,7 @@ Out-of-the-box options are:
 
 * Empty - returns a `202 Accepted` response with no body
 * Link - returns a `202 Accepted` response with a `Link` header pointing to the status endpoint
-* Redirect - returns a `303 See Other` response with a `Location` header pointing to the status endpoint
+* Redirect - returns a `302 Found` response with a `Location` header pointing to the status endpoint
 
 Alternatively, you can customize this response by providing a custom `PendingResponseGenerator` for the Postbox:
 
