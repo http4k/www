@@ -33,8 +33,8 @@ For joins, aggregates or a table another system owns, use your own tables inside
 - **Row-level security** on Postgres covers everything, raw SQL included:
 
   ```sql
-  ALTER TABLE room_stats ENABLE ROW LEVEL SECURITY;
-  CREATE POLICY tenant_rows ON room_stats USING (tenant = current_setting('fanbelt.tenant', true));
+  ALTER TABLE list_stats ENABLE ROW LEVEL SECURITY;
+  CREATE POLICY tenant_rows ON list_stats USING (tenant = current_setting('fanbelt.tenant', true));
   ```
 
 - **Gotcha:** the app's database user must not own the table or have `BYPASSRLS`, or the policy is skipped.
@@ -61,7 +61,7 @@ A row that fails to decode shows its region's fallback, so add a test that reads
 - **Redraws:** keep `FANBELT_REDRAW_LIMIT` (default 8) below your connection pool's size. It caps how many live re-reads a node runs at once, and `RedrawWaited` and `AccessWaited` events show a node at its limit. All the settings are in [Running an app](/ecosystem/aether/reference/fanbelt/running/#settings).
 - **Presence leases:** a node renews its leases on a heartbeat. If it can't reach the presence backend for longer than the lease, its members drop out for everyone, and come back once it can, republished to every node.
 - **Presence reads:** a read fetches each presence topic the first time it asks for it, inside its read transaction. Keep the presence backend close to the nodes: Redis presence waits up to a second for a reply. A read that loops over many keys of one presence state makes a call for each key.
-- **A busy tenant:** on Postgres, a tenant's writes queue behind one lock (`TenantLocking`, the default). When one tenant has many independent things being written at once, such as rooms in a busy space, give the backend `PostgresDatabase(KeyLocking)`. Each operation then locks its rule's key instead, so writes to different keys run side by side; one with no key still locks the whole tenant. The costs:
+- **A busy tenant:** on Postgres, a tenant's writes queue behind one lock (`TenantLocking`, the default). When one tenant has many independent things being written at once, such as many todo lists in a busy team, give the backend `PostgresDatabase(KeyLocking)`. Each operation then locks its rule's key instead, so writes to different keys run side by side; one with no key still locks the whole tenant. The costs:
   - writes run `SERIALIZABLE`, so clashing writes are retried, and fail with a 500 if the retries run out; to allow more, give the database a `retryPolicy`, as in `PostgresDatabase(KeyLocking, retryPolicy)`;
   - writes to the same key wait for each other, and each runs once when its operation claims the key before anything else;
   - each keyed write makes a few more round trips than a tenant-locked one;

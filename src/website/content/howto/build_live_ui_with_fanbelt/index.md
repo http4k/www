@@ -16,21 +16,31 @@ dependencies {
 
 Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available through the [http4k Enterprise Edition](/enterprise). The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
+The recipes on this page share one small app: a team's todo list. Each tenant is one team, and `TodoFeature` holds its todos. `viewer` is the `RequestKey` that your authentication filter fills with who is signed in ([Secure a Fanbelt app](/howto/secure_a_fanbelt_app/#authentication) shows how).
+
 ### Create, then go there
 
-The operation returns the new id as its result, and the route answers with `GoTo`:
+The operation returns the new id as its result:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="create" >}}
+{{< kotlin file="todos.kt" region="add" >}}
 
-Only the person who acted moves; everyone else sees the new room appear. A route can't redirect, because Datastar posts with `fetch`. In tests, `outcome.accepted()` reads the result.
+The route answers with `GoTo`:
+
+{{< kotlin file="routes.kt" region="add" >}}
+
+Only the person who acted moves; everyone else sees the new todo appear. A route can't redirect, because Datastar posts with `fetch`. In tests, `outcome.accepted()` reads the result.
 
 ### Per-viewer, short-lived state
 
-Cursors, "typing…": carry them in presence, which already knows when a viewer leaves.
+Cursors, "typing…", "editing…": carry them in presence, which already knows when a viewer leaves. Here, each viewer carries the todo they are editing. The page's `Viewing` joins them to the presence when they arrive:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/grid/GridFeature.kt" region="here" >}}
+{{< kotlin file="todos.kt" region="editing" >}}
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/grid/GridRoutes.kt" region="cursor" >}}
+{{< kotlin file="routes.kt" region="viewing" >}}
+
+The browser posts to this route when the viewer starts to edit a todo:
+
+{{< kotlin file="routes.kt" region="editing" >}}
 
 - **The page's rule guards the route too.** Only someone already present can carry a value, and a viewer joins in the page's `onConnect`, after its rule has let them in. Anyone else's post is refused with a 404 and reported as `CarryRefused`, whichever node it lands on.
 - **One value per presence state.** For several things that change separately, declare a presence state for each.
@@ -41,39 +51,41 @@ Cursors, "typing…": carry them in presence, which already knows when a viewer 
 
 An operation that checks and changes nothing:
 
-{{< kotlin file="validation.kt" region="checkTitle" >}}
+{{< kotlin file="todos.kt" region="checkTitle" >}}
 
-{{< kotlin file="validation.kt" region="route" >}}
+{{< kotlin file="routes.kt" region="check" >}}
 
 ```html
 <input data-bind:title data-on:input__debounce.300ms="@post('todos/check')">
 ```
 
-Share the check (`todoTitle`) with the real operation, so the two can't disagree.
+Share the check with the real operation, so the two can't disagree. Here, `add` and `checkTitle` both call `todoTitle`:
+
+{{< kotlin file="todos.kt" region="todoTitle" >}}
 
 ### Growing lists
 
 "Show more" is a link. Put the window in the URL and the region's key:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/notes/NotesPage.kt" region="show" >}}
+{{< kotlin file="routes.kt" region="show" >}}
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/notes/NotesPage.kt" region="newest" >}}
+{{< kotlin file="routes.kt" region="newest" >}}
 
 ```html
-{{#if more}}<a href="notes?show={{more}}">Show more</a>{{/if}}
+{{#if more}}<a href="todos?show={{more}}">Show more</a>{{/if}}
 ```
 
 For true paging, use a cursor (`?before=…`) instead.
 
 ### Watch coarse, read narrow
 
-An operation publishes what it knows: `post` knows a note was added, not which windows of the board are open. So the stored state is coarse, the board's count. A region that shows a window reads narrowly instead: a derived state keyed by the window watches the count and asks the domain for only the notes it shows.
+An operation publishes what it knows: `add` knows a todo was added, not which windows of the list are open. So the stored state is coarse, the list's count. A region that shows a window reads narrowly instead: a derived state keyed by the window watches the count and asks the domain for only the todos it shows.
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/notes/NotesFeature.kt" region="newest" >}}
+{{< kotlin file="todos.kt" region="newest" >}}
 
-- **A stored state of every note would read the whole board** on every post. The window's read grows with the window instead.
+- **A stored state of every todo would read the whole list** on every add. The window's read grows with the window instead.
 - **Every `ctx.domain` read is paired with a `ctx.watch`.** Miss one and the test tenant fails the step that changed it.
-- **A filter on a field inside the id needs the field stored on its own.** `Cell::row eq number` runs in the database; filtering the id's text in Kotlin reads the whole table.
+- **A filter on part of the id needs that part stored as a field of its own.** A filter on a stored field runs in the database; filtering the id's text in Kotlin reads the whole table.
 
 ### Smooth navigation
 

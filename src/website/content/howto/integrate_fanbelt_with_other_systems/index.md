@@ -18,19 +18,25 @@ Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available thro
 
 ### Input from another system
 
-Another system changing what people see is an operation with a non-human actor, bound with `Statuses()` as its feedback so it answers with status codes: `202` when accepted, `400` with the errors as text when rejected, and `403` or `404` when a rule refuses:
+Another system changing what people see is an operation with a non-human actor. Here, a CI server reports each build, and a page shows the latest builds. The feature's actor is `Ci`:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/builds/BuildsPage.kt" region="webhook" >}}
+{{< kotlin file="builds.kt" region="feature" >}}
 
-The operation returns its `Changes`, and every page showing the builds updates.
+Bind the operation with `Statuses()` as its feedback, so it answers with status codes: `202` when accepted, `400` with the errors as text when rejected, and `403` or `404` when a rule refuses:
+
+{{< kotlin file="builds.kt" region="webhook" >}}
+
+The operation returns its `Changes`, and every page showing the builds updates. Mount these routes beside the people's, outside their authentication ([Secure a Fanbelt app](/howto/secure_a_fanbelt_app/#authentication)).
 
 ### Reading from another system
 
-A state can show what an outside service says: call its client inside the read. Here, a status page shows what a status service says about a project space:
+A state can show what an outside service says: call its client inside the read. Here, a status page shows what a status service says about the tenant:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/status/StatusFeature.kt" region="feature" >}}
+{{< kotlin file="status.kt" region="feature" >}}
 
-`App` builds the client over `AppRuntime.http`, so tests answer with a fake service. A `Region` over `current` is written like any other, and a rule can ask a service the same way, to guard operations and pages ([who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page)).
+Build the client over `AppRuntime.http`, so tests answer with a fake service:
+
+{{< kotlin file="status.kt" region="client" >}} A `Region` over `current` is written like any other, and a rule can ask a service the same way, to guard operations and pages ([who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page)).
 
 - **`ctx.tenant` names the tenant to the service.** Code can read its tenant, never choose one.
 - **There's no cache.** Every read calls the service, but a region's read is shared by everyone watching it, so calls follow redraws, not viewers. An operation's rule always decides on a fresh answer.
@@ -40,9 +46,13 @@ A state can show what an outside service says: call its client inside the read. 
 
 ### Showing work in progress
 
-A job's lock keeps other runners away, not other writers: a fan can cancel an order while its charge is with the provider. When the domain should know a job has started, the body says so with an operation before it calls out:
+A job's lock keeps other runners away, not other writers. Here, a job charges each order with a payment provider, and a customer can cancel an order while its charge is with the provider. When the domain should know a job has started, the body says so with an operation before it calls out:
 
 {{< kotlin file="progress.kt" region="charge" >}}
+
+`charging` records the fact, and `paid` or `declined` records the provider's answer. `cancel` checks the status first:
+
+{{< kotlin file="progress.kt" region="cancel" >}}
 
 - **`Charging` is a fact,** so pages show it and rules use it: `cancel` refuses a charging order, and `paid` and `declined` accept only a charging one.
 - **A run that dies mid-charge isn't stuck.** Its recorded key stays, so it runs again at start-up or the next heal, finds `Charging`, and carries on. The key's lock means no other runner is charging it, so there's no lease or timeout to keep; the provider call must be idempotent, as for any job.

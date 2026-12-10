@@ -18,18 +18,24 @@ Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available thro
 
 ### Authentication
 
-Authenticate with http4k (OAuth, OIDC, bearer tokens, your own session cookie), and let `Authenticated` put the principal in a `RequestKey` for the page and its stream alike:
+The recipes on this page share one small app: a team's todo lists. Each tenant is one team. A list is open to the whole team, unless its owner makes it private.
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/Viewer.kt" region="auth" >}}
+Authenticate with http4k (OAuth, OIDC, bearer tokens, your own session cookie), and let `Authenticated` put the principal in a `RequestKey` for the page and its stream alike. Here, `Sessions` looks up who a session cookie belongs to:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="viewer" >}}
+{{< kotlin file="routes.kt" region="auth" >}}
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="say" >}}
+Pass `principal` wherever a route or page needs the actor:
+
+{{< kotlin file="routes.kt" region="add" >}}
+
+Mount the people's routes inside the filter, and routes for other systems beside them:
+
+{{< kotlin file="routes.kt" region="mount" >}}
 
 - **Someone it can't identify gets `onRefused`** (a 401 by default), on a page and its stream alike. Past it, pages, views and presence all read the same `principal`, and the view and `onConnect` are given who the page admitted.
-- **Where it goes decides what a stranger learns.** Inside `workspace.routes(identified.then(oneSpace))`, an unknown tenant is a 404 for everyone, so someone signed out can tell which tenants exist. If tenant names are private, put it outside, `identified.then(workspace.routes(oneSpace))`, and everyone signed out gets the same refusal.
-- **Machines get routes of their own** beside the people's, with no viewer: `workspace.routes(poly(BuildsWebhook(…))), workspace.routes(identified.then(oneSpace))`.
-- **Membership is the page's rule:** `Viewing(viewer, roomName, rooms.visibleRoom, …)` refuses both the page and its stream to anyone the rule refuses ([who may see a page](#who-may-see-a-page)). A 404 hides whether the thing exists; answer 403 only where that isn't secret. Rooms do this for private rooms.
+- **Where it goes decides what a stranger learns.** Inside `workspace.routes(signedIn(sessions).then(oneTeam))`, an unknown tenant is a 404 for everyone, so someone signed out can tell which tenants exist. If tenant names are private, put it outside, `signedIn(sessions).then(workspace.routes(oneTeam))`, and everyone signed out gets the same refusal.
+- **Machines get routes of their own** beside the people's, with no viewer: `workspace.routes(machines)`. [Integrate Fanbelt with other systems](/howto/integrate_fanbelt_with_other_systems/#input-from-another-system) shows one.
+- **Membership is the page's rule:** `Viewing(principal, listName, lists.visibleList, …)` refuses both the page and its stream to anyone the rule refuses ([who may see a page](#who-may-see-a-page)). A 404 hides whether the thing exists; answer 403 only where that isn't secret. Here, a private list is hidden from everyone but its owner.
 - **Gotcha:** Datastar posts with cookies. Reject cross-site POSTs (an `Origin` that isn't yours) and set cookies `SameSite=Lax`.
 
 ### Authorizing from a token's claims
@@ -45,27 +51,39 @@ Verify the token in the authentication filter, and let the claims be the actor:
 
 ### Who may see a page
 
-An operation names the rule that guards it, and so does a page, in its `Viewing`. Here, a private room is its owner's alone, and only the owner may rename a room:
+An operation names the rule that guards it, and so does a page, in its `Viewing`. Here, a private list is its owner's alone, and only the owner may rename a list:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomsFeature.kt" region="rules" >}}
+{{< kotlin file="lists.kt" region="rules" >}}
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="viewing" >}}
+`add` names `visibleList`, so only someone who may see a list can add to it:
+
+{{< kotlin file="lists.kt" region="add" >}}
+
+The list's page names the same rule:
+
+{{< kotlin file="routes.kt" region="viewing" >}}
 
 | Path | Guarded by | When it asks |
 | --- | --- | --- |
-| An operation | naming the rule, `operation(visibleRoom, Said::room)` | every time it runs, in its transaction |
-| A page's first paint and stream | naming the rule, `Viewing(viewer, roomName, visibleRoom)` | as the request arrives |
+| An operation | naming the rule, `operation(visibleList, Added::list)` | every time it runs, in its transaction |
+| A page's first paint and stream | naming the rule, `Viewing(principal, listName, visibleList)` | as the request arrives |
 | A page that is already open | the same rule, read again | when a topic it watched is published, or at its `ctx.stale` |
-| Any other route that reads state | binding the rule as its handler, `workspace.read(grid.cells, viewer) { cells -> … }` | as the request arrives |
+| Any other route that reads state | binding the rule as its handler, `workspace.read(lists.listTodos, principal, listName) { todos, _ -> … }` | as the request arrives |
 
-- **One rule, every path.** Saying something and seeing the room both read `visibleRoom`, so who may see and who may act can't drift apart, and the domain tests, which read and execute through `TestTenant`, check it too.
+- **One rule, every path.** Adding a todo and seeing the list both read `visibleList`, so who may see and who may act can't drift apart, and the domain tests, which read and execute through `TestTenant`, check it too.
 - **An open page is sent away.** The page keeps reading the rule while its stream is open, and moves the viewer on once it stops allowing them. A rule that asks a service outside the app rechecks with `ctx.stale(at = …)`, as a token's expiry does above.
-- **Other routes that read state** bind a rule that finds what they show: the grid's CSV download binds `cells`, so the handler gets the cells and a refused viewer gets 403 or 404. A route that reads nothing, such as a redirect, needs no rule beyond being signed in.
+- **Other routes that read state** bind a rule that finds what they show. Here, a CSV download of a list binds `listTodos`, which reads the todos only when `visibleList` allows. The handler gets the todos, and a refused viewer gets 403 or 404:
+
+{{< kotlin file="lists.kt" region="listTodos" >}}
+
+{{< kotlin file="routes.kt" region="csv" >}}
+
+A route that reads nothing, such as a redirect, needs no rule beyond being signed in.
 
 ### Where a refused viewer goes
 
-A viewer the rule refuses gets 403 for `Denied` and 404 for `Hidden`, and is sent to `Viewing`'s `leaveTo`, `/` by default. The same script that moves them on arrival is sent to a page they already have open, and that page stops changing. If their own action sends them elsewhere with `GoTo`, they go there instead. A refused stream gets only the status. Where that is is the app's choice. This app sends everyone a room is hidden from, or who asks for one that doesn't exist, back to the room list, so a private room can't be told from a missing one:
+A viewer the rule refuses gets 403 for `Denied` and 404 for `Hidden`, and is sent to `Viewing`'s `leaveTo`, `/` by default. The same script that moves them on arrival is sent to a page they already have open, and that page stops changing. If their own action sends them elsewhere with `GoTo`, they go there instead. A refused stream gets only the status. Where that is is the app's choice. Here, everyone a list is hidden from, and everyone who asks for a list that doesn't exist, goes back to the team's lists, so a private list can't be told from a missing one:
 
-{{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="viewing" >}}
+{{< kotlin file="routes.kt" region="viewing" >}}
 
 - **Make the location absolute.** The refused answer has no `<base>`, so a relative one resolves against the page that refused.

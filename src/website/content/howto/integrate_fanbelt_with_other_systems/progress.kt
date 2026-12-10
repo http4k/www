@@ -1,6 +1,5 @@
 package content.howto.integrate_fanbelt_with_other_systems
 
-import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
 import dev.forkhandles.values.UUIDValue
 import dev.forkhandles.values.UUIDValueFactory
 import org.http4k.core.HttpHandler
@@ -18,6 +17,7 @@ import org.http4k.fanbelt.store.Identified
 import org.http4k.fanbelt.store.TableName
 import org.http4k.fanbelt.store.Tables
 import org.http4k.fanbelt.store.invoke
+import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Cancelled
 import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Charging
 import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Declined
 import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Paid
@@ -28,9 +28,18 @@ class OrderId private constructor(value: UUID) : UUIDValue(value) {
     companion object : UUIDValueFactory<OrderId>(::OrderId)
 }
 
+class CustomerId private constructor(value: UUID) : UUIDValue(value) {
+    companion object : UUIDValueFactory<CustomerId>(::CustomerId)
+}
+
+sealed interface Actor {
+    data class Customer(val id: CustomerId) : Actor
+    data object System : Actor
+}
+
 enum class OrderStatus { Pending, Charging, Paid, Declined, Cancelled }
 
-data class Order(override val id: OrderId, val status: OrderStatus) : Identified<OrderId>
+data class Order(override val id: OrderId, val customer: CustomerId, val status: OrderStatus) : Identified<OrderId>
 
 class Orders(tables: Tables) {
     private val orders = tables<OrderId, Order>(TableName.of("orders"))
@@ -44,6 +53,16 @@ class OrdersFeature(private val http: HttpHandler) : Feature<Orders, Actor>({ ta
     private val system by rule { _, actor -> if (actor == Actor.System) Allowed(actor) else Denied }
 
     val order by state(OrderId) { orders, id -> orders.order(id) }
+
+    // region cancel
+    val cancel by operation { orders, actor, id: OrderId ->
+        val order = orders.order(id)
+        if (actor !is Actor.Customer || order?.customer != actor.id) return@operation Denied
+        if (order.status != Pending) return@operation Rejected(FieldName.of("order"), "This order can't be cancelled now")
+        orders.mark(id, Cancelled)
+        Changes.of(this.order.topic(id))
+    }
+    // endregion cancel
 
     val charging by operation(system) { orders, _, id: OrderId, _ ->
         if (orders.order(id)?.status != Pending) return@operation Rejected(FieldName.of("order"), "Already charging")

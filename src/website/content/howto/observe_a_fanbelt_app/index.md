@@ -11,7 +11,6 @@ tags: [ "Fanbelt" ]
 dependencies {
     {{< http4k_bom "ee" >}}
     implementation("org.http4k:http4k-fanbelt")
-    implementation("org.http4k:http4k-fanbelt-redis")
     testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```
@@ -20,7 +19,7 @@ Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available thro
 
 ### Stamping events with request context
 
-An edge filter puts the context in a `ThreadLocal`, and an `EventFilter` adds it to every event:
+An edge filter puts the context in a `ThreadLocal`, and an `EventFilter` adds it to every event. Here, the context is the signed-in user, which your authentication filter puts in the `principal` `RequestKey` ([Secure a Fanbelt app](/howto/secure_a_fanbelt_app/#authentication)):
 
 {{< kotlin file="events.kt" region="stamping" >}}
 
@@ -30,7 +29,7 @@ Add `AddActingUser` in `runtime.withEvents(…)`, and put `RememberActingUser` o
 
 ### OpenTelemetry
 
-Every app traces and meters with its runtime's OpenTelemetry. `AppRuntime()` uses `GlobalOpenTelemetry` by default, so an app under the OpenTelemetry Java agent, or one that registers an SDK, needs no wiring. To pass your own:
+Every app traces and meters with its runtime's OpenTelemetry. `AppRuntime()` uses `GlobalOpenTelemetry` by default, so an app under the OpenTelemetry Java agent, or one that registers an SDK, needs no wiring. To pass your own, give it to the runtime, and build the infra from that runtime:
 
 {{< kotlin file="telemetry.kt" region="app" >}}
 
@@ -56,6 +55,8 @@ Every step of a change is an event on `events`: `Executed(operation, actor, key,
 - **Narrow it:** `marbles.record { … }` draws only the steps inside it.
 - **Pin one down** with an approval test: `approver.assertApproved(AsciiMarbles().render(name, marbles.timeline()).content)`.
 
+This trace comes from a ticket app. Two people, ann and bob, look at the same show, Midnight Owls, in the `nyc` tenant. ann reserves a seat, and then bob tries to reserve the same one:
+
 ```
 ann reserve @nyc             -✓--------------------------------------
 bob reserve @nyc             -----------------------✗----------------
@@ -67,9 +68,11 @@ ann #seats @nyc              -----------●----------------------------
 bob #seats @nyc              ---------------------●------------------
 ```
 
+Read it from left to right. ann's `reserve` changes (`✓`) and publishes the show's bookings. The show's `#seats` region is read again and changes, and ann is sent the new seats. ann's `#basket` is read again and changes. bob's `#basket` is read again, but has nothing new (`○`). bob is sent the new seats. Then bob's `reserve` is rejected (`✗`), so it publishes nothing.
+
 `✓` changes, `✗` rejected, `⊘` denied or hidden, `●` happened, `○` nothing changed.
 
-- **Gotcha:** to move time under a real browser, give the `App` a `TestScheduler(Instant.now())` and its `clock`, start `scheduler.pumping()` so work queued by the server runs without a tick, and move time with `scheduler.tick(by)`. A closed tab is only noticed when a keepalive ping fails, so call `scheduler.noticeClosedTabs()` after closing one.
+- **Gotcha:** to move time under a real browser, build the app's `AppRuntime` with a `TestScheduler(Instant.now())` as its `scheduler` and the scheduler's `clock` as its `clock`, start `scheduler.pumping()` so work queued by the server runs without a tick, and move time with `scheduler.tick(by)`. A closed tab is only noticed when a keepalive ping fails, so call `scheduler.noticeClosedTabs()` after closing one.
 
 ### Debug panel
 
