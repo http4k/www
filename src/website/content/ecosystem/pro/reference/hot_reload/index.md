@@ -6,7 +6,7 @@ ecosystem:
   - http4k Core
   - http4k Enterprise
   - http4k Pro
-title: "Tools: Hot Reload"
+title: "Hot Reload"
 description: Feature overview of the http4k-tools-hotreload module
 ---
 
