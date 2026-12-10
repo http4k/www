@@ -321,6 +321,7 @@ Mix and match the parts. For storage in SQL, pick the backend for the library yo
 - **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](#jobs).
 - **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
 - **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
+- **The `Node` compresses responses and streams** with Brotli, or with Gzip for a client that doesn't accept Brotli. It compresses HTML, SSE, JSON, plain text, CSS, JavaScript and SVG, and sends other types as they are. A response that already has a `content-encoding` is sent as it is.
 
 ## Testing
 

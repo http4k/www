@@ -109,7 +109,6 @@ dependencies {
     implementation("org.http4k:http4k-fanbelt")
     implementation("org.http4k:http4k-template-handlebars")
     implementation("org.http4k:http4k-server-jetty")
-    implementation("org.http4k:http4k-compression")
     testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```

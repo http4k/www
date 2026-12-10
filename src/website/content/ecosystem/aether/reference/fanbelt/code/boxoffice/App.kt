@@ -7,8 +7,6 @@ import boxoffice.web.EnsureViewer
 import boxoffice.web.ShowPage
 import boxoffice.web.TheatrePage
 import boxoffice.web.identified
-import org.http4k.core.Brotli
-import org.http4k.core.ContentEncoding
 import org.http4k.core.Method.GET
 import org.http4k.core.Response
 import org.http4k.core.Status.Companion.SEE_OTHER
@@ -44,8 +42,7 @@ fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppI
     // fold http4k filters around workspace.routes(identified.then(oneTheatre))
     val home = poly(EnsureViewer(runtime.random).then("/" bind GET to { Response(SEE_OTHER).location(workspace.uri(TenantId.of("demo"))) }))
 
-    val app = PolyFilters.Compression(ContentEncoding.Brotli())
-        .then(PolyFilters.ReportTransaction(runtime.events))
+    val app = PolyFilters.ReportTransaction(runtime.events)
         .then(ReportFailures(runtime.events))
         .then(poly(home, workspace.routes(identified.then(oneTheatre))))
     // endregion mount

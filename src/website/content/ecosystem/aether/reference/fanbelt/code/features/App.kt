@@ -16,8 +16,6 @@ import features.rooms.RoomsFeature
 import features.rooms.RoomsPage
 import features.status.StatusFeature
 import features.status.StatusPage
-import org.http4k.core.Brotli
-import org.http4k.core.ContentEncoding
 import org.http4k.core.Uri
 import org.http4k.core.then
 import org.http4k.fanbelt.events.ReportFailures
@@ -62,8 +60,7 @@ fun App(
 
     val home = poly(EnsureViewer(runtime.random).then(HomeRoutes(workspace, renderer)))
 
-    val app = PolyFilters.Compression(ContentEncoding.Brotli())
-        .then(PolyFilters.ReportTransaction(runtime.events))
+    val app = PolyFilters.ReportTransaction(runtime.events)
         .then(ReportFailures(runtime.events))
         .then(
             poly(
