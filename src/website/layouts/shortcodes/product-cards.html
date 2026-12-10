@@ -5,6 +5,7 @@
         <div class="pro-module__top">
             {{ if eq .Params.tier "pro" }}<span class="badge text-bg-pro me-auto">pro</span>{{ end }}
             {{ if .Params.coming_soon }}<span class="pro-module__badge pro-module__badge--soon">Coming soon</span>
+            {{ else if .Params.early_access }}<span class="pro-module__badge pro-module__badge--early-access">Early access</span>
             {{ else }}<span class="pro-module__badge pro-module__badge--available">Available</span>{{ end }}
         </div>
         <h3 class="pro-module__name mt-0">{{ strings.TrimPrefix "http4k " .Title }}</h3>

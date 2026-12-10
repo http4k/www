@@ -1,5 +1,6 @@
 ---
 layout: howto
+early_access: true
 title: "Secure a Fanbelt app"
 description: Recipes for authentication and access rules in Fanbelt apps
 tags: [ "Fanbelt" ]
@@ -14,7 +15,7 @@ dependencies {
 }
 ```
 
-{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Authentication
 

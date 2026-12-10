@@ -1,6 +1,7 @@
 ---
 category: Reference
 type: ecosystem
+early_access: true
 ecosystem: http4k Aether
 title: "Fanbelt"
 url: /ecosystem/aether/reference/fanbelt/
@@ -141,8 +142,6 @@ dependencies {
     testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```
-
-{{< early_access >}}
 
 ## Modules
 

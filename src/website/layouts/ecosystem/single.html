@@ -23,6 +23,11 @@
                     <span class="badge ms-2 text-bg-pro hover:opacity-80 transition-opacity">pro</span>
                 </a>
                 {{ end }}
+                {{ if .Params.early_access }}
+                <a href="/enterprise" class="text-decoration-none" title="Get early access with http4k Enterprise!">
+                    <span class="badge ms-2 text-bg-early-access hover:opacity-80 transition-opacity">early access</span>
+                </a>
+                {{ end }}
 
             </div>
             {{ end }}

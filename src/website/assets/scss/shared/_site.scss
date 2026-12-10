@@ -355,6 +355,12 @@ a {
     background: var(--orange) !important;
 }
 
+.text-bg-early-access {
+    color: var(--orange) !important;
+    background: var(--orange-wash) !important;
+    border: 1px solid rgba(238, 125, 43, 0.25);
+}
+
 .navbar {
     transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
 }

@@ -1,5 +1,6 @@
 ---
 layout: howto
+early_access: true
 title: "Run Fanbelt in production"
 description: Recipes for SQL storage, stored-row changes and production settings in Fanbelt apps
 tags: [ "Fanbelt" ]
@@ -17,7 +18,7 @@ dependencies {
 }
 ```
 
-{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Your own SQL tables
 

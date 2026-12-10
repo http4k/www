@@ -5,6 +5,7 @@ layout: "product"
 type: "product"
 subdomain: fanbelt
 tier: community
+early_access: true
 docs_link: https://www.http4k.org/ecosystem/aether/reference/fanbelt/
 description: "Build live, multi-user web apps on http4k. The server holds the state, every screen updates for everyone looking at it, and every scenario runs **in memory** - from the domain to a real browser."
 features:

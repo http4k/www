@@ -1,5 +1,6 @@
 ---
 layout: howto
+early_access: true
 title: "Integrate Fanbelt with other systems"
 description: Recipes for webhooks, outside services and background work in Fanbelt apps
 tags: [ "Fanbelt" ]
@@ -14,7 +15,7 @@ dependencies {
 }
 ```
 
-{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Input from another system
 

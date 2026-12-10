@@ -1,5 +1,6 @@
 ---
 layout: howto
+early_access: true
 title: "Observe a Fanbelt app"
 description: Recipes for events, tracing, marble diagrams and the debug panel in Fanbelt apps
 tags: [ "Fanbelt" ]
@@ -15,7 +16,7 @@ dependencies {
 }
 ```
 
-{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Stamping events with request context
 
