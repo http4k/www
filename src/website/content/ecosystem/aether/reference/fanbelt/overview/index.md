@@ -12,7 +12,7 @@ Fanbelt is a library for live, multi-user web apps on http4k. The server holds a
 **Start here:** [the guide](/ecosystem/aether/reference/fanbelt/guide/) builds one app, a box office, one concept at a time. Then:
 
 - [the reference](/ecosystem/aether/reference/fanbelt/reference/): the API of every concept;
-- [the recipes](/ecosystem/aether/reference/fanbelt/recipes/): common patterns;
+- the how-to guides, for common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/);
 - [the theory](/ecosystem/aether/reference/fanbelt/theory/): the model behind it, as rules to argue with;
 - [the comparison](/ecosystem/aether/reference/fanbelt/comparison/): Fanbelt against the original Orion;
 - [the glossary](/ecosystem/aether/reference/fanbelt/glossary/): every term, in one place.
@@ -60,19 +60,6 @@ Like http4k, Fanbelt is a technology-free core, one module per technology, and a
 | `http4k-fanbelt-testing` | The test kit: `TestTenant`, an emulated Datastar browser, a real-browser driver, several nodes in memory, and marble diagrams | |
 
 Package names follow the concept, not the module: `ExposedPresenceBackend` is in `org.http4k.fanbelt.presence.exposed`.
-
-## Examples
-
-Each example is its own module under `examples/`, laid out the same way ([every app has the same shape](/ecosystem/aether/reference/fanbelt/guide/#every-app-has-the-same-shape)). Run one, then open the URL it prints in two browsers (or one normal and one private window) to watch changes go live.
-
-| Example | Run | What it shows |
-|---|---|---|
-| Todos | `./gradlew :http4k-fanbelt-examples-todo:run` | The smallest app: operations, validation, one region. Each list is a tenant. |
-| Box office | `./gradlew :http4k-fanbelt-examples-boxoffice:run` | The guide's example: fans racing for seats, reservations that lapse, who's watching, and payment taken by a job. |
-| Features | `./gradlew :http4k-fanbelt-examples-features:run` | A software team's project space, one small tool per concept: a planning sheet with live cursors and a CSV download, rooms to talk in, a noticeboard, CI builds posted by webhook, and a status read from another service. |
-| Chat (sl4k) | `./gradlew :http4k-fanbelt-examples-sl4k:run` | A team chat: unread counts, typing indicators, private channels, threads, reactions, search, attachments and link previews. |
-
-Tests run every example in memory: `./gradlew :http4k-fanbelt-examples-todo:test`.
 
 ## Storage
 

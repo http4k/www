@@ -7,7 +7,7 @@
 <div class="code-example">
     <div class="code-example-header">
         <span class="code-example-lang">Kotlin</span>
-        <span class="code-example-file">{{ replaceRE `^(\.\./)+` "" $file }}</span>
+        <span class="code-example-file">{{ replaceRE `^(\.\./)+(.*/code/|code/)?` "" $file }}</span>
     </div>
     {{ highlight $code "kotlin" }}
 </div>

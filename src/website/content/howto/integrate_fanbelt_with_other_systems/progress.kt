@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.recipes
+package content.howto.integrate_fanbelt_with_other_systems
 
 import boxoffice.domain.Actor
 import dev.forkhandles.values.UUIDValue
@@ -18,10 +18,10 @@ import org.http4k.fanbelt.store.Identified
 import org.http4k.fanbelt.store.TableName
 import org.http4k.fanbelt.store.Tables
 import org.http4k.fanbelt.store.invoke
-import content.ecosystem.aether.reference.fanbelt.recipes.OrderStatus.Charging
-import content.ecosystem.aether.reference.fanbelt.recipes.OrderStatus.Declined
-import content.ecosystem.aether.reference.fanbelt.recipes.OrderStatus.Paid
-import content.ecosystem.aether.reference.fanbelt.recipes.OrderStatus.Pending
+import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Charging
+import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Declined
+import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Paid
+import content.howto.integrate_fanbelt_with_other_systems.OrderStatus.Pending
 import java.util.UUID
 
 class OrderId private constructor(value: UUID) : UUIDValue(value) {

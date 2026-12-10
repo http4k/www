@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.recipes
+package content.howto.build_live_ui_with_fanbelt
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.ValueFactory

@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.recipes
+package content.howto.secure_a_fanbelt_app
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.StringValueFactory

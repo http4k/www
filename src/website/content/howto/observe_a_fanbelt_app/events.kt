@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.recipes
+package content.howto.observe_a_fanbelt_app
 
 import features.ViewerId
 import features.principal

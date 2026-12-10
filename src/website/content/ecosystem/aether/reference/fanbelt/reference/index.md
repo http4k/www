@@ -6,7 +6,7 @@ title: "Fanbelt: Reference"
 description: "The API of every Fanbelt concept."
 ---
 
-What to call, with what, and the gotcha that bites. The [guide](/ecosystem/aether/reference/fanbelt/guide/) teaches the concepts in order; the [recipes](/ecosystem/aether/reference/fanbelt/recipes/) show common patterns. The snippets come from the **box office** (`examples/boxoffice`), the guide's app, and the **features** example (`examples/features`), which has one small feature per pattern.
+What to call, with what, and the gotcha that bites. The [guide](/ecosystem/aether/reference/fanbelt/guide/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from the **box office** (`examples/boxoffice`), the guide's app, and the **features** example (`examples/features`), which has one small feature per pattern.
 
 ```
 browser action ──▶ POST ──▶ scope.execute(operation) { domain writes; returns Changes.of(states) }
@@ -75,7 +75,7 @@ Register every value type stored in a row with one JSON object, and pass it to d
 - **Order:** `Oldest` (the default), `Newest`, or `ascending(field)` / `descending(field)`. A field order takes a `limit` but has no cursor: it's for "the top N".
 - **How fields sort:** numbers and times as you'd expect, value types as what they wrap, and text by code point, so upper case comes before lower (`"Zebra" < "apple"`). A `ZonedDateTime` doesn't sort as a time, so store an `Instant` or `OffsetDateTime` instead.
 - **Cursors** are safe to put in a URL (`notes?before={cursor}`). A cursor marks the next page, not "everything up to here": with `KeyLocking`, a row can commit after one written later, so fetching "everything since" a saved cursor can miss rows.
-- **Gotchas:** a field is named by its Kotlin property, so `@Json(name = …)` doesn't rename it, and a field you filter, range or order on needs a name you can write without backticks. Every filtered field needs an index ([production](/ecosystem/aether/reference/fanbelt/recipes/#production)), and on Postgres no index serves an `Instant` or `OffsetDateTime` range or sort: for "latest first", use `Newest`.
+- **Gotchas:** a field is named by its Kotlin property, so `@Json(name = …)` doesn't rename it, and a field you filter, range or order on needs a name you can write without backticks. Every filtered field needs an index ([production](/howto/run_fanbelt_in_production/#production)), and on Postgres no index serves an `Instant` or `OffsetDateTime` range or sort: for "latest first", use `Newest`.
 
 ## The domain class
 
@@ -99,7 +99,7 @@ A state is named after its property, and that name is its topic. A value of `nul
 
 - **Stored:** `by state { domain -> … }` or `by state(Keys) { domain, key -> … }`, where `Keys` is the key's value factory. A key that becomes a topic (a stored state's, a presence's, a job's) is given by its factory, which shows it the same way in each; a key that never leaves the process (a derived state's, a rule's, a visit's) is typed in the lambda. `bookings.topic(id)` is its topic, for `Changes.of(…)`; with no key, `shows.topic()`. **Gotcha:** every feature in a tenant shares one set of topics, so give states different names across features. Two states called `list` would redraw each other's regions.
 - **Presence:** `by presence(Members, Keys)` is who's here, read as a map (take `.keys`). `scope.join(watching, fan, show)` returns a lease; close it to leave. `by presence(Members)` has no key. Joining and leaving publish, so operations never do.
-- **Presence carrying a value:** `by presence(Members, carrying = CellRef)`, or per key `presence(Members, Keys, carrying = CellRef)`, where `CellRef` is a value type, read as `Map<Member, CellRef?>`. Carry one with `scope.carry(here, actor, key, value)`, or bind it to a route: `workspace.carry(here, actor) { cellRef(it) }`. Only someone present can carry a value: anyone else's post answers 404 and is reported as `CarryRefused`, with the presence, who and the key. The value goes when the member's last lease ends. See [Recipe: per-viewer, short-lived state](/ecosystem/aether/reference/fanbelt/recipes/#per-viewer-short-lived-state).
+- **Presence carrying a value:** `by presence(Members, carrying = CellRef)`, or per key `presence(Members, Keys, carrying = CellRef)`, where `CellRef` is a value type, read as `Map<Member, CellRef?>`. Carry one with `scope.carry(here, actor, key, value)`, or bind it to a route: `workspace.carry(here, actor) { cellRef(it) }`. Only someone present can carry a value: anyone else's post answers 404 and is reported as `CarryRefused`, with the presence, who and the key. The value goes when the member's last lease ends. See [Recipe: per-viewer, short-lived state](/howto/build_live_ui_with_fanbelt/#per-viewer-short-lived-state).
 - **Derived:** `by derived { ctx, key -> … ctx.read(a, key) … }` reads other states, in one transaction; with no key, `by derived { ctx -> … }`.
 
 **A derived state's block** ([guide step 6](/ecosystem/aether/reference/fanbelt/guide/#step-6-derived-states)) gets a `ctx` (a `StateContext`) and the key; a rule's gets `ctx`, the actor and the key:
@@ -107,7 +107,7 @@ A state is named after its property, and that name is its topic. A value of `nul
 - `ctx.read(state, key)` reads any state, and takes on its topics.
 - `ctx.watch(topic)` adds a topic that isn't a state.
 - `ctx.stale(at = instant)` re-reads at that moment, with nothing published.
-- `ctx.tenant` is the tenant being read, for asking a service outside the app ([recipe](/ecosystem/aether/reference/fanbelt/recipes/#reading-from-another-system)).
+- `ctx.tenant` is the tenant being read, for asking a service outside the app ([recipe](/howto/integrate_fanbelt_with_other_systems/#reading-from-another-system)).
 - `ctx.domain` reads what isn't a state. Nothing tracks it, so pair it with a `ctx.read` or `ctx.watch`.
 
 ### Operations
@@ -147,7 +147,7 @@ A rule decides who may do something. Operations, pages and routes share it. It a
 - **A rule with no key narrows the actor:** `val fan by rule { ctx, actor -> if (actor is Actor.Fan) Allowed(actor) else Denied }`, then `operation(fan) { boxOffice, actor, pick: ShowSeat, fan -> … }`.
 - **Rules build on rules** with `flatMap`, which carries on from `Allowed` and may refuse: `ctx.read(visibleRoom, viewer, name).flatMap { room -> if (room.owner == viewer) Allowed(room) else Denied }`. `map` changes what was found without refusing.
 - **A rule is a state,** so other rules and states can read it: `ctx.read(rule, actor, key)`, or `ctx.read(rule, actor)` for a rule with no key, and `tenant.read(rule, actor, key)` in a test.
-- **Pages and routes name rules too:** `Viewing(actor, key, rule)` guards a page. A route that reads state binds a rule as its handler, with the actor and key worked out from the request as for a page: `workspace.read(chat.yourMessage, principal, messageRef) { found, ref -> … }`, or `workspace.read(grid.cells, viewer) { cells -> … }` for a rule with no key. The handler gets what the rule found, then the actor and the key if it names them, in the order a region's view gets them: `{ found -> }`, `{ found, actor -> }` for a rule with no key, `{ found, key -> }` and `{ found, actor, key -> }`. It never gets the request: anything else it needs belongs in the rule's key. A refusal answers 403 (404 for `Hidden`), and a key that doesn't parse answers 400. See [Recipe: who may see a page](/ecosystem/aether/reference/fanbelt/recipes/#who-may-see-a-page).
+- **Pages and routes name rules too:** `Viewing(actor, key, rule)` guards a page. A route that reads state binds a rule as its handler, with the actor and key worked out from the request as for a page: `workspace.read(chat.yourMessage, principal, messageRef) { found, ref -> … }`, or `workspace.read(grid.cells, viewer) { cells -> … }` for a rule with no key. The handler gets what the rule found, then the actor and the key if it names them, in the order a region's view gets them: `{ found -> }`, `{ found, actor -> }` for a rule with no key, `{ found, key -> }` and `{ found, actor, key -> }`. It never gets the request: anything else it needs belongs in the rule's key. A refusal answers 403 (404 for `Hidden`), and a key that doesn't parse answers 400. See [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
 - **Refusals are reported** as `OperationRefused` on `events`, with the operation, the actor, the key the rule was checked on and the rule; a value carried by someone not present, as `CarryRefused`, with the presence, the actor and the key. A page or a `workspace.read` route its rule refuses reports `PageRefused` or `ReadRefused`, with the rule, the actor and the key. The actor and key are held as they are, and the key is `null` when there is none, as in `Redrawn`. So the event log shows who is sending what they shouldn't, and about what. Events name what they're about by its type: an operation by `OperationName`, a visit by `VisitName`, a rule or presence by `StateName`, a job by `JobName` and a region by `RegionId`.
 - **Gotcha:** a rule an operation uses can't read presence. It fails rather than seeing nobody.
 
@@ -175,7 +175,7 @@ A job is work on one key ([guide step 19](/ecosystem/aether/reference/fanbelt/gu
 - **No backoff or giving up in Fanbelt.** An app that wants to give up records its attempts in its own domain, and the body does nothing once it has given up.
 - **Recorded work is found again:** at start-up, when the bus reconnects, and once per heal (`FANBELT_BACKPLANE_HEAL`, five minutes by default), `Jobs` reads every recorded row and runs it.
 - **One node per key:** each run takes a lock on its job, tenant and key, without waiting. A node that can't take it leaves the key to the holder, which runs it again if it was named during the run. A key named just as the run finishes waits for the next heal.
-- **The lock keeps runners apart, and nothing else.** Operations never take it, so the key's state can change while the body runs (a fan cancels mid-charge), and the operation that records the result decides from the state as it is then. To make "in progress" something others can see, see [showing work in progress](/ecosystem/aether/reference/fanbelt/recipes/#showing-work-in-progress).
+- **The lock keeps runners apart, and nothing else.** Operations never take it, so the key's state can change while the body runs (a fan cancels mid-charge), and the operation that records the result decides from the state as it is then. To make "in progress" something others can see, see [showing work in progress](/howto/integrate_fanbelt_with_other_systems/#showing-work-in-progress).
 - **Locks come from the storage.** SQL storage takes the database's session locks (advisory locks on Postgres, `GET_LOCK` on MySQL), which hold across nodes and go with a dead node's connection. If a live node's lock connection fails, its running jobs carry on while another node may start the same keys, so a key can run twice at once. In-memory storage locks within the process.
 - **Run them:** pass them to the `Node`: `Node(app, infra, orders.charge)`. A node runs only the jobs it's given, so a worker process can run them over the same storage and transport while the web nodes leave them out.
 
@@ -283,7 +283,7 @@ Mount the tenant's routes and pages with `workspace.routes(…)` beside the app'
 - **A delete sends the viewers of the tenant's open pages away,** to where the page's `Viewing` sends a refused viewer (`/` unless it names `leaveTo`), and ends their streams.
 - **A scope is only ever handed to you,** never fetched: a job's and a visit's body are given one, as are a Viewing's `onConnect` and a Layout's view, to read once what it shows frozen. Routes bind operations, rules and presence instead. `workspace.uri(request)` is the tenant's root.
 - **`App` creates no tenants;** `main` creates the ones it starts with ([guide step 18](/ecosystem/aether/reference/fanbelt/guide/#step-18-the-app)).
-- **Membership ("not yours") is a rule:** a page names it in its `Viewing`, and a route that reads state binds it. See [Recipe: who may see a page](/ecosystem/aether/reference/fanbelt/recipes/#who-may-see-a-page).
+- **Membership ("not yours") is a rule:** a page names it in its `Viewing`, and a route that reads state binds it. See [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
 
 
 ### Listing tenants
@@ -303,7 +303,7 @@ What the app keeps about a tenant, such as its name, goes in a table of its own 
 
 `fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`, as in [guide step 18](/ecosystem/aether/reference/fanbelt/guide/#step-18-the-app).
 
-- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/ecosystem/aether/reference/fanbelt/recipes/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
+- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
 - **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:
 
 | Part | Choices |
@@ -320,7 +320,7 @@ Mix and match the parts. For storage in SQL, pick the backend for the library yo
 - **`main` picks the technology and the starting data;** `App` creates none, so tests start empty.
 - **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](#jobs).
 - **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
-- **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/ecosystem/aether/reference/fanbelt/recipes/#opentelemetry).
+- **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 
 ## Testing
 
@@ -344,7 +344,7 @@ Write scenarios once as a contract, against a driver interface of verbs (`adds`,
 
 Pass fakes for external services to `App`, so the UI driver stays deterministic.
 
-**Marbles: `MarbleEvents()`.** Pass it as the app's events and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. A `○` is a read that found nothing new. See [Recipe: marble traces](/ecosystem/aether/reference/fanbelt/recipes/#marble-traces).
+**Marbles: `MarbleEvents()`.** Pass it as the app's events and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
 
 ## Production
 
@@ -352,7 +352,7 @@ Pass fakes for external services to `App`, so the UI driver stays deterministic.
 - **Several nodes:** every node uses the same storage and the same transport. No sticky sessions.
 - **Health:** wrap the app in `ReportFailures(events)`, with no inner `CatchAll`.
 
-The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/ecosystem/aether/reference/fanbelt/recipes/#production).
+The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
 ### Schema
 
@@ -396,7 +396,7 @@ CREATE TABLE IF NOT EXISTS fanbelt_presence (`key` TEXT CHARACTER SET utf8mb4 CO
 CREATE TABLE IF NOT EXISTS fanbelt_locks (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY);
 ```
 
-Add an index for each field you filter or sort on: see [Recipe: production](/ecosystem/aether/reference/fanbelt/recipes/#production).
+Add an index for each field you filter or sort on: see [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
 ### Settings
 
@@ -412,6 +412,6 @@ Add an index for each field you filter or sort on: see [Recipe: production](/eco
 
 ## Limitations
 
-- `page()` sorts by one field, and has no joins or aggregates beyond `count`. Beyond that, filter a bounded set in Kotlin, or use [your own SQL tables](/ecosystem/aether/reference/fanbelt/recipes/#your-own-sql-tables).
+- `page()` sorts by one field, and has no joins or aggregates beyond `count`. Beyond that, filter a bounded set in Kotlin, or use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
 - Behind a path-rewriting proxy, `Workspace`'s default lookup needs the prefix added.
 - Over HTTP/1.1, a browser stalls after about six open tabs of one app.

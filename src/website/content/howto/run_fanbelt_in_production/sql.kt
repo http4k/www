@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.recipes
+package content.howto.run_fanbelt_in_production
 
 import org.http4k.fanbelt.store.Tables
 import org.http4k.fanbelt.store.exposed.TenantTable

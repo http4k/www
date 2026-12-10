@@ -10,7 +10,7 @@ This guide builds one app, a box office, from plain Kotlin values up to a live, 
 
 **Who it's for.** You know Kotlin and the web (HTTP, forms, cookies). You don't need to know http4k or Datastar, the small browser library Fanbelt uses: the web part introduces just enough of both.
 
-**The example.** Fans reserve seats for a show. Everyone watching sees a seat go. When two fans click the same seat, one wins. A reservation lapses after five minutes, and checking out takes payment in the background. Every snippet is from [examples/boxoffice](https://github.com/http4k/fanbelt-examples/tree/master/boxoffice). The API of every concept is in the [reference](/ecosystem/aether/reference/fanbelt/reference/), and common patterns are in the [recipes](/ecosystem/aether/reference/fanbelt/recipes/).
+**The example.** Fans reserve seats for a show. Everyone watching sees a seat go. When two fans click the same seat, one wins. A reservation lapses after five minutes, and checking out takes payment in the background. Every snippet is from [examples/boxoffice](https://github.com/http4k/fanbelt-examples/tree/master/boxoffice). The API of every concept is in the [reference](/ecosystem/aether/reference/fanbelt/reference/), and common patterns are in the [how-to guides](/howto/).
 
 **See it first.** Run `./gradlew :http4k-fanbelt-examples-boxoffice:run`, open `http://localhost:9000/` and pick a show. Open the same address in a second browser, or in a private window so it's a second fan, and pick the same show. Reserve a seat in one and watch it go in the other.
 
@@ -151,7 +151,7 @@ A `Table<ID, T>` has `get`, `insert`, `update`, `delete`, `count`, and one query
 
 {{< kotlin file="../code/boxoffice/feature/BoxOffice.kt" region="page" >}}
 
-The filter runs in the database; `eq` and the others are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). A page with a limit comes with a cursor for the next. When documents don't fit, say for joins or aggregates, use your own SQL tables in the same transaction: see [Recipe: your own SQL tables](/ecosystem/aether/reference/fanbelt/recipes/#your-own-sql-tables).
+The filter runs in the database; `eq` and the others are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). A page with a limit comes with a cursor for the next. When documents don't fit, say for joins or aggregates, use your own SQL tables in the same transaction: see [Recipe: your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
 
 **You have:** typed access to storage.
 
@@ -224,7 +224,7 @@ These are **stored** states, read from the domain. The other two kinds, derived 
 
 - **Read it like any other state.** `ctx.read(watching, show)` is each viewer and the value they carry, if any, and its topic says when it changed.
 - **It isn't an operation:** nothing to validate and no transaction. It's a lease, held while someone's page is open, and joining and leaving publish like any change. A page joins it as it connects (step 15).
-- **A member can carry a value,** such as a cursor ([per-viewer, short-lived state](/ecosystem/aether/reference/fanbelt/recipes/#per-viewer-short-lived-state)).
+- **A member can carry a value,** such as a cursor ([per-viewer, short-lived state](/howto/build_live_ui_with_fanbelt/#per-viewer-short-lived-state)).
 
 The show's header, how many seats are left and who is watching, is a derived state over the seat map and presence:
 
@@ -244,7 +244,7 @@ The show's header, how many seats are left and who is watching, is a derived sta
 - **Rules build on rules.** `yourBooking` starts from `fan`, and `flatMap` carries on only from `Allowed`, so anyone who isn't a fan stops there.
 - **There are three ways to refuse.** `Rejected` carries a reason the page shows, such as having no reservation of that seat. `Denied` means this actor may not, and there's nothing to show them: the page never offers them that button. `Hidden` is a 404, for something they can't know about, so someone else's private thing and a missing thing look alike.
 - **Rules are the security boundary.** Hiding a button is a courtesy, not a defence: anyone can send the POST by hand. Every operation, page and route runs its rule on the server, so refuse in the rule and let the page follow.
-- **A rule guards whatever names it:** an operation (next), a page (step 14) and a route that only reads (step 12), so they can't disagree. Roles are just conditions on the actor and the data: see [Recipe: who may see a page](/ecosystem/aether/reference/fanbelt/recipes/#who-may-see-a-page).
+- **A rule guards whatever names it:** an operation (next), a page (step 14) and a route that only reads (step 12), so they can't disagree. Roles are just conditions on the actor and the data: see [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
 
 **You have:** who may act, decided in one place.
 
@@ -266,7 +266,7 @@ The show's header, how many seats are left and who is watching, is a derived sta
 - **It's published after commit.** A refusal rolls back, and nothing is published.
 - **Only an operation's `Changes` publish.** The domain and the HTTP layer never do.
 
-An operation can also hand a result to its caller, such as the id of what it made: see [Recipe: create, then go there](/ecosystem/aether/reference/fanbelt/recipes/#create-then-go-there).
+An operation can also hand a result to its caller, such as the id of what it made: see [Recipe: create, then go there](/howto/build_live_ui_with_fanbelt/#create-then-go-there).
 
 ### Two fans, one seat
 
@@ -333,7 +333,7 @@ That's all of either that this guide needs.
 ```
 
 - **The workspace finds the tenant** from the URL, and the operation runs in that tenant. `theatres` says which theatres there are ([step 18](#step-18-the-app)).
-- **The actor is a function of the request.** The request says who the *user* is (here, an anonymous cookie the app sets on its home page); this function says which *actor* they act as. A real app authenticates with http4k: see [Recipe: authentication](/ecosystem/aether/reference/fanbelt/recipes/#authentication).
+- **The actor is a function of the request.** The request says who the *user* is (here, an anonymous cookie the app sets on its home page); this function says which *actor* they act as. A real app authenticates with http4k: see [Recipe: authentication](/howto/secure_a_fanbelt_app/#authentication).
 - **The input is any `(Request) -> Input`:** path lenses here, so "12F" is a 400 before the operation runs. It can also come from the signals Datastar posts, as the [todo example](https://github.com/http4k/fanbelt-examples/tree/master/todo)'s routes do.
 
 What the route answers:
@@ -386,7 +386,7 @@ The seat map is one per show, so its region takes the key from the request:
 - **Arriving at a missing one is a 404,** when the region is the page's `subject` (step 15).
 - **A read or render that throws** shows the region's `fallback` and reports `RedrawFailed`. The rest of the page carries on.
 
-A region is re-read on every change it watches, so read only what's on screen: see [Recipe: growing lists](/ecosystem/aether/reference/fanbelt/recipes/#growing-lists).
+A region is re-read on every change it watches, so read only what's on screen: see [Recipe: growing lists](/howto/build_live_ui_with_fanbelt/#growing-lists).
 
 **You have:** one state, rendered, for each thing it's about.
 
@@ -537,7 +537,7 @@ The outer ring: what the features run on, the work they leave for later, and the
 
 **So a charge can happen twice,** when a node charges and dies before the row is deleted. Make the outside call idempotent: here the provider is sent the order's id. And read the current state first: a body can run on an order that's already paid.
 
-**The lock keeps other runners away, not other writers.** Operations never take it, so a fan can change an order while its charge is with the provider, and the operation that records the result decides from the order as it is then. When the app should show that a charge is under way, it records that as a fact ([showing work in progress](/ecosystem/aether/reference/fanbelt/recipes/#showing-work-in-progress)).
+**The lock keeps other runners away, not other writers.** Operations never take it, so a fan can change an order while its charge is with the provider, and the operation that records the result decides from the order as it is then. When the app should show that a charge is under way, it records that as a fact ([showing work in progress](/howto/integrate_fanbelt_with_other_systems/#showing-work-in-progress)).
 
 Pass `orders.charge` to the `Node`: `Node(app, infra, orders.charge)`. A worker process can run it alone, with the same storage and bus, while the web nodes leave it out. On SQL storage, create the `fanbelt_jobs` table in your migrations ([the SQL](/ecosystem/aether/reference/fanbelt/reference/#schema)). In tests, `tenant.runs(orders.charge)` runs a named job before `execute` returns, and its retries as the clock ticks.
 
@@ -584,17 +584,17 @@ bookings:Midnight Owls @nyc  ---●------------------------------------
 bob #seats @nyc              ---------------------●------------------
 ```
 
-A contract says what each person ends up seeing; a marble shows how the app got there. Read one when a test fails, to see who was sent what and why. Read one when a page redraws too often: a `○` is a read that found nothing new, and a lane you didn't expect is a topic that reaches too far. See [Recipe: marble traces](/ecosystem/aether/reference/fanbelt/recipes/#marble-traces) for setting it up.
+A contract says what each person ends up seeing; a marble shows how the app got there. Read one when a test fails, to see who was sent what and why. Read one when a page redraws too often: a `○` is a read that found nothing new, and a lane you didn't expect is a topic that reaches too far. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces) for setting it up.
 
 ## Step 21. Running it for real
 
-Your migrations create the schema. Database storage needs a JSON object that registers every stored value type. Every failure and recovery is a typed event on `events`, to build health checks from. The checklist, including poolers, proxies and locking for a busy tenant, is in [Recipe: production](/ecosystem/aether/reference/fanbelt/recipes/#production).
+Your migrations create the schema. Database storage needs a JSON object that registers every stored value type. Every failure and recovery is a typed event on `events`, to build health checks from. The checklist, including poolers, proxies and locking for a busy tenant, is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
 ## What a change costs
 
 A publish costs one read for each key that watches it, on each node, and then a render for each viewer whose view differs. Re-rendering a whole region is cheap; what makes an app slow is the shape of its states:
 
-- **A model is bounded by its key.** A window of notes reads its window, not the whole board: [watch coarse, read narrow](/ecosystem/aether/reference/fanbelt/recipes/#watch-coarse-read-narrow).
+- **A model is bounded by its key.** A window of notes reads its window, not the whole board: [watch coarse, read narrow](/howto/build_live_ui_with_fanbelt/#watch-coarse-read-narrow).
 - **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat, who owns a room) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region (step 16). Only data that differs per viewer gets a per-viewer key.
 - **A state with no key that everyone watches must be cheap.** Don't gather every member's view of the tenant into one: key it per member, so it's read again only when what that member sees changes.
 - **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. Entering a room marks it seen, and that changes only the viewer's own `seen`.
@@ -604,7 +604,7 @@ A publish costs one read for each key that watches it, on each node, and then a 
 
 ## What Fanbelt does not do
 
-- **No client state.** No store, no cache, no optimistic UI. Rich widgets can be islands, web components fed by attributes, but nothing on the client owns state: see [Recipe: islands](/ecosystem/aether/reference/fanbelt/recipes/#islands).
+- **No client state.** No store, no cache, no optimistic UI. Rich widgets can be islands, web components fed by attributes, but nothing on the client owns state: see [Recipe: islands](/howto/build_live_ui_with_fanbelt/#islands).
 - **No sync protocol.** No event payloads, no CRDTs. Topics name what to re-read.
 - **No API to design.** Pages post what the user did and receive HTML.
 - **No auth or policy.** Those are your app's, wired with ordinary http4k.
@@ -634,11 +634,11 @@ It's a convention, not a rule: Fanbelt doesn't look at your folders.
 ## Where to next
 
 - **[The reference](/ecosystem/aether/reference/fanbelt/reference/)** has the API of each concept, the production checklist and the limitations.
-- **[The recipes](/ecosystem/aether/reference/fanbelt/recipes/)** have common patterns: authentication, create-then-go-there, revoking access, per-viewer state, validation as you type, and more.
+- **[The how-to guides](/howto/)** have common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/).
 - **The examples** are each self-contained:
   - [boxoffice](https://github.com/http4k/fanbelt-examples/tree/master/boxoffice): this guide;
   - [todo](https://github.com/http4k/fanbelt-examples/tree/master/todo): the smallest app, in memory, with lists created by a tenancy, `TodoLists`, with starter todos. It also runs on Postgres with its todos in its own SQL table, in raw JDBC (`runSql`, with `DATABASE_URL` set);
-  - [features](https://github.com/http4k/fanbelt-examples/tree/master/features): a software team's project space, with one small tool per pattern the [reference](/ecosystem/aether/reference/fanbelt/reference/) and [recipes](/ecosystem/aether/reference/fanbelt/recipes/) quote: a planning sheet with live cursors and a CSV download, rooms to talk in with private access, visits and a job, a noticeboard that grows, CI builds posted by webhook, and a status read from another service. It also starts two nodes in one process (`runCluster`), and runs over Postgres with Redis (`runDistributed`);
+  - [features](https://github.com/http4k/fanbelt-examples/tree/master/features): a software team's project space, with one small tool per pattern the [reference](/ecosystem/aether/reference/fanbelt/reference/) and [how-to guides](/howto/) quote: a planning sheet with live cursors and a CSV download, rooms to talk in with private access, visits and a job, a noticeboard that grows, CI builds posted by webhook, and a status read from another service. It also starts two nodes in one process (`runCluster`), and runs over Postgres with Redis (`runDistributed`);
   - [sl4k](https://github.com/http4k/fanbelt-examples/tree/master/sl4k): a team chat with everything at once.
 
 ### The concepts, in the order you met them
