@@ -3,9 +3,9 @@ category: Reference
 type: ecosystem
 tier: pro
 ecosystem:
+  - http4k Pro
   - http4k Core
   - http4k Enterprise
-  - http4k Pro
 title: "Hot Reload"
 description: Feature overview of the http4k-tools-hotreload module
 ---

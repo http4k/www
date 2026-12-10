@@ -2,9 +2,9 @@
 category: Reference
 type: ecosystem
 ecosystem:
+  - http4k Pro
   - http4k Connect
   - http4k Enterprise
-  - http4k Pro
 title: X402
 tier: pro
 description: Feature overview of the http4k Connect X402 modules

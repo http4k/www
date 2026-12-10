@@ -3,9 +3,9 @@ category: Reference
 type: ecosystem
 tier: pro
 ecosystem:
+  - http4k Pro
   - http4k AI
   - http4k Enterprise
-  - http4k Pro
 title: "A2A SDK"
 description: Feature overview of the http4k-ai-a2a modules
 aliases:

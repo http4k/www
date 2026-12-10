@@ -2,9 +2,9 @@
 category: Reference
 type: ecosystem
 ecosystem:
+  - http4k Pro
   - http4k Core
   - http4k Enterprise
-  - http4k Pro
 tier: pro
 title: "Security: WebAuthn"
 description: Feature overview of the http4k-security-webauthn module
