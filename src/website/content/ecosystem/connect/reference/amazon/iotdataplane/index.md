@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: IoT Data Plane"
+linkTitle: "IoT Data Plane"
 description: Feature overview of the http4k Connect AWS IoT Data Plane modules
 ---
 

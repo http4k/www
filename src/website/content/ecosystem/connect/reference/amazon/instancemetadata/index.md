@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: Instance Metadata Service"
+linkTitle: "Instance Metadata Service"
 description: Feature overview of the http4k Connect AWS Instance Metadata Service modules
 ---
 

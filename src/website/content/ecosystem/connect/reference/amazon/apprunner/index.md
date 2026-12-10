@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: AppRunner"
+linkTitle: "AppRunner"
 description: Feature overview of the http4k Connect AWS AppRunner modules
 ---
 

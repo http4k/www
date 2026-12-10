@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: Cloudwatch Evidently"
+linkTitle: "Cloudwatch Evidently"
 description: Feature overview of the http4k Connect AWS Cloudwatch Evidently modules
 ---
 

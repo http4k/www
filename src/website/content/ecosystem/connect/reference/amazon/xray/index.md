@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: X-Ray"
+linkTitle: "X-Ray"
 description: Feature overview of the http4k Connect AWS X-Ray modules
 ---
 

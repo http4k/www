@@ -3,6 +3,9 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: AWS
+url: /ecosystem/connect/reference/amazon/
+aliases:
+  - /ecosystem/connect/reference/aws/
 description: AWS Overview Guide for http4k Connect
 ---
 

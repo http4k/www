@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: CloudWatch"
+linkTitle: "CloudWatch"
 description: Feature overview of the http4k Connect AWS CloudWatch modules
 ---
 

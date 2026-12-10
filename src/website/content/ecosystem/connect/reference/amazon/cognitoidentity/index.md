@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: Cognito Identity"
+linkTitle: "Cognito Identity"
 description: Feature overview of the http4k Connect AWS Cognito Identity modules
 ---
 

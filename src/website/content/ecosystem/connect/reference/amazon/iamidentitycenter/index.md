@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: IAM Identity Center"
+linkTitle: "IAM Identity Center"
 description: Feature overview of the http4k Connect AWS IAM Identity Center modules
 ---
 

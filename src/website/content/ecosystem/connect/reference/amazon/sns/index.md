@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: Simple Notification Service"
+linkTitle: "Simple Notification Service"
 description: Feature overview of the http4k Connect AWS Simple Notification Service modules
 ---
 

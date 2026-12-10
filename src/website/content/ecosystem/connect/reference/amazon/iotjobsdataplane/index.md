@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: IoT Jobs Data Plane"
+linkTitle: "IoT Jobs Data Plane"
 description: Feature overview of the http4k Connect AWS IoT Jobs Data Plane modules
 ---
 

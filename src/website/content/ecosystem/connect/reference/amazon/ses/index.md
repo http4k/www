@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "AWS: Simple Email Service"
+linkTitle: "Simple Email Service"
 description: Feature overview of the http4k Connect AWS Simple Email Service modules
 ---
 
