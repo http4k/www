@@ -10,5 +10,5 @@
 - name: Building A2A Agents
   description: Build Agent2Agent agents with http4k's type-safe A2A SDK for inter-agent communication and task streaming.
 
-- name: Live apps with Fanbelt
+- name: Building with Fanbelt
   description: Build a live, multi-user box office with Fanbelt, from plain Kotlin values to pages that update in every browser.
