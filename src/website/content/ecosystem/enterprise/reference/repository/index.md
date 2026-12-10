@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Enterprise
 title: Enterprise Maven
+weight: -1
 description: Setup and configuration for the http4k Enterprise Repository at maven.http4k.org
 ---
 
