@@ -38,5 +38,42 @@ features:
         colour: pink
         description: "**Made to be seen.** Polished output ready for stakeholder demos, internal wikis, release notes, or customer calls. **Brand it** for your team - or invent your own format from scratch."
 #post_features_partial: product/storyboard_screenshots.html
+showcase:
+    -   title: Slideshow
+        tabs:
+            -   label: Story
+                image: storyboard-story.webp
+                alt: Slideshow - Story level
+            -   label: Context
+                image: storyboard-context.webp
+                alt: Slideshow - Context level
+            -   label: Detail
+                image: storyboard-detail-http.webp
+                alt: Slideshow - Detail level
+    -   title: Captured Frames
+        tabs:
+            -   label: WebDriver
+                image: storyboard-detail-webdriver.webp
+                alt: Frame - WebDriver interaction
+            -   label: HTTP
+                image: storyboard-detail-http.webp
+                alt: Frame - HTTP exchange
+            -   label: SQL
+                image: storyboard-detail-sql.webp
+                alt: Frame - SQL query
+            -   label: Code
+                image: storyboard-code.webp
+                alt: Frame - code snippet
+    -   title: Themes and Layouts
+        tabs:
+            -   label: Default Theme
+                image: storyboard-story.webp
+                alt: Slideshow - default theme
+            -   label: Custom Theme
+                image: storyboard-theme.webp
+                alt: Slideshow - custom theme
+            -   label: Page Layout
+                image: storyboard-page.webp
+                alt: Page layout
 email_form_id: c6f89bd51f
 ---
