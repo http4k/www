@@ -23,7 +23,18 @@
             {{ if $pos }}<span class="reading__chip">Tutorial {{ printf "%02d" $pos }}</span>{{ end }}
         </div>
 
+        {{ $earlyAccess := false }}
+        {{ range where hugo.Data.tutorial_series "name" .Params.series }}{{ if .early_access }}{{ $earlyAccess = true }}{{ end }}{{ end }}
+        {{ if $earlyAccess }}
+        <div class="d-flex align-items-center mb-3">
+            <h1 class="reading__title mb-0">{{ .Title }}</h1>
+            <a href="/enterprise" class="text-decoration-none" title="Get early access with http4k Enterprise!">
+                <span class="badge ms-2 text-bg-early-access hover:opacity-80 transition-opacity">early access</span>
+            </a>
+        </div>
+        {{ else }}
         <h1 class="reading__title">{{ .Title }}</h1>
+        {{ end }}
         {{ with .Params.description }}<p class="reading__lede">{{ . }}</p>{{ end }}
 
         <div class="article-body">

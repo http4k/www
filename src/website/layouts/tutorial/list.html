@@ -25,7 +25,16 @@
     {{ $items := sort (where $tutorials ".Params.series" $series.name) ".Params.weight" }}
     {{ if $items }}
     <div class="tut-group">
+        {{ if $series.early_access }}
+        <div class="list-section__heading">
+            <h2 class="list-section__title m-0">{{ $series.name }}</h2>
+            <a href="/enterprise" class="text-decoration-none" title="Get early access with http4k Enterprise!">
+                <span class="badge ms-2 text-bg-early-access hover:opacity-80 transition-opacity">early access</span>
+            </a>
+        </div>
+        {{ else }}
         <h2 class="list-section__title">{{ $series.name }}</h2>
+        {{ end }}
         <p class="list-section__lead">{{ $series.description }}</p>
         <div class="row-list">
             {{ range $i, $t := $items }}
