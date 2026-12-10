@@ -15,8 +15,8 @@ highlights:
     -   title: Know before it's public
         description: Advance notice of vulnerabilities in http4k as soon as we confirm them, ahead of public disclosure - giving teams time to assess exposure and plan remediation.
         icon: "/images/faq.svg"
-    -   title: Never wait for a release
-        description: Early access to all http4k features and fixes through [maven.http4k.org](https://maven.http4k.org) every 1-2 weeks, rather than the [quarterly](/distribution/) cadence on Maven Central (from 1 October 2026).
+    -   title: Early access
+        description: Never wait for a release. Get all http4k features and fixes through [maven.http4k.org](https://maven.http4k.org) every 1-2 weeks, rather than the [quarterly](/distribution/) cadence on Maven Central (from 1 October 2026).
         icon: "/images/connections.svg"
     -   title: Access to priority support
         description: Direct access to the people who wrote the code. The http4k team are here to guide you through any issues or questions, from LTS fixes to architecture advice.

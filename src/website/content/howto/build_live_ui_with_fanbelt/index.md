@@ -14,7 +14,7 @@ dependencies {
 }
 ```
 
-Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available through the [http4k Enterprise Edition](/enterprise). The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 The recipes on this page share one small app: a team's todo list. Each tenant is one team, and `TodoFeature` holds its todos. `viewer` is the `RequestKey` that your authentication filter fills with who is signed in ([Secure a Fanbelt app](/howto/secure_a_fanbelt_app/#authentication) shows how).
 

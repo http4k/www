@@ -140,7 +140,7 @@ dependencies {
 }
 ```
 
-Until v7, Fanbelt is only available through the [http4k Enterprise Edition](/enterprise).
+{{< early_access >}}
 
 ## Modules
 

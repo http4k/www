@@ -15,7 +15,7 @@ dependencies {
 }
 ```
 
-Until v7, [Fanbelt](/ecosystem/aether/reference/fanbelt/) is only available through the [http4k Enterprise Edition](/enterprise). The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
+{{< early_access >}} The [reference](/ecosystem/aether/reference/fanbelt/reference/) has the API.
 
 ### Stamping events with request context
 

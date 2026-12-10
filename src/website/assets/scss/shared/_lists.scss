@@ -83,7 +83,8 @@
 
 .badge-cat,
 .badge-tag,
-.badge-featured {
+.badge-featured,
+.badge-early-access {
     font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.08em;
@@ -95,6 +96,7 @@
 .badge-cat { color: var(--text-muted); background: var(--off-white); border: 1px solid var(--border); }
 .badge-featured { color: var(--orange); background: var(--orange-wash); border: 1px solid rgba(238, 125, 43, 0.25); }
 .badge-tag { color: var(--blue-strong); background: var(--blue-wash); border: 1px solid var(--border); }
+.badge-early-access { display: inline-block; color: var(--orange); background: var(--orange-wash); border: 1px solid rgba(238, 125, 43, 0.25); }
 
 .article-card__title {
     font-size: var(--fs-h3);

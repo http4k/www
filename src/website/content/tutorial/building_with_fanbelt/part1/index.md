@@ -13,7 +13,7 @@ In this part you build the smallest live app: one show, a seat map, and a click 
 
 - JDK 21 or greater, and a Gradle project for Kotlin.
 - A familiarity with [Fanbelt](/ecosystem/aether/reference/fanbelt) concepts.
-- Until v7, Fanbelt is only available through the [http4k Enterprise Edition](/enterprise)
+- {{< early_access >}}
 
 ## Step 1. Set up the project
 
