@@ -32,7 +32,7 @@
   chips: [Fanbelt, Wiretap, Verify]
 - title: http4k Pro
   description: Enterprise-ready capabilities for teams building scalable, mission-critical applications. Commercially licensed extensions enabling enhanced security, monitoring, and reliability features. Pro modules are available to license standalone or are automatically included as part of the **[http4k Enterprise Edition](/enterprise)**.
-  image: "/images/pro.png"
+  image: "/images/logo-pro.png"
   ref: pro
   family: true
   badge: Commercial
@@ -40,5 +40,5 @@
   chips: [Wiretap, WebAuthn, MCP, X402, Hot Reload]
 - title: http4k Enterprise
   description: All Pro modules, **Long-Term Support** releases, and **supply chain security tooling** - for organisations that need verified dependencies, compliance evidence, and the assurance that every http4k artifact is signed, traceable, and auditable.
-  image: "/images/logo-enterprise.webp"
+  image: "/images/logo-enterprise.png"
   ref: enterprise
