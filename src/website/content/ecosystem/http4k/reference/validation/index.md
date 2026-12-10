@@ -39,19 +39,12 @@ Compose validators onto an object's fields with `allOf` and the `validated` infi
 
 Handle every failure with one filter:
 
-```kotlin
-val app = ServerFilters.CatchValidationFailure().then(handler)
-```
+{{< kotlin file="rendering.kt" region="default" >}}
 
 By default `Unsupported` maps to `415`, everything else to `400`, and the response body is the joined
 messages (`ProblemRenderer.Text`). Override either:
 
-```kotlin
-ServerFilters.CatchValidationFailure(
-    statusFor = { if (it.constraint == Constraint.Unsupported) UNSUPPORTED_MEDIA_TYPE else BAD_REQUEST },
-    renderer = ProblemRenderer.Rfc9457(Body.auto<ProblemDetails>().toLens(), type = Uri.of("https://api.example.com/problems/validation-error"))
-).then(handler)
-```
+{{< kotlin file="rendering.kt" region="custom" >}}
 
 `ProblemRenderer.Rfc9457` renders an RFC 9457 `application/problem+json` body. The `type` defaults to
 `about:blank`; set it to a URI under your own domain to name the problem type without exposing your

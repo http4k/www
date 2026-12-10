@@ -35,7 +35,4 @@ Current adapters support http4k client integrations for the following models, al
 
 Using these adapters is as simple as:
 
-```kotlin
-val model: ChatLanguageModel = OpenAiChatLanguageModel(OpenAI.Http(OpenAIToken.of("hello"), FakeOpenAI()))
-val chat: Response<AiMessage> = model.generate("hello kitty")
-```
+{{< kotlin file="example.kt" region="chat" >}}

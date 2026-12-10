@@ -34,30 +34,15 @@ The main application of a Postbox is to use it as an `HttpHandler` to intercept 
 
 For instance, if you have an existing adapter such as:
 
-```kotlin
-class SmsNotificationClient(val client: HttpHandler) {
-    fun sendSms(messageId: String, destination: String, message: String) {
-        client(Request(POST, "/sms")
-            .header("x-message-id", messageId)
-            .header("destination", destination)
-            .body(message))
-    }
-}
-```
+{{< kotlin file="example.kt" region="adapter" >}}
 
 You then have options to replace the client with a transactional outbox to process the message asynchronously:
 
 Before:
-```kotlin
-val client = SetBaseUriFrom(Uri.of("https://sms-service.external")).then(OkHttp())
-val smsClient = SmsNotificationClient(client)
-```
+{{< kotlin file="example.kt" region="before" >}}
 
 After:
-```kotlin
-val outbox: PostboxTransactor = ...
-val smsClient = SmsNotificationClient(outbox.intercepting(fromHeader("x-message-id")))
-```
+{{< kotlin file="example.kt" region="after" >}}
 
 ### Transactional storage
 
@@ -65,21 +50,7 @@ The Postbox requires a transactional storage to keep and process requests reliab
 
 The JDBC storage needs its schema to be created before the Postbox is used:
 
-```kotlin
-import org.http4k.postbox.storage.jdbc.JdbcPostboxSchema
-import org.http4k.postbox.storage.jdbc.PostboxTransactor
-
-val datasource = HikariDataSource(HikariConfig().apply {
-    driverClassName = "org.postgresql.Driver"
-    username = "postgres"
-    password = "mysecretpassword"
-    jdbcUrl = "jdbc:postgresql://localhost:5432/postgres"
-})
-
-JdbcPostboxSchema.create(datasource)
-
-val transactor = PostboxTransactor(datasource)
-```
+{{< kotlin file="example.kt" region="jdbc" >}}
 
 Alternatively, `JdbcPostboxSchema.create(datasource, prefix)` can be used to isolate multiple Postboxes within the same database by prefixing their table names.
 
@@ -101,20 +72,13 @@ Out-of-the-box options are:
 
 Alternatively, you can customise this by implementing the `RequestIdResolver` function, like this:
 
-```kotlin
-val myResolver: RequestIdResolver = { request: Request ->
-    request.header("X-Request-Id") ?: error("No request ID found")
-}
-```
+{{< kotlin file="example.kt" region="resolver" >}}
 
 In this example, the `X-Request-Id` header is used to identify the request and clients are expect to send that header for each request.
 
 This resolver can then be passed to the Postbox interceptor:
 
-```kotlin
-val postbox: PostboxTransactor = ...
-routes("/sms" bind POST to postbox.intercepting(myResolver))
-```
+{{< kotlin file="example.kt" region="intercept" >}}
 
 ### Filtering request/response data
 
@@ -122,28 +86,13 @@ When storing requests, you may want to remove sensitive data or manipulate the r
 
 This can be achieved using any http4k `Filter`. For instance, using one of the built-in filters:
 
-```kotlin
-val outbox: PostboxTransactor = ...
-val outboxClient = RequestFilters.ExcludeHeaders("Authorization")
-    .then(outbox.intercepting(fromHeader("x-message-id")))
-
-val smsClient = SmsNotificationClient(outboxClient)
-```
+{{< kotlin file="example.kt" region="filtering" >}}
 
 ### Background Processing
 
 The Postbox provides a simple mechanism to process the requests in the background. Here's an example:
 
-```kotlin
-val myRequestHandler: HttpHandler = { request -> // this is the request stored in the postbox
-    val success: Boolean = // result of processing the request
-    if (success) Response(OK) else Response(INTERNAL_SERVER_ERROR) // indicates if the request was processed successfully
-}
-
-val postbox: PostboxTransactor = ...
-
-ScheduledPostboxProcessing(postbox, myRequestHandler).start()
-```
+{{< kotlin file="example.kt" region="background" >}}
 
 This will start a single background (virtual) thread to process the requests in the Postbox using polling.
 
@@ -176,19 +125,7 @@ You can configure `ScheduledPostboxProcessing` by providing the following option
 
 Because polling is driven by a `ScheduledExecutorService`, tests can take full control of time by passing a deterministic scheduler (such as the `DeterministicScheduler` from [time4k](https://github.com/fork-handles/forkhandles/tree/trunk/time4k)) and its clock:
 
-```kotlin
-val scheduler = DeterministicScheduler(Instant.EPOCH)
-
-ScheduledPostboxProcessing(
-    postbox,
-    myRequestHandler,
-    externalScheduler = scheduler,
-    timeSource = scheduler::currentTime
-).start()
-
-scheduler.runUntilIdle() // first poll
-scheduler.tick(Duration.ofSeconds(5)) // next poll
-```
+{{< kotlin file="example.kt" region="testing" >}}
 
 Alternatively, `processPendingRequests()` processes a single batch synchronously, without starting the scheduler.
 
@@ -204,12 +141,7 @@ Out-of-the-box options are:
 
 Alternatively, you can customize this response by providing a custom `PendingResponseGenerator` for the Postbox:
 
-```kotlin
-val myCustomResult = Response(ACCEPTED).body("Your request is being processed. Please check back later")
-
-val transactor: PostboxTransactor = ...
-val postbox = PostboxHandlers(transactor, myCustomResult)
-```
+{{< kotlin file="example.kt" region="pending-response" >}}
 
 ### Checking the status of postbox requests
 
@@ -217,12 +149,7 @@ The Postbox provides a separate `HttpHandler` to check the status or retrieve th
 
 Here's an example:
 
-```kotlin
-val transactor: PostboxTransactor = ...
-val handlers = PostboxHandlers(transactor)
-
-routes("/status/{requestId}" bind GET to handlers.status(fromPath("requestId")))
-```
+{{< kotlin file="example.kt" region="status" >}}
 
 ## Transactional Outbox example
 

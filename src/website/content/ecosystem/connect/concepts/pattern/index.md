@@ -53,12 +53,7 @@ This is where the Connect pattern and http4k Connect will help us. In essence, C
 #### Action
 The fundamental unit of work in http4k Connect is the `Action` interface, which represents a single interaction with the remote system, generified by the type of the return object `R`. Each action contains the state of the data that needs to be transmitted, and also how to marshall the data within the action to and from the underlying HTTP API.
 
-```kotlin
-interface Action<R> {
-    fun toRequest(): Request
-    fun toResult(response: Response): R
-}
-```
+{{< kotlin file="example.kt" region="action" >}}
 
 For our `GitHubApi` API client, we create the superinterface using a [Result4k](https://github.com/fork-handles/forkhandles/tree/trunk/result4k) result monad type to catch exceptions:
 

@@ -37,9 +37,7 @@ Apart from Kotlin StdLib, the core module has ZERO dependencies and provides the
 
 In http4k, an HTTP service is just a typealias of a simple function:
 
-```kotlin
-typealias HttpHandler = (Request) -> Response
-```
+{{< kotlin file="types.kt" region="handler" >}}
 
 First described in this Twitter paper ["Your Server as a Function"](https://monkey.org/~marius/funsrv.pdf), this
 abstraction allows us lots of
@@ -54,9 +52,7 @@ need to launch a real HTTP container to exercise it:
 
 Filters add extra processing to either the Request or Response. In http4k, they are modelled as:
 
-```kotlin
-interface Filter : (HttpHandler) -> HttpHandler
-``` 
+{{< kotlin file="types.kt" region="filter" >}}
 
 Filters are designed to simply compose together (using `then()`) , creating reusable stacks of behaviour which can then
 be applied to any `HttpHandler`.

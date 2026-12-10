@@ -31,45 +31,26 @@ Sse communication consists of a few main concepts:
 As per the **http4k** ethos, an immutable message object to be pushed from the server to the connected client. There are 2 types of SseMessage - Events (for sending known constructs), and Data (for sending byte streams). [Lenses](/ecosystem/http4k/concepts/lens/) can be used to provide typesafe object marshalling with SseMessages. 
 
 ### Sse
-```kotlin
-interface Sse {
-    val connectRequest: Request
-    fun send(message: SseMessage)
-    fun close()
-    fun onClose(fn: () -> Unit)
-}
-```
+{{< kotlin file="example.kt" region="sse" >}}
 An interface representing the available server callback API to the Server-Sent Event channel. Sse objects can `send()` SseMessages to the client, or `close()` the connection. The Sse has a reference to the incoming [HTTP Request](/ecosystem/http4k/concepts/http/) which was used during connection.
 
 ### SseConsumer
-```kotlin
-typealias SseConsumer = (Sse) -> Unit
-```
+{{< kotlin file="example.kt" region="consumer" >}}
 
 The primary callback received when an Sse server is connected to a client. API user behaviour is configured here.
 
 ### SseHandler
-```kotlin
-typelias SseHandler = (Request) -> SseResponse
-```
+{{< kotlin file="example.kt" region="handler" >}}
 
 Provides the route mapping of an [HTTP Request](/ecosystem/http4k/concepts/http/) to a particular SseResponse (which contains a SseConsumer).
 
 ### SseFilter
-```kotlin
-fun interface SseFilter : (SseConsumer) -> SseConsumer
-```
+{{< kotlin file="example.kt" region="filter" >}}
 
-Applies decoration to a matched SseConsumer before it is invoked. SseFilters can be used to apply tangental effects to the matched SseConsumer such as logging/security, or to modify the incoming [HTTP Request](/ecosystem/http4k/concepts/http/).
+Applies decoration to a matched SseHandler before it is invoked. SseFilters can be used to apply tangental effects to the matched SseHandler such as logging/security, or to modify the incoming [HTTP Request](/ecosystem/http4k/concepts/http/).
 
-### SseRouter
-```kotlin
-interface SseRouter {
-    fun match(request: Request): SseRouterMatch
-    fun withBasePath(new: String): SseRouter
-    fun withFilter(new: SseFilter): SseRouter
-}
-```
+### RoutingSseHandler
+{{< kotlin file="example.kt" region="routing" >}}
 
-Applies the route matching functionality when requests for Sse connections are received by the server.
+Applies the route matching functionality when requests for Sse connections are received by the server. `sse()` combines routes into one handler, and `withBasePath()` and `withFilter()` return a copy with a base path or a filter added.
 

@@ -45,9 +45,7 @@ There are currently 2 options for JSON schema generation.
 
 1. *OpenApi v2 & v3:* The standard mechanism can be used with any of the supported http4k JSON modules. It generates 
 anonymous JSON schema definition names that are then listed in the `schema` section of the OpenApi docs.
-```kotlin
-    OpenApi3(ApiInfo("title", "1.2", "module description"), Argo)
-```
+{{< kotlin file="renderers.kt" region="argo" >}}
 ... generates definitions like the following in the schema definitions:
 ```json
 {
@@ -69,9 +67,7 @@ anonymous JSON schema definition names that are then listed in the `schema` sect
 2. *OpenApi v3 only:* By including a supported Auto-JSON marshalling module on the classpath (currently only `http4k-format-jackson`), 
 the names of the definitions are generated based on the Kotlin class instances provided to the Contract Route DSL. Note that 
 an overloaded OpenApi function automatically provides the default Jackson instance, so we can remove it from the renderer creation:
-```kotlin
-    OpenApi3(ApiInfo("title", "1.2", "module description"), Jackson)
-```
+{{< kotlin file="renderers.kt" region="jackson" >}}
 ... generates definitions like the following in the schema definitions:
 ```json
 {

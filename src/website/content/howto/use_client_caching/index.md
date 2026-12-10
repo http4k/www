@@ -21,9 +21,7 @@ unnecessary load on the origin server. Browsers avoid this with a caching layer 
 `ClientCacheFilters` brings that behaviour to any http4k `HttpHandler` (typically a client) as a
 single, stateless `Filter`:
 
-```kotlin
-val client = ClientCacheFilters().then(JavaHttpClient())
-```
+{{< kotlin file="example.kt" region="wrap" >}}
 
 The filter reads the storage/expiry instructions from the server's response headers
 (`Cache-Control`, `Expires`, `Age`, `ETag`, `Last-Modified`, `Vary`) and from the request's own
@@ -62,18 +60,7 @@ Content-Length: 5
 hello
 ```
 
-```kotlin
-val hits = AtomicInteger()
-val server = HttpHandler {
-    hits.incrementAndGet()
-    Response(OK).body("hello").header("Cache-Control", "public, max-age=3600")
-}
-val client = ClientCacheFilters(timeSource = { now }).then(server)
-
-client(Request(GET, "http://host/hello"))      // 1 network call, body "hello"
-// advance the clock by 10 minutes
-client(Request(GET, "http://host/hello"))      // served from cache, still 1 network call
-```
+{{< kotlin file="example.kt" region="fresh" >}}
 
 The age of the served copy is reported in the `Age` response header.
 
@@ -88,10 +75,7 @@ Cache-Control: no-store
 secret
 ```
 
-```kotlin
-client(Request(GET, "http://host/secret"))
-client(Request(GET, "http://host/secret"))   // hits the network again
-```
+{{< kotlin file="example.kt" region="no-store" >}}
 
 ### `Cache-Control: no-cache` on the response - store but always revalidate
 
@@ -107,10 +91,7 @@ ETag: "abc"
 versioned-content
 ```
 
-```kotlin
-client(Request(GET, "http://host/versioned-content"))  // 200, cached
-client(Request(GET, "http://host/versioned-content"))  // conditional request -> 304 -> cached body
-```
+{{< kotlin file="example.kt" region="conditional" >}}
 
 ### `Expires` freshness fallback
 
@@ -157,23 +138,7 @@ The original status (`200`), body, and `Content-Type` are retained; the fresh he
 `304` (and the recomputed `Content-Length`) are merged in, and the entry is re-stored so it is
 fresh for another window. The caller only ever sees a `200`.
 
-```kotlin
-var hits = 0
-val server = HttpHandler { req ->
-    hits++
-    if (req.header("If-None-Match") == "\"abc\"") {
-        Response(NOT_MODIFIED).header("ETag", "\"abc\"").header("Cache-Control", "public, max-age=600")
-    } else {
-        Response(OK).body("hello").header("ETag", "\"abc\"").header("Cache-Control", "public, max-age=5")
-    }
-}
-val client = ClientCacheFilters(timeSource = { now }).then(server)
-
-client(Request(GET, "http://host/resource"))  // 200, body "hello", hits = 1
-// advance past the 5s max-age
-client(Request(GET, "http://host/resource"))  // 304 -> cached body "hello", hits = 2
-client(Request(GET, "http://host/resource"))  // fresh again, hits = 2
-```
+{{< kotlin file="example.kt" region="revalidate" >}}
 
 ### Revalidation with `Last-Modified` and `If-Modified-Since`
 
@@ -218,11 +183,7 @@ Vary: Accept-Language
 français
 ```
 
-```kotlin
-client(Request(GET, "http://host/page").header("Accept-Language", "fr"))  // cached for fr
-client(Request(GET, "http://host/page").header("Accept-Language", "fr"))  // cache hit
-client(Request(GET, "http://host/page").header("Accept-Language", "en"))  // miss -> network
-```
+{{< kotlin file="example.kt" region="vary" >}}
 
 A `Vary: *` response is never reused (its value always fails to match, RFC 9111 §4.1), and a
 single variant is kept per method+URI (the most recently stored write wins).
@@ -241,10 +202,7 @@ Requests can also carry `Cache-Control` directives:
 - `Request ... Cache-Control: min-fresh=30` - only serve if at least 30 seconds of freshness
   remain.
 
-```kotlin
-client(Request(GET, "http://host/page").header("Cache-Control", "only-if-cached"))
-// -> cached copy if present, otherwise 504 Gateway Timeout (no network call)
-```
+{{< kotlin file="example.kt" region="only-if-cached" >}}
 
 - `immutable` responses (an extension directive, from the browser ecosystem) are exempt from the
   reload (`max-age=0`) revalidation while they remain fresh.
@@ -281,11 +239,7 @@ Non-safe methods (`POST`, `PUT`, `DELETE`, `PATCH`, ...) are passed straight thr
 invalidate any cached entry for the target URI, plus any `Location`/`Content-Location` target
 (RFC 9111 §4.4), so a subsequent `GET` sees fresh data:
 
-```kotlin
-client(Request(GET, "http://host/thing"))    // cached
-client(Request(POST, "http://host/thing"))   // invalidates the entry
-client(Request(GET, "http://host/thing"))    // re-fetched, not served from cache
-```
+{{< kotlin file="example.kt" region="invalidate" >}}
 
 ### `Authorization` requests
 

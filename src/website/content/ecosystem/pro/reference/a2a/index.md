@@ -44,9 +44,7 @@ Both bindings support the same capabilities: Agent Cards, Tasks, Messages, Artif
 
 http4k provides a complete, type-safe implementation of the A2A protocol - both server and client - using the familiar http4k patterns of composable functional protocols. The core extension point is the `MessageHandler`, a simple function that receives a message and returns a response.
 
-```kotlin
-typealias MessageHandler = (MessageRequest) -> MessageResponse
-```
+{{< kotlin file="example.kt" region="handler" >}}
 
 A `MessageHandler` can return:
 - A **Task** for long-running operations with state tracking

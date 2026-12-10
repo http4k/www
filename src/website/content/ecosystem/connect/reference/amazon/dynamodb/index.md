@@ -87,26 +87,15 @@ It is also possible to `map()` lenses to provide marshalling into your own types
 
 The default mapping for null values of manually mapped optional attributes in DynamoDB will assign them to an explicit 
 null attribute:
-```kotlin
-val attrS = Attribute.string().optional("optS")
-val item = Item(attrS of null)
-
-// item now contains "optS": { "NULL": true }
-```
+{{< kotlin file="example.kt" region="null-attribute" >}}
 
 When utilizing an optional attribute as a key in a secondary index (creating a sparse index), the attribute must be 
 absent rather than null. To achieve this, set `ignoreNull` to true in the attribute definition.
-```kotlin
-val attrS = Attribute.string().optional("optS", ignoreNull = true)
-```
+{{< kotlin file="example.kt" region="absent-attribute" >}}
 
 When incorporating this attribute into the secondary index schema, it is necessary to convert it into a mandatory 
 (non-optional) attribute.
-```kotlin
-// attrS is of type Attribute<String?>
-
-attrS.asRequired() // will be of type Attribute<String>
-```
+{{< kotlin file="example.kt" region="as-required" >}}
 
 Note: null properties of automapped objects (using `autoDynamoLens()`) will be ignored by default.
 
@@ -122,36 +111,10 @@ Complex scan or query expressions may be constructed using functions from the `K
 (which therefore provide a scan/query DSL). This DSL is not complete, however it should cover most of the common use cases. 
 
 Examples:
-```kotlin
-val idAttr = Attribute.uuid().required("id")
-val nameAttr = Attribute.string().required("name")
-
-// scan with filter
-val people = table.primaryIndex().scan {
-    filterExpression {
-        (nameAttr beginsWith "J") and not(nameAttr eq "Jimmy")
-    }
-}
-
-// query with key condition (doesn't actually make much sense is this example)
-val anotherJohn = table.primaryIndex().query {
-    keyCondition {
-        hashKey eq john.id
-    }
-}
-```
+{{< kotlin file="example.kt" region="scan-and-query" >}}
 
 General query pattern with combined key condition and filter expression
-```kotlin
-table.primaryIndex().query {
-    keyCondition {
-        (hashKey eq hashValue) and (sortKey gt sortValue)
-    }
-    filterExpression {
-        (fooAttr ne "foo") or (barAttr isIn listOf(5, 6, 7)) and (bazAttr lt quzAttr)
-    }
-}
-```
+{{< kotlin file="example.kt" region="combined" >}}
 
 Notes:
  - `hashKey` and `sortKey` are special identifiers to be used in the `keyCondition` that represent the actual key 
@@ -167,15 +130,7 @@ Notes:
  - the logical operators `and` and `or` in this DSL are always evaluated from left to right (i.e. there is no higher precedence for `and`),
    you should use parenthesis to change the order of evaluation 
  - if an operand of a logical operator is `null` it will simply be omitted. This allows building queries with optional conditions:
-```kotlin
-filterExpression {
-   val nameFilter = name?.let { nameAttr eq it }
-   val sizeFilter = size?.let { sizeAttr eq it }
-   
-   // results in either a filter for name, a filter for size, a filter for both, or in no filter at all 
-   nameFilter and sizeFilter 
-}
-``` 
+{{< kotlin file="example.kt" region="optional-conditions" >}}
 
 ### General example usage of API Client
 

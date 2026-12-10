@@ -19,38 +19,27 @@ Data class semantics for comparison also make HttpMessages incredibly simple to 
 
 ### HttpHandler
 
-```kotlin
-typealias HttpHandler = (Request) -> Response 
-```
+{{< kotlin file="example.kt" region="handler" >}}
 
 A simple function representing all incoming and outgoing HTTP calls.
 
 HttpHandlers can be bound to a container (to create an `Http4kServer`) with 1 LOC. This decouples the server
 implementation from the business logic:
 
-```kotlin
-val jettyServer = app.asServer(Jetty(9000)).start()
-```
+{{< kotlin file="example.kt" region="server" >}}
 
 An Http client is also a `HttpHandler`:
 
-```kotlin
-val client: HttpHandler = ApacheClient()
-```
+{{< kotlin file="example.kt" region="client" >}}
 
 Because the client and server interfaces are the same, apps can simply be plugged together out-of-container by just
 injecting one into the other:
 
-```kotlin
-val app1: HttpHandler = MyApp1()
-val app2: HttpHandler = MyApp2(app1)
-```
+{{< kotlin file="example.kt" region="compose" >}}
 
 ### Filter
 
-```kotlin
-fun interface Filter : (HttpHandler) -> HttpHandler
-```
+{{< kotlin file="example.kt" region="filter" >}}
 
 A function which decorates an HttpHandler to perform pre/post request processing. Filters can be composed together to
 make reusable "stacks" of behaviour which can be applied to a terminating HttpHandler - to yield another, decorated,
@@ -58,10 +47,6 @@ HttpHandler.
 
 ### Router
 
-```kotlin
-interface Router {
-    fun match(request: Request): RouterMatch
-}
-```
+{{< kotlin file="example.kt" region="router" >}}
 
-A selective request handler, which attempts to match an incoming call against a bound HttpHandler. RouterMatch is a sealed class representing the various match states that can occur in this operation.
+A predicate over an incoming call, which decides whether a route matches it. `RoutingResult` is either `Matched`, or `NotMatched` with the status to answer with. Routers combine with `and`, `or` and `not`.
