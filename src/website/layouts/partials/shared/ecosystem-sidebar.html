@@ -83,7 +83,7 @@
                     {{ $parentClass := cond (eq .parent true) (cond .open "ecoParent open" "ecoParent") "" }}
                     {{ with .page }}
                     <li class="mt-1{{ if $nested }} ms-3{{ end }}">
-                        <a href="{{ .RelPermalink }}" class="ecoLink {{ $parentClass }} {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .LinkTitle }}</a>
+                        <a href="{{ .Params.link | default .RelPermalink }}" class="ecoLink {{ $parentClass }} {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .LinkTitle }}</a>
                         {{ if and .Params.tier (ne $primaryEco "http4k Enterprise") (ne $primaryEco "http4k Pro") }}
                         <a href="/pro" class="text-decoration-none" title="Get http4k Pro modules!">
                             <span style="transform: translateY(-10%);" class="ms-1 badge text-bg-pro hover:opacity-80 transition-opacity">pro</span>

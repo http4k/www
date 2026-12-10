@@ -62,12 +62,12 @@
             {{ if or $prev $next }}
             <nav class="docs-pager">
                 {{ with $prev }}
-                <a class="docs-pager__link docs-pager__prev" href="{{ .RelPermalink }}">
+                <a class="docs-pager__link docs-pager__prev" href="{{ .Params.link | default .RelPermalink }}">
                     <span>&larr; Previous</span><strong>{{ .Title }}</strong>
                 </a>
                 {{ else }}<span></span>{{ end }}
                 {{ with $next }}
-                <a class="docs-pager__link docs-pager__next" href="{{ .RelPermalink }}">
+                <a class="docs-pager__link docs-pager__next" href="{{ .Params.link | default .RelPermalink }}">
                     <span>Next &rarr;</span><strong>{{ .Title }}</strong>
                 </a>
                 {{ end }}
