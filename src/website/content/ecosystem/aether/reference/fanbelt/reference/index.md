@@ -6,7 +6,7 @@ title: "Fanbelt: Reference"
 description: "The API of every Fanbelt concept."
 ---
 
-What to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from the **box office** (`examples/boxoffice`), the tutorial's app, and the **features** example (`examples/features`), which has one small feature per pattern.
+What to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from two apps: a **box office**, and a software team's **project space**, which has one small feature per pattern.
 
 ```
 browser action ──▶ POST ──▶ scope.execute(operation) { domain writes; returns Changes.of(states) }
@@ -160,7 +160,7 @@ A rule decides who may do something. Operations, pages and routes share it. It a
 An app holds any number of features over the same storage, bus and presence. A feature is given the features it reads (`OrdersFeature(boxOffice, runtime)`), so dependencies run one way. A derived state can read any feature's states.
 
 - **An operation can't run another feature's operation.** When one change spans two features, one feature's domain writes it over the tenant's shared tables, and its `Changes` names both features' topics, as the box office's checkout does.
-- **A feature has one actor type.** Changes made by someone else, such as the system recording what a job did, either go in a feature with its own actor (the features example's `AnnouncementsFeature` acts as `Announcer`), or get a case in the app's actor type (the box office's `Actor.System`).
+- **A feature has one actor type.** Changes made by someone else, such as the system recording what a job did, either go in a feature with its own actor (the project space's `AnnouncementsFeature` acts as `Announcer`), or get a case in the app's actor type (the box office's `Actor.System`).
 - **An operation that makes work for a job must be able to see the job.** If the job's feature builds on the operation's, flip the dependency: rooms are given `AnnouncementsFeature`, whose `opened` job announces each room that `create` makes.
 
 ### Jobs
@@ -198,8 +198,15 @@ A region shows one state: a **key** from the request, the state's value as its *
 - **Key:** a function of the request, such as a path lens. A state with no key takes none: `Region("todos", renderer, todo.list) { … }`. Key on the viewer only when the *read* differs per viewer; when only the look differs, do it in the view.
 - **View:** `{ model, key -> … }`, or `{ model, viewer, key -> … }` when the look differs per viewer; a state with no key drops the key: `{ model -> … }`, `{ model, viewer -> … }`. The viewer is whoever the page's `Viewing` admitted, so a region that uses it only fits a page whose actor is that type. The view reads those and nothing else: no request, no storage, no presence. A look that differs per *page* rather than per viewer, such as which channel in a sidebar is the current one, goes in the browser: the page sets a local signal and the template's `data-class` reads it.
 - **Template:** renders exactly one root element carrying the region's id.
-- **Absent and failing:** a `null` model renders a "gone" view; a read or view that throws shows `fallback` and reports `RedrawFailed` ([tutorial step 13](/tutorial/building_with_fanbelt/part4/#absence-is-a-value)).
+- **Absent and failing:** a `null` model renders a "gone" view, which carries the region's id too, so a subject removed while someone watches is just another change. A read or view that throws shows `fallback` and reports `RedrawFailed`, and the rest of the page carries on.
 - **Gotcha:** models and view models must be data classes, or unchanged models are re-sent and renders aren't shared.
+
+**Keys and topics.** The key is *which view*; the topic is *what changed*.
+
+- **If the server renders from it, it's in the URL.** Filters, page sizes and paging cursors belong in the key, read from the URL, so changing what you see is following a link, and the new page is live. Only cosmetic state, such as whether a menu is open, stays in the browser.
+- **The topic stays coarse,** so operations never need to know which views are open. A filtered view reads the coarse state and filters it; when nothing it shows changed, nothing is sent.
+- **A filtered view must read something that changes when its *membership* does.** "My tickets" built from each ticket's own topic misses one newly assigned to you, because it never read it. Read the coarse state, or publish a topic for the set.
+- **Share the model; vary the view.** Before you key a region on the viewer, ask whether the browser already knows the difference: the shared seat map marks who reserved each seat, and one CSS rule on each viewer's page colours theirs.
 
 ## Pages
 
@@ -323,9 +330,36 @@ Mix and match the parts. For storage in SQL, pick the backend for the library yo
 - **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 - **The `Node` compresses responses and streams** with Brotli, or with Gzip for a client that doesn't accept Brotli. It compresses HTML, SSE, JSON, plain text, CSS, JavaScript and SVG, and sends other types as they are. A response that already has a `content-encoding` is sent as it is.
 
+### The shape of an app
+
+Every example keeps the same parts in the same places, so you can find anything in any of them. The folders follow the rings:
+
+```
+boxoffice/
+  main.kt     picks the technology and the starting data
+  App.kt      wires the parts together, and nothing else
+  domain/     values, rows, read models, the actor
+  store/      tables, the list of tenants, JSON for stored rows
+  feature/    domain classes, features and their jobs
+  view/       view models and signals
+  web/        pages, regions, routes, lenses, the viewer cookie
+  fakes/      stand-ins for outside systems
+```
+
+- **Dependencies point inward.** `store` and `view` use `domain`, `feature` uses `store`, and `web` uses them all. Nothing in `domain` knows about pages.
+- **A page has two halves with one name.** `web/ShowPage.kt` builds the page from its regions, and `view.ShowPageView`, with `ShowPageView.hbs` beside it in resources, is what it renders.
+- **Contracts live in `testFixtures`,** beside the driver interfaces they are written against. `test` holds the drivers and the classes that run the contract through each.
+
+It's a convention, not a rule: Fanbelt doesn't look at your folders.
+
 ## Testing
 
 Write scenarios once as a contract, against a driver interface of verbs (`adds`, `watches`, `sees`) that returns a `Verdict` (`Accepted`, `Rejected(reasons)`, `Denied`, `Hidden`, or `Unavailable` when the page offered no way to try). Make one user act and *another*, already watching, see; the domain driver reads the same states, with the same keys, as the regions show. Wrap checks on other people's screens in `eventually { }`. The test kit is the `testing` module.
+
+- **Contracts are interfaces.** A scenario is a `@Test` default method, and the one abstract member is `val driver`. Write one contract for each area of the app, and an app contract that extends them all, so a test class runs everything by implementing one interface and naming its driver.
+- **Contracts and driver interfaces go in `testFixtures`.** The drivers, and the tests that implement the contracts, stay in `test`.
+- **A missed publish is a missing scenario.** Topics are named by hand in `Changes`, and the contract proves them. Say what everyone else sees after each change, and the tests say which topics an operation forgot.
+- **An app's contract runs on one node.** Changes reaching viewers on other nodes, and a node dying with its viewers, are Fanbelt's job, and Fanbelt's own tests prove them. Use `InMemoryCluster` only for something your app adds across nodes.
 
 **Domain driver: `TestTenant()`.** One tenant, `acme`, on a deterministic `TestRuntime`, in memory unless the last argument builds storage from its runtime, as `AppInfra`'s does (`TestTenant { runtime -> storage }`); build features from `tenant.runtime`.
 - **The tenant doesn't exist until a step creates it,** and a step before then is `Hidden`, as in the app. Arrange with `given(theatres.open, Actor.System, opening)`, which returns the new `Tenant` and fails the test if refused, or `given(PlainTenancy.create)` for an empty tenant. `create(creation, actor, input)` and `delete(deletion, actor)` return a `Verdict`, to test the app's own creations and deletions. Build the runtime first, then the features and the tenancy from it: `TestTenant(runtime)`.
@@ -343,14 +377,24 @@ Write scenarios once as a contract, against a driver interface of verbs (`adds`,
 
 **Several nodes: `InMemoryCluster`.** Build each app with `App(cluster.runtime, cluster.node())`. Its nodes share one storage, in memory unless the last argument builds it from the cluster's runtime (`InMemoryCluster { runtime -> storage }`). `node.dies()` kills one.
 
-Pass fakes for external services to `App`, so the UI driver stays deterministic.
+Pass fakes for external services to `App`, so the UI driver stays deterministic. A `TestRuntime`'s outbound HTTP answers `501 Not Implemented` until you give it one: `TestRuntime(http = fakePaymentProvider)`.
 
 **Marbles: `MarbleEvents()`.** Pass it as the app's events and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
+
+## What a change costs
+
+A publish costs one read for each key that watches it, on each node, and then a render for each viewer whose view differs. Re-rendering a whole region is cheap; what makes an app slow is the shape of its states:
+
+- **A model is bounded by its key.** A window of notes reads its window, not the whole board: [watch coarse, read narrow](/howto/build_live_ui_with_fanbelt/#watch-coarse-read-narrow).
+- **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat, who owns a room) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region. Only data that differs per viewer gets a per-viewer key.
+- **A state with no key that everyone watches must be cheap.** Don't gather every member's view of the tenant into one: key it per member, so it's read again only when what that member sees changes.
+- **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. Entering a room marks it seen, and that changes only the viewer's own `seen`.
+- **Every filtered field has an index, and every list read a limit.**
 
 ## Production
 
 - **Schema:** your migrations create every table and an index for each filtered field. The SQL is in [Schema](#schema).
-- **Several nodes:** every node uses the same storage and the same transport. No sticky sessions.
+- **Several nodes:** every node uses the same storage and the same transport. No sticky sessions. The transport tells the other nodes which topics changed: names only, no data. If a message is lost, the heal catches it up: every view re-reads (`FANBELT_BACKPLANE_HEAL`), and sends nothing if nothing changed. Presence leases live in shared storage, so a dead node's viewers expire.
 - **Health:** wrap the app in `ReportFailures(events)`, with no inner `CatchAll`.
 
 The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
@@ -401,7 +445,7 @@ Add an index for each field you filter or sort on: see [Recipe: production](/how
 
 ### Settings
 
-`AppInfra` reads these from the `Environment` it's given (each example's `main` passes `ENV`):
+`AppInfra` reads these from the `Environment` it's given (pass `ENV` to read them from the process's environment):
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -415,5 +459,6 @@ Add an index for each field you filter or sort on: see [Recipe: production](/how
 ## Limitations
 
 - `page()` sorts by one field, and has no joins or aggregates beyond `count`. Beyond that, filter a bounded set in Kotlin, or use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
+- Document storage suits new data. An app over an existing relational schema keeps most of its data in [its own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables), beside the documents.
 - Behind a path-rewriting proxy, `Workspace`'s default lookup needs the prefix added.
 - Over HTTP/1.1, a browser stalls after about six open tabs of one app.

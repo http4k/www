@@ -14,10 +14,107 @@ Fanbelt is a library for live, multi-user web apps on http4k. The server holds a
 - [the reference](/ecosystem/aether/reference/fanbelt/reference/): the API of every concept;
 - the how-to guides, for common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/);
 - [the theory](/ecosystem/aether/reference/fanbelt/theory/): the model behind it, as rules to argue with;
-- [the comparison](/ecosystem/aether/reference/fanbelt/comparison/): Fanbelt against the original Orion;
 - [the glossary](/ecosystem/aether/reference/fanbelt/glossary/): every term, in one place.
 
 **See it in a talk:** [the Fanbelt presentation](/fanbelt/presentation/) walks through the model and the box office, slide by slide.
+
+## The problem
+
+Live, multi-user UIs usually get built twice. The browser has a state store, a cache, optimistic updates, an API client and a socket protocol to hear about other people's changes. The server has the database, an API shaped for the client, and push events. Each event carries enough data for the client to patch its copy. That's two copies of the state, kept in sync by hand.
+
+Classic server rendering keeps one copy, in the database, and sends HTML. It's correct, but static: you see other people's changes when you refresh.
+
+Fanbelt keeps the single copy and adds liveness: every screen updates when anything it shows changes, for everyone looking at it, with no second model in the browser.
+
+## How it works
+
+**A page is drawn once, then kept live.** The first paint is a GET:
+
+```
+browser ───────────▶ page ──────────────▶ regions ───────────▶ browser
+opens the            checks who is        each reads its       shows the whole
+show's URL           viewing              state, in one        page, as plain
+                                          transaction          HTML
+```
+
+That's plain server rendering: one copy of the state, read and rendered as HTML. Then the browser asks the same URL for a stream, which adds the liveness:
+
+```
+browser ───────────▶ stream ────────────▶ regions ───────────▶ quiet
+Datastar asks the    one connection;      listen for the       nothing is sent
+same URL for a       sends what           topics their         until one is
+stream               changed since        reads touched        published
+                     the paint
+```
+
+**Then every change is this loop:**
+
+```
+browser ───────────▶ route ─────────────▶ operation ─────────▶ bus
+a click posts        a POST, bound        changes the          after commit, a
+                     to one operation     database, says       topic: the name
+                                          which states         of what changed
+                                          changed
+                                                                   │
+                                                                   ▼
+browser ◀─────────── stream ◀──────────── region ◀──────────── subscribed
+the new HTML         the page's one       a live part of a     every region
+is swapped in        open connection      page: re-reads,      showing that
+                                          re-renders           state
+```
+
+A POST never answers with new UI. It runs an **operation**, which writes to storage and says *which states it changed*. Every open page showing one of those states is subscribed to it. Each re-reads the state, re-renders that part of itself (a **region**), and sends the HTML down the page's one stream. You still write the domain, the views and the templates. The loop asks two things of that code: an operation names what changed, and a region reads through states, so its reads record what to listen for.
+
+A region re-renders when something it read changes. Each read records the topics it touched, and the region subscribes to them. When one is published, the region re-reads once, renders for each viewer, and sends HTML only to the screens where it changed. There's no subscription list to maintain.
+
+### Bob opens a show
+
+1. **Open.** Bob's browser asks for `/theatres/demo/shows/<show>`.
+2. **Read.** In one transaction, the page checks Bob may view it, and each region reads its state. The seat map reads this show's bookings, and so records the topic `bookings:<show>`.
+3. **Paint.** The page's template renders every region, and Bob sees the seats.
+4. **Connect.** Datastar asks the same URL for an event stream: one connection for the whole page. Bob joins `watching`, and every header on the show counts him.
+5. **Catch up.** The page carries a digest of each region it painted, so a region that changed since is sent now, and one that didn't sends nothing.
+6. **Listen.** The seat map now listens for `bookings:<show>`. Nothing more is sent to Bob until it's published.
+
+### Ann reserves F12
+
+1. **Click.** Datastar posts to `shows/<show>/seats/F12/reserve`; the page's `<base>` makes that `/theatres/demo/shows/<show>/seats/F12/reserve`.
+2. **Parse.** The lenses turn the path into a `ShowSeat`, and the cookie becomes `Actor.Fan(ann)`.
+3. **Decide.** In one transaction, `reserve` finds F12 free, and Ann reserves it.
+4. **Announce.** After commit, `bookings:<show>` is published.
+5. **Answer.** Ann's POST gets a signals patch clearing any error. No HTML.
+6. **Re-read.** Every region on this show that read its bookings re-reads, once, however many people are watching.
+7. **Patch.** Each screen whose HTML changed, Ann's and Bob's alike, gets the new region down its stream, and Datastar morphs it into place.
+
+## The principles
+
+The server owns the truth. A change says *what* changed and never *how*. Liveness comes from what a view read. Everything you can see has an address. The [theory](/ecosystem/aether/reference/fanbelt/theory/) states them as rules to argue with.
+
+## The rings
+
+An app is built in rings, and each ring depends only on the rings inside it: the domain knows nothing of features, and a feature knows nothing of the web.
+
+| Ring | What's in it |
+|---|---|
+| The domain | Plain Kotlin, no web: value types, rows and tables, and your logic over them |
+| The feature | What people can see and do: states, rules, operations and presence. A test drives it with no HTTP |
+| The web | http4k on the server, Datastar in the browser: routes, regions and pages |
+| The app | Runtime and infrastructure in, a node out: storage, the bus, presence and jobs |
+
+## Tenants
+
+**Every request belongs to a tenant, and your code can't choose another.** A tenant is whatever your product calls its separate spaces, such as a theatre.
+
+- **It's in the URL.** `/theatres/demo/…` belongs to `demo`. A tenant that doesn't exist is a 404, for every page, route and stream.
+- **It has its own storage.** A feature is handed storage for one tenant, so the domain never names one.
+- **Its writes don't interleave.** When two writes in one tenant overlap, the second sees what the first did.
+
+## What Fanbelt does not do
+
+- **No client state.** No store, no cache, no optimistic UI. Rich widgets can be islands, web components fed by attributes, but nothing on the client owns state: see [islands](/howto/build_live_ui_with_fanbelt/#islands).
+- **No sync protocol.** No event payloads, no CRDTs. Topics name what to re-read.
+- **No API to design.** Pages post what the user did and receive HTML.
+- **No auth or policy.** Those are your app's, wired with ordinary http4k.
 
 ## Installation (Gradle)
 
@@ -60,27 +157,3 @@ Like http4k, Fanbelt is a technology-free core, one module per technology, and a
 | `http4k-fanbelt-testing` | The test kit: `TestTenant`, an emulated Datastar browser, a real-browser driver, several nodes in memory, and marble diagrams | |
 
 Package names follow the concept, not the module: `ExposedPresenceBackend` is in `org.http4k.fanbelt.presence.exposed`.
-
-## Storage
-
-Every tenant shares one database, and each table has a `tenant` column. When an example uses a database, its `main` creates the tables at startup.
-
-| Example | Runs on | Settings |
-|---|---|---|
-| Todos, box office | memory, one node | none |
-| Features | memory, one node (`run`); two nodes in one process sharing memory (`runCluster`); Postgres with Redis (`runDistributed`) | none: `runDistributed` expects the Docker containers below |
-| Chat (sl4k) | memory, one node; the deployed `main` adds Redis for the bus and presence | `REDIS_URL` for the deployed `main` only |
-
-With Docker:
-
-```
-docker run -d --name fanbelt-pg -e POSTGRES_PASSWORD=secret -p 5432:5432 postgres:16
-docker run -d --name fanbelt-redis -p 6379:6379 redis:7
-./gradlew :http4k-fanbelt-examples-features:runDistributed
-```
-
-`runDistributed` runs as several nodes as it is: start it twice, and the two nodes share storage and the bus.
-
-## Tests
-
-`./gradlew test` runs the library's tests, and each example's scenarios through the domain, an emulated browser and headless Chromium, through Playwright. The Postgres and Redis tests start their own databases with Testcontainers, so they need Docker. Playwright downloads Chromium on first use. Its checks that someone has left wait a few seconds, because a closed tab is only noticed at the stream's next ping.

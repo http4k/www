@@ -26,7 +26,7 @@ The operation returns its `Changes`, and every page showing the builds updates.
 
 ### Reading from another system
 
-A state can show what an outside service says: call its client inside the read. The features example's status page shows what a status service says about the space:
+A state can show what an outside service says: call its client inside the read. Here, a status page shows what a status service says about a project space:
 
 {{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/status/StatusFeature.kt" region="feature" >}}
 

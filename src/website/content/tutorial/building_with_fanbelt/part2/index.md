@@ -35,7 +35,7 @@ A `Table<ID, T>` has `get`, `insert`, `update`, `delete`, `count`, and one query
 
 {{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOffice.kt" region="page" >}}
 
-The filter runs in the database; `eq` and the others are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). A page with a limit comes with a cursor for the next. When documents don't fit, say for joins or aggregates, use your own SQL tables in the same transaction: see [Recipe: your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
+The filter runs in the database. The filters, orders and cursors are in the [reference](/ecosystem/aether/reference/fanbelt/reference/#reading-page). For joins or aggregates, use [your own SQL tables](/howto/run_fanbelt_in_production/#your-own-sql-tables).
 
 **You have:** typed access to storage.
 
@@ -45,10 +45,6 @@ The filter runs in the database; `eq` and the others are in the [reference](/eco
 
 {{< kotlin file="../../../ecosystem/aether/reference/fanbelt/code/boxoffice/feature/BoxOffice.kt" region="domain" >}}
 
-Three rules:
-
-- **No HTTP, no permissions, no publishing.** It works on rows.
-- **Time and randomness are injected.** It takes a `Clock` (and a `Random` when it makes ids, with `ShowId.random(random)`), never `Clock.systemUTC()` or `UUID.randomUUID()`, so tests can move time and repeat themselves.
-- **A transaction may run more than once,** so there are no outside calls with side effects here. Payment is taken by a job (step 19).
+It works on rows: no HTTP, no permissions and no publishing. It takes its `Clock` and `Random` from its constructor, so tests can move time and repeat themselves. A transaction may run more than once, so it makes no outside calls: payment is taken by a job (step 19). See [the domain class](/ecosystem/aether/reference/fanbelt/reference/#the-domain-class).
 
 **You have:** the business rules, in a plain class.

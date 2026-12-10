@@ -149,7 +149,7 @@
       <li>Check out, and a job takes payment.</li>
     </ul>
   </div>
-  <aside class="notes">Everyone has queued for tickets, so the domain needs no explaining, and it is multi-user, contended and time-based by nature. Every snippet in the talk is from the real code in examples/boxoffice.</aside>
+  <aside class="notes">Everyone has queued for tickets, so the domain needs no explaining, and it is multi-user, contended and time-based by nature. Every snippet in the talk is from the box office's real code.</aside>
 </section>
 
 <section class="slide" data-act="The example">
@@ -395,7 +395,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
     <li>It starts from <code>fan</code>. <code>flatMap</code> carries on only from <code>Allowed</code>, so anyone who isn’t a fan stops there.</li>
     <li>An unknown reservation is <code>Rejected</code>, with a reason. Someone else’s seat is <code>Denied</code>.</li>
   </ul>
-  <aside class="notes">A rule is read for who is asking, and for what. flatMap works like the safe-call operator, except it keeps the reason for stopping. operation(yourBooking) gets the booking and has nothing left to check. The features example's rooms have the same shape: yourRoom starts from visibleRoom, so an outsider stays Hidden.</aside>
+  <aside class="notes">A rule is read for who is asking, and for what. flatMap works like the safe-call operator, except it keeps the reason for stopping. operation(yourBooking) gets the booking and has nothing left to check. Rooms in a team chat have the same shape: yourRoom starts from visibleRoom, so an outsider stays Hidden.</aside>
 </section>
 
 <section class="slide" data-act="The feature">
@@ -736,10 +736,10 @@ bob #seats @nyc              ---------------------●------------------</code></
     <div class="card"><h3>No API to design</h3><p>Pages post what the user did and receive HTML</p></div>
   </div>
   <div class="row" style="gap:64px">
-    <div class="col"><h3>Where next</h3><ul class="points"><li><code>docs/guide.md</code> — build it step by step</li><li><code>docs/reference.md</code> — the API of every concept</li><li><code>docs/recipes.md</code> — common patterns</li></ul></div>
-    <div class="col"><h3>&nbsp;</h3><ul class="points"><li><code>fanbelt/examples/boxoffice</code> — the box office</li><li><code>./gradlew :http4k-fanbelt-examples-boxoffice:run</code></li></ul></div>
+    <div class="col"><h3>Where next</h3><ul class="points"><li><a href="/tutorial/building_with_fanbelt/part1/">The tutorial</a> — build it step by step</li><li><a href="/ecosystem/aether/reference/fanbelt/reference/">The reference</a> — the API of every concept</li></ul></div>
+    <div class="col"><h3>&nbsp;</h3><ul class="points"><li><a href="/howto/">The how-to guides</a> — common patterns</li><li><a href="/ecosystem/aether/reference/fanbelt/">The overview</a> — what Fanbelt is</li></ul></div>
   </div>
-  <aside class="notes">Rich widgets can be islands (web components fed by attributes), but nothing on the client owns state. The reference lists the rough edges. Other examples: todo, features, sl4k.</aside>
+  <aside class="notes">Rich widgets can be islands (web components fed by attributes), but nothing on the client owns state. The reference lists the rough edges.</aside>
 </section>
 
 </div>

@@ -21,7 +21,7 @@ dependencies {
 
 ### Your own SQL tables
 
-For joins, aggregates or a table another system owns, use your own tables inside the operation's transaction. `tables.sql { }` gives the tenant and the JDBC connection, on SQL storage only. The [todo example](https://github.com/http4k/fanbelt-examples/tree/master/todo)'s `SqlTodos` keeps its todos this way, in raw JDBC.
+For joins, aggregates or a table another system owns, use your own tables inside the operation's transaction. `tables.sql { }` gives the tenant and the JDBC connection, on SQL storage only.
 
 {{< kotlin file="sql.kt" region="table" >}}
 

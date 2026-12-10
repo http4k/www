@@ -45,7 +45,7 @@ Verify the token in the authentication filter, and let the claims be the actor:
 
 ### Who may see a page
 
-An operation names the rule that guards it, and so does a page, in its `Viewing`. In the features example, a private room is its owner's alone, and only the owner may rename a room:
+An operation names the rule that guards it, and so does a page, in its `Viewing`. Here, a private room is its owner's alone, and only the owner may rename a room:
 
 {{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomsFeature.kt" region="rules" >}}
 
@@ -64,7 +64,7 @@ An operation names the rule that guards it, and so does a page, in its `Viewing`
 
 ### Where a refused viewer goes
 
-A viewer the rule refuses gets 403 for `Denied` and 404 for `Hidden`, and is sent to `Viewing`'s `leaveTo`, `/` by default. The same script that moves them on arrival is sent to a page they already have open, and that page stops changing. If their own action sends them elsewhere with `GoTo`, they go there instead. A refused stream gets only the status. Where that is is the app's choice. The features example sends everyone a room is hidden from, or who asks for one that doesn't exist, back to the room list, so a private room can't be told from a missing one:
+A viewer the rule refuses gets 403 for `Denied` and 404 for `Hidden`, and is sent to `Viewing`'s `leaveTo`, `/` by default. The same script that moves them on arrival is sent to a page they already have open, and that page stops changing. If their own action sends them elsewhere with `GoTo`, they go there instead. A refused stream gets only the status. Where that is is the app's choice. This app sends everyone a room is hidden from, or who asks for one that doesn't exist, back to the room list, so a private room can't be told from a missing one:
 
 {{< kotlin file="../../ecosystem/aether/reference/fanbelt/code/features/rooms/RoomPages.kt" region="viewing" >}}
 

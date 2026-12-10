@@ -38,7 +38,7 @@ Every app traces and meters with its runtime's OpenTelemetry. `AppRuntime()` use
 - **Each event** carries the trace that is current when it is raised, and **each outbound call** through `runtime.http` has a client span and sends the trace on.
 - **Events go to stdout and to OpenTelemetry** by default, through `FanbeltEvents(openTelemetry)`: onto the current span as a span event, or as a log record when there is no span. To add a sink of your own, pass `events = FanbeltEvents(openTelemetry).and(yours)`.
 - **Build the infra from the same runtime,** so the events of operations and storage carry the trace too.
-- **Tests:** `TestRuntime` uses `OpenTelemetry.noop()`. To check spans, build an `AppRuntime` with an in-memory SDK and the test's scheduler, as the [sl4k example](https://github.com/http4k/fanbelt-examples/tree/master/sl4k)'s `ChatApp` does.
+- **Tests:** `TestRuntime` uses `OpenTelemetry.noop()`. To check spans, build an `AppRuntime` with an in-memory SDK and the test's scheduler.
 - **Each operation** runs in a span `operation <name>`, inside the request or job that runs it, with `fanbelt.tenant`, `fanbelt.operation` and `fanbelt.outcome`: `changes`, `rejected`, `denied` or `hidden`. Its events are in that span.
 - **Each read** runs in a span: `read <state>` for `scope.read`, with `fanbelt.tenant` and `fanbelt.state`, and `read` for a page's first paint or a `reading` block, which reads all its states in one span. A rule's read adds `fanbelt.access`: `allowed`, `rejected`, `denied` or `hidden`.
 - **Each presence join and carry** runs in a span `presence join <name>` or `presence carry <name>`, with `fanbelt.tenant` and `fanbelt.presence`. A carry adds `fanbelt.present`, which is `false` when the member wasn't there to carry it.
