@@ -22,6 +22,14 @@
   badge: Apache 2.0
   tagline: Typed, lightweight clients for popular cloud & SaaS APIs, each with a stateful in-memory Fake - so you can plug everything together and test without touching real infrastructure.
   chips: [S3, DynamoDB, SQS, Redis, Fakes]
+- title: http4k Aether
+  image: "/images/logo-aether.png"
+  description: http4k Aether takes the 200+ modules of the http4k ecosystem and composes them into **products**, each built around its own vision.
+  ref: aether
+  family: true
+  badge: Apache 2.0 / Commercial
+  tagline: 200+ modules, composed into products - each one built around its own vision.
+  chips: [Fanbelt, Wiretap, Verify]
 - title: http4k Pro
   description: Enterprise-ready capabilities for teams building scalable, mission-critical applications. Commercially licensed extensions enabling enhanced security, monitoring, and reliability features. Pro modules are available to license standalone or are automatically included as part of the **[http4k Enterprise Edition](/enterprise)**.
   image: "/images/pro.png"

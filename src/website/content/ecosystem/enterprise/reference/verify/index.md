@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem:
     - http4k Enterprise
+    - http4k Aether
 tier: pro
 title: "Verify"
 description: Gradle plugin for automatic verification of http4k artifact signatures, with exported artifacts and attestation reports

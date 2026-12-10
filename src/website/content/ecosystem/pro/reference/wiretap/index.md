@@ -5,6 +5,7 @@ ecosystem:
   - http4k Core
   - http4k Enterprise
   - http4k Pro
+  - http4k Aether
 tier: pro
 title: "Wiretap"
 description: See everything. Capture OpenTelemetry traces from tests with rich reports, monitor live traffic, and debug MCP servers.

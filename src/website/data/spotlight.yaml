@@ -65,9 +65,9 @@
       - { text: "All Pro modules included", tone: ok }
 
 - tab: Ecosystem
-  eyebrow: FOUR ECOSYSTEMS
+  eyebrow: FIVE ECOSYSTEMS
   title: More than just another HTTP library
-  body: "Servers, clients, serverless, formats, templates, security, testing, AI agents and cloud connectors - 200+ modules across Core, AI, Connect and Pro, all built on one functional idea."
+  body: "Servers, clients, serverless, formats, templates, security, testing, AI agents and cloud connectors - 200+ modules across Core, AI, Connect, Aether and Pro, all built on one functional idea."
   link: { text: Explore the ecosystem, url: /ecosystem/ }
   card:
     title: "200+ modules · one BOM"
