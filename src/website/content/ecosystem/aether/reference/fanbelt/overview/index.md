@@ -23,7 +23,7 @@ Fanbelt is a library for live, multi-user web apps on http4k. The server holds a
 
 ```kotlin
 dependencies {
-    {{< http4k_bom >}}
+    {{< http4k_bom "ee" >}}
     // the core: features, regions, pages, routes and in-memory storage for one node
     implementation("org.http4k:http4k-fanbelt")
 
@@ -42,6 +42,8 @@ dependencies {
     testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```
+
+Fanbelt is part of http4k Enterprise Edition. Its `-ee` releases come from [Enterprise Maven](/ecosystem/enterprise/reference/repository/).
 
 ## Modules
 

@@ -106,7 +106,7 @@ Fanbelt is split into modules the way http4k is: a technology-free `core`, one m
 
 ```kotlin
 dependencies {
-    {{< http4k_bom >}}
+    {{< http4k_bom "ee" >}}
     implementation("org.http4k:http4k-fanbelt")
     implementation("org.http4k:http4k-template-handlebars")
     implementation("org.http4k:http4k-server-jetty")
@@ -114,6 +114,8 @@ dependencies {
     testImplementation("org.http4k:http4k-fanbelt-testing")
 }
 ```
+
+Fanbelt is part of http4k Enterprise Edition. Its `-ee` releases come from [Enterprise Maven](/ecosystem/enterprise/reference/repository/).
 
 ---
 
