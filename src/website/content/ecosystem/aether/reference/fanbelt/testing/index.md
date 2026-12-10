@@ -5,7 +5,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Testing"
 linkTitle: "Testing"
 description: "Test a Fanbelt app in memory, in an emulated browser and in a real one."
-weight: 4
+weight: 10
 ---
 
 The [tutorial](/tutorial/building_with_fanbelt/part5/) builds one contract and runs it three ways. This page is the API.

@@ -5,7 +5,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Backplane"
 linkTitle: "Backplane"
 description: "How several Fanbelt nodes share changes and presence."
-weight: 3
+weight: 9
 ---
 
 One node needs no backplane. To run several nodes, give every node the same [storage](/ecosystem/aether/reference/fanbelt/storage/), a **transport** and a shared **presence backend**, through `AppInfra(runtime, transport, presenceBackend) { runtime -> storage }`.
@@ -27,11 +27,11 @@ One node needs no backplane. To run several nodes, give every node the same [sto
 
 ## Jobs on several nodes
 
-Each job runs on one node per key, under a lock that the storage takes. A node runs only the jobs it is given, so a worker process can run them over the same storage and transport, while the web nodes leave them out. See [Jobs](/ecosystem/aether/reference/fanbelt/reference/#jobs).
+Each job runs on one node per key, under a lock that the storage takes. A node runs only the jobs it is given, so a worker process can run them over the same storage and transport, while the web nodes leave them out. See [Jobs](/ecosystem/aether/reference/fanbelt/jobs/).
 
 ## Settings
 
-`FANBELT_PRESENCE_HEARTBEAT`, `FANBELT_PRESENCE_TTL` and `FANBELT_BACKPLANE_HEAL` tune the backplane. See [Settings](/ecosystem/aether/reference/fanbelt/reference/#settings).
+`FANBELT_PRESENCE_HEARTBEAT`, `FANBELT_PRESENCE_TTL` and `FANBELT_BACKPLANE_HEAL` tune the backplane. See [Settings](/ecosystem/aether/reference/fanbelt/running/#settings).
 
 ## Testing
 

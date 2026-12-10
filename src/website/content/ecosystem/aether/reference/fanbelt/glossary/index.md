@@ -5,7 +5,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Glossary"
 linkTitle: "Glossary"
 description: "Every Fanbelt term, in one place."
-weight: 6
+weight: 12
 ---
 
 These are Fanbelt's terms. To learn them in order, read [the tutorial](/tutorial/building_with_fanbelt/part1/); for their API, [the reference](/ecosystem/aether/reference/fanbelt/reference/).

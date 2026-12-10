@@ -1,0 +1,87 @@
+---
+category: Reference
+type: ecosystem
+ecosystem: http4k Aether
+title: "Fanbelt: Running an app"
+linkTitle: "Running an app"
+description: "Wire an app into a node, and run it in production."
+weight: 7
+---
+
+## Wiring: `App`
+
+`fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
+
+- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
+- **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:
+
+| Part | Default | Choices |
+|---|---|---|
+| storage | `InMemoryDocumentStorage()` | SQL on Postgres or MySQL: see [Storage](/ecosystem/aether/reference/fanbelt/storage/) |
+| transport | none: one node | Postgres or Redis: see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/) |
+| presence | `InMemoryPresenceBackend()` | a SQL database or Redis: see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/) |
+| env | empty | the `Environment` that `FanbeltSettings` are read from |
+
+- **`main` picks the technology and the starting data;** `App` creates none, so tests start empty.
+- **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](/ecosystem/aether/reference/fanbelt/jobs/).
+- **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
+- **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
+- **The `Node` compresses responses and streams** with Brotli, or with Gzip for a client that doesn't accept Brotli. It compresses HTML, SSE, JSON, plain text, CSS, JavaScript and SVG, and sends other types as they are. A response that already has a `content-encoding` is sent as it is.
+
+## The shape of an app
+
+Every example keeps the same parts in the same places, so you can find anything in any of them. The folders follow the rings:
+
+```
+boxoffice/
+  main.kt     picks the technology and the starting data
+  App.kt      wires the parts together, and nothing else
+  domain/     values, rows, read models, the actor
+  store/      tables, the list of tenants, JSON for stored rows
+  feature/    domain classes, features and their jobs
+  view/       view models and signals
+  web/        pages, regions, routes, lenses, the viewer cookie
+  fakes/      stand-ins for outside systems
+```
+
+- **Dependencies point inward.** `store` and `view` use `domain`, `feature` uses `store`, and `web` uses them all. Nothing in `domain` knows about pages.
+- **A page has two halves with one name.** `web/ShowPage.kt` builds the page from its regions, and `view.ShowPageView`, with `ShowPageView.hbs` beside it in resources, is what it renders.
+- **Contracts live in `testFixtures`,** beside the driver interfaces they are written against. `test` holds the drivers and the classes that run the contract through each.
+
+It's a convention, not a rule: Fanbelt doesn't look at your folders.
+
+## What a change costs
+
+A publish costs one read for each key that watches it, on each node, and then a render for each viewer whose view differs. Re-rendering a whole region is cheap; what makes an app slow is the shape of its states:
+
+- **A model is bounded by its key.** A window of notes reads its window, not the whole board: [watch coarse, read narrow](/howto/build_live_ui_with_fanbelt/#watch-coarse-read-narrow).
+- **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat, who owns a room) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region. Only data that differs per viewer gets a per-viewer key.
+- **A state with no key that everyone watches must be cheap.** Don't gather every member's view of the tenant into one: key it per member, so it's read again only when what that member sees changes.
+- **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. Entering a room marks it seen, and that changes only the viewer's own `seen`.
+- **Every filtered field has an index, and every list read a limit.**
+
+## Production
+
+- **Schema:** your migrations create every table and an index for each filtered field. The SQL is in [Storage](/ecosystem/aether/reference/fanbelt/storage/#schema).
+- **Several nodes:** see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/).
+- **Health:** wrap the app in `ReportFailures(events)`, with no inner `CatchAll`.
+
+The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
+
+### Settings
+
+`AppInfra` reads these from the `Environment` it's given (pass `ENV` to read them from the process's environment):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `FANBELT_REDRAW_LIMIT` | 8 | How many live re-reads a node runs at once. Keep it below your connection pool's size. |
+| `FANBELT_STREAM_KEEPALIVE` | 2 s | How often each stream is pinged, which keeps it open through proxies and notices a closed tab. |
+| `FANBELT_PRESENCE_HEARTBEAT` | 10 s | How often a node renews its presence leases. |
+| `FANBELT_PRESENCE_TTL` | 30 s | How long a lease lasts without renewal. Must be more than twice the heartbeat. |
+| `FANBELT_BACKPLANE_HEAL` | 5 min | How often every view re-reads, and every recorded job runs, to catch anything a lost message missed. |
+| `FANBELT_DEV` | false | Shows the [debug panel](/howto/observe_a_fanbelt_app/#debug-panel) on every page. Leave it off in production. |
+
+## Limitations
+
+- Behind a path-rewriting proxy, `Workspace`'s default lookup needs the prefix added.
+- Over HTTP/1.1, a browser stalls after about six open tabs of one app.

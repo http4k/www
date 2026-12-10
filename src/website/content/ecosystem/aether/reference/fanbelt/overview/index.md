@@ -11,7 +11,7 @@ Fanbelt is a framework for live, multi-user web apps on http4k. The server holds
 
 **Start here:** [the tutorial](/tutorial/building_with_fanbelt/part1/) builds one app, a box office, one concept at a time. Then:
 
-- [the reference](/ecosystem/aether/reference/fanbelt/reference/): the API of every concept, with [storage](/ecosystem/aether/reference/fanbelt/storage/), [the backplane](/ecosystem/aether/reference/fanbelt/backplane/) and [testing](/ecosystem/aether/reference/fanbelt/testing/) on pages of their own;
+- [the reference](/ecosystem/aether/reference/fanbelt/reference/): the API of every concept, on pages for [data](/ecosystem/aether/reference/fanbelt/data/), [features](/ecosystem/aether/reference/fanbelt/features/), [jobs](/ecosystem/aether/reference/fanbelt/jobs/), [pages](/ecosystem/aether/reference/fanbelt/pages/), [tenancy](/ecosystem/aether/reference/fanbelt/tenancy/) and [running an app](/ecosystem/aether/reference/fanbelt/running/), with [storage](/ecosystem/aether/reference/fanbelt/storage/), [the backplane](/ecosystem/aether/reference/fanbelt/backplane/) and [testing](/ecosystem/aether/reference/fanbelt/testing/) on pages of their own;
 - the how-to guides, for common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/);
 - [the theory](/ecosystem/aether/reference/fanbelt/theory/): the model behind it, as rules to argue with;
 - [the glossary](/ecosystem/aether/reference/fanbelt/glossary/): every term, in one place.

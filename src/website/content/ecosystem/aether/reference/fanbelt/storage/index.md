@@ -5,7 +5,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Storage"
 linkTitle: "Storage"
 description: "Where a Fanbelt app keeps its data, and the SQL that creates it."
-weight: 2
+weight: 8
 ---
 
 Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `AppInfra` builds it from the runtime, with its last argument: `AppInfra(runtime) { runtime -> storage }`. With none, it is in memory, on one node.
