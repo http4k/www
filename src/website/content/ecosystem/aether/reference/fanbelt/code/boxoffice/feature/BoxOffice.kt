@@ -1,13 +1,13 @@
-package boxoffice.feature
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature
 
-import boxoffice.domain.Booking
-import boxoffice.domain.Opening
-import boxoffice.domain.RESERVED_FOR
-import boxoffice.domain.Show
-import boxoffice.domain.ShowId
-import boxoffice.domain.ShowSeat
-import boxoffice.domain.ViewerId
-import boxoffice.store.BoxOfficeTables
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Booking
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Opening
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.RESERVED_FOR
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Show
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowSeat
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.store.BoxOfficeTables
 import dev.forkhandles.values.random
 import org.http4k.fanbelt.store.eq
 import java.time.Clock

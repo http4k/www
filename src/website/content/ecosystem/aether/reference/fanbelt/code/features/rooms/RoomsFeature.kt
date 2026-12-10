@@ -1,7 +1,7 @@
-package features.rooms
+package content.ecosystem.aether.reference.fanbelt.code.features.rooms
 
 import dev.forkhandles.values.random
-import features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
 import org.http4k.fanbelt.bus.Subscription
 import org.http4k.fanbelt.feature.Allowed
 import org.http4k.fanbelt.feature.Changes

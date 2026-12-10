@@ -1,7 +1,7 @@
-package boxoffice.feature
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature
 
-import boxoffice.domain.Actor
-import boxoffice.domain.Opening
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Opening
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.tenancy.Tenancy
 

@@ -1,4 +1,4 @@
-package features
+package content.ecosystem.aether.reference.fanbelt.code.features
 
 import dev.forkhandles.values.parseOrNull
 import org.http4k.core.Body

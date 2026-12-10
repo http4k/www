@@ -1,7 +1,7 @@
-package boxoffice.web
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.web
 
-import boxoffice.domain.Viewer
-import boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Viewer
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
 import dev.forkhandles.values.parseOrNull
 import dev.forkhandles.values.random
 import org.http4k.core.Filter

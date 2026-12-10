@@ -1,7 +1,7 @@
-package features.rooms
+package content.ecosystem.aether.reference.fanbelt.code.features.rooms
 
-import features.notes.NotesFeature
-import features.notes.Noticeboard
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.NotesFeature
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.Noticeboard
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.feature.Feature
 import org.http4k.fanbelt.state.topic

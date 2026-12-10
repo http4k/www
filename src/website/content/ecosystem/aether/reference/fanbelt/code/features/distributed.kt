@@ -1,4 +1,4 @@
-package features
+package content.ecosystem.aether.reference.fanbelt.code.features
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

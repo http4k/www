@@ -1,8 +1,8 @@
-package boxoffice.web
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.web
 
-import boxoffice.feature.BoxOfficeFeature
-import boxoffice.view.ShowsView
-import boxoffice.view.TheatrePageView
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.view.ShowsView
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.view.TheatrePageView
 import org.http4k.fanbelt.page.Layout
 import org.http4k.fanbelt.page.Page
 import org.http4k.fanbelt.page.Region

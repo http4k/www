@@ -1,12 +1,12 @@
-package boxoffice
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice
 
-import boxoffice.domain.Actor
-import boxoffice.domain.Layout
-import boxoffice.domain.Opening
-import boxoffice.domain.ShowTitle
-import boxoffice.fakes.FakePaymentProvider
-import boxoffice.feature.BoxOfficeFeature
-import boxoffice.feature.Theatres
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Layout
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Opening
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.fakes.FakePaymentProvider
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.Theatres
 import org.http4k.client.JavaHttpClient
 import org.http4k.core.Uri
 import org.http4k.core.then

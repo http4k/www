@@ -1,8 +1,8 @@
-package features.grid
+package content.ecosystem.aether.reference.fanbelt.code.features.grid
 
-import features.Viewer
-import features.ViewerId
-import features.principal
+import content.ecosystem.aether.reference.fanbelt.code.features.Viewer
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.principal
 import org.http4k.fanbelt.feature.invoke
 import org.http4k.fanbelt.page.Layout
 import org.http4k.fanbelt.page.Page

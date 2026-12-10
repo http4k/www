@@ -1,8 +1,8 @@
-package features.rooms
+package content.ecosystem.aether.reference.fanbelt.code.features.rooms
 
-import features.Viewer
-import features.ViewerId
-import features.principal
+import content.ecosystem.aether.reference.fanbelt.code.features.Viewer
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.principal
 import org.http4k.core.Method.POST
 import org.http4k.core.Request
 import org.http4k.core.Uri

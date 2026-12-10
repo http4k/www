@@ -1,4 +1,4 @@
-package boxoffice.fakes
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.fakes
 
 import org.http4k.core.HttpHandler
 import org.http4k.core.Request

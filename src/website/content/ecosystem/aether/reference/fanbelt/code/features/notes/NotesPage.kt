@@ -1,7 +1,7 @@
-package features.notes
+package content.ecosystem.aether.reference.fanbelt.code.features.notes
 
-import features.Viewer
-import features.principal
+import content.ecosystem.aether.reference.fanbelt.code.features.Viewer
+import content.ecosystem.aether.reference.fanbelt.code.features.principal
 import org.http4k.core.Method.POST
 import org.http4k.fanbelt.page.Layout
 import org.http4k.fanbelt.page.Page

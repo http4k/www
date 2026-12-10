@@ -1,16 +1,16 @@
 package content.ecosystem.aether.reference.fanbelt.reference
 
-import boxoffice.domain.Booking
-import boxoffice.domain.Order
-import boxoffice.domain.ShowId
-import boxoffice.domain.ViewerId
-import boxoffice.store.BoxOfficeTables
-import features.notes.Note
-import features.notes.NoteId
-import features.notes.Shown
-import features.rooms.Line
-import features.rooms.LineId
-import features.rooms.Reader
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Booking
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Order
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.store.BoxOfficeTables
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.Note
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.NoteId
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.Shown
+import content.ecosystem.aether.reference.fanbelt.code.features.rooms.Line
+import content.ecosystem.aether.reference.fanbelt.code.features.rooms.LineId
+import content.ecosystem.aether.reference.fanbelt.code.features.rooms.Reader
 import org.http4k.fanbelt.store.Order.Newest
 import org.http4k.fanbelt.store.Table
 import org.http4k.fanbelt.store.eq

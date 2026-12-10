@@ -1,6 +1,6 @@
-package boxoffice
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice
 
-import boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
 
 val SHOW = ShowTitle.of("Midnight Owls")
 

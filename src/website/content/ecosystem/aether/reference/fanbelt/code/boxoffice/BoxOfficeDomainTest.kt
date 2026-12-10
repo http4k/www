@@ -1,6 +1,6 @@
-package boxoffice
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice
 
-import boxoffice.domain.SeatRef
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatRef
 import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo
 import org.http4k.fanbelt.testing.Verdict

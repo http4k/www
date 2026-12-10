@@ -1,6 +1,6 @@
 package content.howto.observe_a_fanbelt_app
 
-import boxoffice.App
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.App
 import io.lettuce.core.RedisClient
 import io.opentelemetry.api.OpenTelemetry
 import org.http4k.config.Environment.Companion.ENV

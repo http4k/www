@@ -1,12 +1,12 @@
-package boxoffice
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice
 
-import boxoffice.feature.BoxOfficeFeature
-import boxoffice.feature.OrdersFeature
-import boxoffice.web.BoxOfficeRoutes
-import boxoffice.web.EnsureViewer
-import boxoffice.web.ShowPage
-import boxoffice.web.TheatrePage
-import boxoffice.web.identified
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.OrdersFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.web.BoxOfficeRoutes
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.web.EnsureViewer
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.web.ShowPage
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.web.TheatrePage
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.web.identified
 import org.http4k.core.Method.GET
 import org.http4k.core.Response
 import org.http4k.core.Status.Companion.SEE_OTHER

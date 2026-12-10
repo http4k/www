@@ -1,4 +1,4 @@
-package features.rooms
+package content.ecosystem.aether.reference.fanbelt.code.features.rooms
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.StringValueFactory
@@ -7,7 +7,7 @@ import dev.forkhandles.values.UUIDValueFactory
 import dev.forkhandles.values.ValueFactory
 import dev.forkhandles.values.length
 import dev.forkhandles.values.regex
-import features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
 import org.http4k.fanbelt.store.Identified
 import java.util.UUID
 

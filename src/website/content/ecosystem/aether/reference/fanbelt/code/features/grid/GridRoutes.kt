@@ -1,6 +1,6 @@
-package features.grid
+package content.ecosystem.aether.reference.fanbelt.code.features.grid
 
-import features.principal
+import content.ecosystem.aether.reference.fanbelt.code.features.principal
 import org.http4k.core.Method.GET
 import org.http4k.core.Method.POST
 import org.http4k.core.Request

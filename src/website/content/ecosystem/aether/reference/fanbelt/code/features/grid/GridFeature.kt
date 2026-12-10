@@ -1,6 +1,6 @@
-package features.grid
+package content.ecosystem.aether.reference.fanbelt.code.features.grid
 
-import features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
 import org.http4k.fanbelt.feature.Allowed
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.feature.Feature

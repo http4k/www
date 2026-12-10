@@ -1,4 +1,4 @@
-package features.grid
+package content.ecosystem.aether.reference.fanbelt.code.features.grid
 
 import dev.forkhandles.values.Constraint.Companion.Invalid
 import dev.forkhandles.values.ConstraintProblem

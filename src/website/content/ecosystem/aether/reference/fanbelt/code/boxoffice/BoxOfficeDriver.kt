@@ -1,8 +1,8 @@
-package boxoffice
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice
 
-import boxoffice.domain.OrderStatus
-import boxoffice.domain.SeatRef
-import boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.OrderStatus
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatRef
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
 import org.http4k.fanbelt.testing.Verdict
 import java.time.Duration
 

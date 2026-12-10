@@ -1,4 +1,4 @@
-package features.notes
+package content.ecosystem.aether.reference.fanbelt.code.features.notes
 
 import dev.forkhandles.values.IntValue
 import dev.forkhandles.values.IntValueFactory
@@ -9,7 +9,7 @@ import dev.forkhandles.values.ValueFactory
 import dev.forkhandles.values.between
 import dev.forkhandles.values.length
 import dev.forkhandles.values.random
-import features.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.features.ViewerId
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.feature.Feature
 import org.http4k.fanbelt.feature.check

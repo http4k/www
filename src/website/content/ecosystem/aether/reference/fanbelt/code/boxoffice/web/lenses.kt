@@ -1,7 +1,7 @@
-package boxoffice.web
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.web
 
-import boxoffice.domain.SeatRef
-import boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatRef
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
 import org.http4k.lens.Path
 import org.http4k.lens.value
 

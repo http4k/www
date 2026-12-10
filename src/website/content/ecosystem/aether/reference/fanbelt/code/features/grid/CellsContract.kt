@@ -1,4 +1,4 @@
-package features.grid
+package content.ecosystem.aether.reference.fanbelt.code.features.grid
 
 import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo

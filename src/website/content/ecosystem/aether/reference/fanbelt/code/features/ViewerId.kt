@@ -1,4 +1,4 @@
-package features
+package content.ecosystem.aether.reference.fanbelt.code.features
 
 import dev.forkhandles.values.UUIDValue
 import dev.forkhandles.values.UUIDValueFactory

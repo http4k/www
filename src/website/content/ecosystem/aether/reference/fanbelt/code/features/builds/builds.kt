@@ -1,4 +1,4 @@
-package features.builds
+package content.ecosystem.aether.reference.fanbelt.code.features.builds
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.StringValueFactory

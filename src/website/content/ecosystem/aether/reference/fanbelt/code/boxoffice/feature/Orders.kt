@@ -1,13 +1,13 @@
-package boxoffice.feature
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature
 
-import boxoffice.domain.Booking
-import boxoffice.domain.Order
-import boxoffice.domain.OrderId
-import boxoffice.domain.OrderStatus
-import boxoffice.domain.ShowId
-import boxoffice.domain.ViewerId
-import boxoffice.domain.seatOrder
-import boxoffice.store.BoxOfficeTables
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Booking
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Order
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.OrderId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.OrderStatus
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.seatOrder
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.store.BoxOfficeTables
 import dev.forkhandles.values.random
 import org.http4k.fanbelt.store.Order.Newest
 import org.http4k.fanbelt.store.eq

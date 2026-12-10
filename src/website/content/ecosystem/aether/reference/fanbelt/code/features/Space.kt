@@ -1,9 +1,9 @@
-package features
+package content.ecosystem.aether.reference.fanbelt.code.features
 
-import features.builds.BuildLog
-import features.grid.GridTables
-import features.notes.Noticeboard
-import features.rooms.Rooms
+import content.ecosystem.aether.reference.fanbelt.code.features.builds.BuildLog
+import content.ecosystem.aether.reference.fanbelt.code.features.grid.GridTables
+import content.ecosystem.aether.reference.fanbelt.code.features.notes.Noticeboard
+import content.ecosystem.aether.reference.fanbelt.code.features.rooms.Rooms
 
 
 val SPACE_TABLES = setOf(GridTables.CELLS, BuildLog.BUILDS, Noticeboard.NOTES, Rooms.ROOMS, Rooms.LINES, Rooms.SEEN)

@@ -1,11 +1,11 @@
 package content.ecosystem.aether.reference.fanbelt.reference
 
-import boxoffice.domain.Actor
-import boxoffice.domain.Layout
-import boxoffice.domain.Opening
-import boxoffice.domain.ShowTitle
-import boxoffice.feature.BoxOffice
-import boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Layout
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Opening
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOffice
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
 import org.http4k.fanbelt.feature.Allowed
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.feature.Denied

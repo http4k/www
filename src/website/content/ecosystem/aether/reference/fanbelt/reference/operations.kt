@@ -1,7 +1,7 @@
 package content.ecosystem.aether.reference.fanbelt.reference
 
-import boxoffice.domain.Actor
-import boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
 import dev.forkhandles.values.UUIDValue
 import dev.forkhandles.values.UUIDValueFactory
 import org.http4k.fanbelt.feature.Allowed

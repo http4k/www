@@ -1,11 +1,11 @@
-package boxoffice.view
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.view
 
-import boxoffice.domain.OrderStatus
-import boxoffice.domain.SeatRef
-import boxoffice.domain.Show
-import boxoffice.domain.ShowId
-import boxoffice.domain.ShowTitle
-import boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.OrderStatus
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatRef
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Show
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
 import org.http4k.fanbelt.page.PageShell
 import org.http4k.template.ViewModel
 

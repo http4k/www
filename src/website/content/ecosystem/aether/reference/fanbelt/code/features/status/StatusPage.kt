@@ -1,4 +1,4 @@
-package features.status
+package content.ecosystem.aether.reference.fanbelt.code.features.status
 
 import org.http4k.fanbelt.page.Layout
 import org.http4k.fanbelt.page.Page

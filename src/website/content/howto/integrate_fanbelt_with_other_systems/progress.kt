@@ -1,6 +1,6 @@
 package content.howto.integrate_fanbelt_with_other_systems
 
-import boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
 import dev.forkhandles.values.UUIDValue
 import dev.forkhandles.values.UUIDValueFactory
 import org.http4k.core.HttpHandler

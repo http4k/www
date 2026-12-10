@@ -1,6 +1,6 @@
-package features.builds
+package content.ecosystem.aether.reference.fanbelt.code.features.builds
 
-import features.FeaturesJson.json
+import content.ecosystem.aether.reference.fanbelt.code.features.FeaturesJson.json
 import org.http4k.core.Method.POST
 import org.http4k.core.then
 import org.http4k.fanbelt.input.Statuses

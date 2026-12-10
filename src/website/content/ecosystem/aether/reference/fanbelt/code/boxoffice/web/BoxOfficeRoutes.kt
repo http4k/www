@@ -1,9 +1,9 @@
-package boxoffice.web
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.web
 
-import boxoffice.domain.Actor
-import boxoffice.domain.ShowSeat
-import boxoffice.feature.BoxOfficeFeature
-import boxoffice.feature.OrdersFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowSeat
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.OrdersFeature
 import org.http4k.core.Method.POST
 import org.http4k.core.Request
 import org.http4k.fanbelt.tenancy.Workspace

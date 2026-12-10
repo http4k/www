@@ -1,14 +1,14 @@
 package content.tutorial.building_with_fanbelt.part3
 
-import boxoffice.domain.Actor
-import boxoffice.domain.Layout
-import boxoffice.domain.Opening
-import boxoffice.domain.SeatRef
-import boxoffice.domain.ShowSeat
-import boxoffice.domain.ShowTitle
-import boxoffice.feature.BoxOfficeFeature
-import boxoffice.feature.Theatres
-import boxoffice.viewerNamed
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Layout
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Opening
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatRef
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowSeat
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowTitle
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.BoxOfficeFeature
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature.Theatres
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.viewerNamed
 import com.natpryce.hamkrest.assertion.assertThat
 import com.natpryce.hamkrest.equalTo
 import org.http4k.fanbelt.testing.TestTenant

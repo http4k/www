@@ -1,4 +1,4 @@
-package boxoffice.domain
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.StringValueFactory

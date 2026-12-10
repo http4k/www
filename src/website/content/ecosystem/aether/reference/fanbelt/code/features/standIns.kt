@@ -1,4 +1,4 @@
-package features
+package content.ecosystem.aether.reference.fanbelt.code.features
 
 import org.http4k.client.JavaHttpClient
 import org.http4k.core.HttpHandler

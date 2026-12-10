@@ -1,14 +1,14 @@
-package boxoffice.feature
+package content.ecosystem.aether.reference.fanbelt.code.boxoffice.feature
 
-import boxoffice.domain.Actor
-import boxoffice.domain.Header
-import boxoffice.domain.SeatMap
-import boxoffice.domain.SeatView
-import boxoffice.domain.ShowId
-import boxoffice.domain.ShowSeat
-import boxoffice.domain.ViewerId
-import boxoffice.domain.seatField
-import boxoffice.store.BoxOfficeTables
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Actor
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.Header
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatMap
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.SeatView
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ShowSeat
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.ViewerId
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.domain.seatField
+import content.ecosystem.aether.reference.fanbelt.code.boxoffice.store.BoxOfficeTables
 import org.http4k.fanbelt.feature.Allowed
 import org.http4k.fanbelt.feature.Changes
 import org.http4k.fanbelt.feature.Denied
