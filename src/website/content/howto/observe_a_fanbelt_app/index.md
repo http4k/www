@@ -54,22 +54,23 @@ Every step of a change is an event on `events`: `Executed(operation, actor, key,
 - **Record them:** `@RegisterExtension val marbles = MarbleEvents()`, passed as the app's events with `runtime.withEvents(marbles)`. After each test, it draws them as text and HTML in `build/reports/marbles`.
 - **Name the lanes:** give the page's `Viewing` the same actor function as the routes, to name lanes by person, and use `marbles.alias(key, name)` to name keys.
 - **Narrow it:** `marbles.record { … }` draws only the steps inside it.
-- **Pin one down** with an approval test: `approver.assertApproved(AsciiMarbles().render(name, marbles.timeline()).content)`.
+- **Pin one down** with an approval test: `approver.assertApproved(AsciiMarbles.render(name, marbles.timeline()).content)`.
 
-This trace comes from a ticket app. Two people, ann and bob, look at the same show, Midnight Owls, in the `nyc` tenant. ann reserves a seat, and then bob tries to reserve the same one:
+This trace comes from a todo app. Two people, ann and bob, have the `team` tenant's todo list open. The page has two regions: `#todos` lists every todo, and `#mine` counts the todos the viewer added. ann adds "Buy milk", and then bob adds the same todo:
 
 ```
-ann reserve @nyc             -✓--------------------------------------
-bob reserve @nyc             -----------------------✗----------------
-bookings:Midnight Owls @nyc  ---●------------------------------------
-#seats(Midnight Owls) @nyc   ---------●------------------------------
-#basket(ann) @nyc            -------------●--------------------------
-#basket(bob) @nyc            -----------------○----------------------
-ann #seats @nyc              -----------●----------------------------
-bob #seats @nyc              ---------------------●------------------
+ann add @team     -✓----------------
+bob add @team     -----------------✗
+todos @team       ---●--------------
+#todos @team      -----●------------
+#mine(ann) @team  -------●----------
+#mine(bob) @team  ---------○--------
+ann #mine @team   -----------●------
+ann #todos @team  -------------●----
+bob #todos @team  ---------------●--
 ```
 
-Read it from left to right. ann's `reserve` changes (`✓`) and publishes the show's bookings. The show's `#seats` region is read again and changes, and ann is sent the new seats. ann's `#basket` is read again and changes. bob's `#basket` is read again, but has nothing new (`○`). bob is sent the new seats. Then bob's `reserve` is rejected (`✗`), so it publishes nothing.
+Read it from left to right. ann's `add` changes (`✓`) and publishes the `todos` topic. The `#todos` region is read again and changes. ann's `#mine` is read again and changes. bob's `#mine` is read again, but has nothing new (`○`), so bob is not sent it. ann is sent her new count and the new list, and bob is sent the new list. Then bob's `add` is rejected (`✗`), because the todo is already on the list, so it publishes nothing.
 
 `✓` changes, `✗` rejected, `⊘` denied or hidden, `●` happened, `○` nothing changed.
 
