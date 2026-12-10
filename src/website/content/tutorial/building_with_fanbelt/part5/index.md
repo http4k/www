@@ -1,8 +1,8 @@
 ---
-title: "Building with Fanbelt Part 5: The app"
+title: "Live Apps with Fanbelt Part 5: The app"
 description: Wiring the app, running background jobs, and testing at three depths
 weight: 5
-series: Building with Fanbelt
+series: Live Apps with Fanbelt
 ---
 
 The outer ring: what the features run on, the work they leave for later, and the node that serves it all.

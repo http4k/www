@@ -1,8 +1,8 @@
 ---
-title: "Building with Fanbelt Part 2: The domain"
+title: "Live Apps with Fanbelt Part 2: The domain"
 description: Values, rows and tables, and the domain class of the box office
 weight: 2
-series: Building with Fanbelt
+series: Live Apps with Fanbelt
 ---
 
 Start at the centre: the values, the rows and your logic. None of it depends on Fanbelt's web side, and most of it doesn't depend on Fanbelt at all.

@@ -1,8 +1,8 @@
 ---
-title: "Building with Fanbelt Part 3: The feature"
+title: "Live Apps with Fanbelt Part 3: The feature"
 description: States, presence, rules and operations, tested with no HTTP
 weight: 3
-series: Building with Fanbelt
+series: Live Apps with Fanbelt
 ---
 
 One ring out: what people can see and do with that domain. There's still no web, and everything here runs in a test with no server.

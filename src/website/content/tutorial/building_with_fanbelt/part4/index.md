@@ -1,8 +1,8 @@
 ---
-title: "Building with Fanbelt Part 4: The web"
+title: "Live Apps with Fanbelt Part 4: The web"
 description: Routes, regions and pages that stay live in every browser
 weight: 4
-series: Building with Fanbelt
+series: Live Apps with Fanbelt
 ---
 
 Out of process: two new things, the browser and HTTP.

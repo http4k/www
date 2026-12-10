@@ -1,8 +1,8 @@
 ---
-title: "Building with Fanbelt Part 1: The idea"
+title: "Live Apps with Fanbelt Part 1: The idea"
 description: The problem Fanbelt solves, the model behind it, and setting up the box office
 weight: 1
-series: Building with Fanbelt
+series: Live Apps with Fanbelt
 ---
 
 This tutorial builds one app, a box office, from plain Kotlin values up to a live, multi-user page, one concept at a time. Each part adds one ring around the last: the domain, the feature, the web, and the app that runs it.
