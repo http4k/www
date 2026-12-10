@@ -410,6 +410,7 @@ Add an index for each field you filter or sort on: see [Recipe: production](/how
 | `FANBELT_PRESENCE_HEARTBEAT` | 10 s | How often a node renews its presence leases. |
 | `FANBELT_PRESENCE_TTL` | 30 s | How long a lease lasts without renewal. Must be more than twice the heartbeat. |
 | `FANBELT_BACKPLANE_HEAL` | 5 min | How often every view re-reads, and every recorded job runs, to catch anything a lost message missed. |
+| `FANBELT_DEV` | false | Shows the [debug panel](/howto/observe_a_fanbelt_app/#debug-panel) on every page. Leave it off in production. |
 
 ## Limitations
 

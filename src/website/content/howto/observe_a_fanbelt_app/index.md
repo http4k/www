@@ -1,7 +1,7 @@
 ---
 layout: howto
 title: "Observe a Fanbelt app"
-description: Recipes for events, tracing and marble diagrams in Fanbelt apps
+description: Recipes for events, tracing, marble diagrams and the debug panel in Fanbelt apps
 tags: [ "Fanbelt" ]
 ---
 
@@ -70,3 +70,11 @@ bob #seats @nyc              ---------------------●------------------
 `✓` changes, `✗` rejected, `⊘` denied or hidden, `●` happened, `○` nothing changed.
 
 - **Gotcha:** to move time under a real browser, give the `App` a `TestScheduler(Instant.now())` and its `clock`, start `scheduler.pumping()` so work queued by the server runs without a tick, and move time with `scheduler.tick(by)`. A closed tab is only noticed when a keepalive ping fails, so call `scheduler.noticeClosedTabs()` after closing one.
+
+### Debug panel
+
+To see which parts of a page each push changes, set `FANBELT_DEV=true` in the `Environment` you give `AppInfra`. Then every page the `Node` serves shows a badge in its bottom-right corner.
+
+- **Each push** outlines the elements it changed for a moment, and the badge counts it. Changes made in the browser, such as a `data-show` or typing, don't flash.
+- **Click the badge** to turn the panel off or on. The browser remembers your choice.
+- **Gotcha:** a page that your app compresses itself gets no panel. The `Node` compresses, so remove your own `Compression` filter.
