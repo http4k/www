@@ -8,7 +8,7 @@ weight: 1
 description: "Fanbelt's concepts, and the shape of its API."
 ---
 
-Fanbelt's concepts, and the one rule that shapes every call. Each concept has a page of its own: what to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from two apps: a **box office**, and a software team's **project space**, which has one small feature per pattern.
+Fanbelt's concepts, and the one rule that shapes every call. Each concept has a page of its own: what to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from a **box office**: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. Each page shows the parts it uses.
 
 ```
 browser action ──▶ POST ──▶ scope.execute(operation) { domain writes; returns Changes.of(states) }
@@ -48,5 +48,5 @@ Every call follows one rule, so a call you haven't seen can be guessed.
 | `tenant` | a test | `read`, `execute`, `given`, `join`, `carry`, `open` |
 
 - **The actor comes before the key,** in calls, declarations and lambdas alike: `scope.join(watching, fan, show)`, `presence(Members, Keys)`, `rule { ctx, actor, key -> }`, a region's view `{ model, actor, key -> }`.
-- **Every form exists wherever one does:** with and without a key, and with and without an actor. Leave out what you don't have: `scope.read(shows)`, `workspace.read(grid.cells, viewer) { cells -> }`.
+- **Every form exists wherever one does:** with and without a key, and with and without an actor. Leave out what you don't have: `scope.read(shows)`, `workspace.read(boxOffice.fan, asFan) { fan -> }`.
 - **Lambdas are handed values, never the request.** A binding works the actor and key out from the request; the lambda gets them.

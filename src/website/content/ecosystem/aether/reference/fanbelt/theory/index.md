@@ -47,7 +47,7 @@ Everything else, including authorisation, live pages, presence, expiry and backg
 9. **Time is a "not before".** A state that depends on the clock says when it goes stale, as a reservation's expiry does, and its watchers read it again then. A job's retry is the same idea, kept by Fanbelt: a failed key runs again a second later. The retry time isn't stored, so after a restart the key runs at once. There's no backoff, and giving up is up to the app.
 10. **Every node is woken; one node acts.** A wake names the job, tenant and key. A node runs it only if that tenant's recorded row is still there, so the record is the only source of who owes what. Each run takes a lock on its job, tenant and key without waiting. A node that can't take it leaves the key to the holder, which runs it again if it was named meanwhile. The lock lasts only as long as the run. Operations never take it, so what the body acts on can change while it runs, and the operations it calls decide from current state (rule 1).
 11. **A job acts on every run.** A region skips a value equal to the last one it showed, but a job mustn't: a retry reads a value that hasn't changed, so skipping it would drop the retry.
-12. **A model is bounded by its key.** What a state reads grows with its key, never with the tenant's history. An operation can only publish keys it knows, so a topic is often coarser than the read that watches it: a window of chat history watches its channel's topic, and reads only the messages it shows.
+12. **A model is bounded by its key.** What a state reads grows with its key, never with the tenant's history. An operation can only publish keys it knows, so a topic is often coarser than the read that watches it: a window of a long list watches the list's topic, and reads only the items it shows.
 
 ## On the web
 
@@ -68,17 +68,6 @@ The rules say nothing about HTTP. On the web, they lead to these:
 
 What's less common is pushing authorisation, presence and time through the same mechanism, all the way to server-rendered HTML.
 
-## Tested so far
-
-| Prediction | Where | Result |
-|---|---|---|
-| A rule is a state, so a page and an operation can share it | team chat: `visibleChannel` guards the channel pages and every channel operation | Held |
-| Operations can't depend on presence | core: a rule an operation uses fails if it reads presence | Held (rule 4) |
-| Derive rather than store | team chat: teammates derived from read marks, and a stored table dropped | Held |
-| The key is the cost | team chat: the team's roster is one read for everyone, and each member's sidebar one read for them | Held (rule 6) |
-| Background work is a watcher on a state | chat link previews and helpdesk notifications, each watching a state, with a resync to find tenants | Worked, and found rules 7 and 8, but didn't pay: a forgotten publish became a delay rather than a test failure, and every tenant needed a watcher. Replaced by the next row |
-| A job on one key, woken by the operation that names it | box office payments, helpdesk notifications, chat link previews | Held. Work happens at once, a forgotten wake fails the app's tests, and a lock per key replaced each app's own claims, leases and backoff. The cost: retry is fixed at a second, and giving up is each app's (the helpdesk stops after four tries; the box office never does) |
-
 ## Edges
 
 - **Effects outside the app happen at least once.** If a node acts and dies before its recorded key is deleted, the key runs again. Only an idempotency key at the far end makes it effectively once. The theory can't remove this; it only makes the window explicit.
@@ -90,5 +79,5 @@ What's less common is pushing authorisation, presence and time through the same 
 ## Open questions
 
 - Should Fanbelt offer backoff, or a dead letter after so many attempts, rather than leaving both to each app?
-- When an operation must name a job in a feature it doesn't build on, should the job's topic be declared apart from both? The team chat turned a dependency around instead.
+- When an operation must name a job in a feature it doesn't build on, should the job's topic be declared apart from both?
 - Can rule 8 be enforced, for example by a test kit check that a region or job settles?

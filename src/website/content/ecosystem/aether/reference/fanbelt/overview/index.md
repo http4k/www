@@ -67,6 +67,8 @@ A POST never answers with new UI. It runs an **operation**, which writes to stor
 
 A region re-renders when something it read changes. Each read records the topics it touched, and the region subscribes to them. When one is published, the region re-reads once, renders for each viewer, and sends HTML only to the screens where it changed. There's no subscription list to maintain.
 
+These two walk-throughs follow a box office: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. `reserve` is the operation, `watching` is a presence, and `ShowSeat` is the id of one seat at one show.
+
 ### Bob opens a show
 
 1. **Open.** Bob's browser asks for `/theatres/demo/shows/<show>`.

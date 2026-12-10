@@ -23,13 +23,18 @@ Write scenarios once as a contract, against a driver interface of verbs (`adds`,
 
 One tenant, `acme`, on a deterministic `TestRuntime`, in memory unless the last argument builds storage from its runtime, as `AppInfra`'s does (`TestTenant { runtime -> storage }`); build features from `tenant.runtime`.
 
+Here, a box office test opens a theatre with one show. Bob watches the show, ann reserves a seat, and then bob tries to reserve the same seat. `Theatres` is the app's tenancy, and `BoxOfficeFeature` has a `bookings` state, a `watching` presence, a `watch` visit and a `reserve` operation:
+
+{{< kotlin file="BoxOfficeTest.kt" region="test" >}}
+
+
 - **The tenant doesn't exist until a step creates it,** and a step before then is `Hidden`, as in the app. Arrange with `given(theatres.open, Actor.System, opening)`, which returns the new `Tenant` and fails the test if refused, or `given(PlainTenancy.create)` for an empty tenant. `create(creation, actor, input)` and `delete(deletion, actor)` return a `Verdict`, to test the app's own creations and deletions. Build the runtime first, then the features and the tenancy from it: `TestTenant(runtime)`.
-- **Steps run in the tenant,** with the operation or state as the first argument: `tenant.execute(boxOffice.reserve, actor, seat)` returns a `Verdict`; `read(seatMap, show)`, `join(watching, actor, show)` and `carry(here, actor, key, value)` (no key: `read(state)`, `join(presence, actor)`, `carry(presence, actor, value)`). For several steps, use `with(tenant) { … }`.
+- **Steps run in the tenant,** with the operation or state as the first argument: `tenant.execute(boxOffice.reserve, actor, seat)` returns a `Verdict`; `read(bookings, show)`, `join(watching, actor, show)` and `carry(looking, actor, key, value)` (no key: `read(state)`, `join(presence, actor)`, `carry(presence, actor, value)`). For several steps, use `with(tenant) { … }`.
 - **Arrange with `given(operation, actor, input)`:** it returns the operation's result, and fails the test if it is refused. `tables { … }` reads the tenant's rows no state shows, `tick(duration)` moves the clock and `settle()` runs what's pending.
 - The `TestRuntime` you give it records events in `runtime.events`, so a test can check a failure path.
 - **Attached to an app:** build the infra, give it to `App`, and attach the tenant to it, so the test acts and reads in the app it drives over HTTP: `val infra = AppInfra(runtime)`, `App(runtime) { infra }.apply { start() }`, then create the tenant through the app's tenancy on that infra, and attach to it: `TestTenant(infra, TenantId.of("acme"))`. The app's runtime needs a `TestScheduler`, which the tenant runs as it settles. The node starts and closes the infra.
-- `tenant.runs(orders.charge)` runs those jobs on the tenant's node: a named job has run by the time `execute` returns, and its retries run as `tick` moves the clock. Build the features from the tenant first, so they can be given to it.
-- **Missed publishes fail the step that missed them.** After each `execute`, `given`, `join`, `carry`, `tick` and `settle`, and before each `read`, every state the test has read is read again, and one that changed without its topics being published fails the step. It only checks states the test has read, so read what a page would show before acting. A visit opens as a page's would on connecting (`val visit = tenant.open(rooms.enter, ann, plans)`), settling after arriving and again when it's closed.
+- `tenant.runs(orders.charge)` runs those jobs on the tenant's node (here, the payment job from [Jobs](/ecosystem/aether/reference/fanbelt/jobs/)): a named job has run by the time `execute` returns, and its retries run as `tick` moves the clock. Build the features from the tenant first, so they can be given to it.
+- **Missed publishes fail the step that missed them.** After each `execute`, `given`, `join`, `carry`, `tick` and `settle`, and before each `read`, every state the test has read is read again, and one that changed without its topics being published fails the step. It only checks states the test has read, so read what a page would show before acting. A visit opens as a page's would on connecting (`val visit = tenant.open(boxOffice.watch, bob, show)`), settling after arriving and again when it's closed.
 
 ## UI driver: `browser`
 

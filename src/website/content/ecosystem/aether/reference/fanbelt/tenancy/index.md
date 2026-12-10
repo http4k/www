@@ -10,6 +10,12 @@ weight: 6
 
 A tenant is one of your product's separate spaces, such as a theatre. Every request belongs to one tenant.
 
+Here, each theatre in a box office is a tenant. A new theatre opens with its first shows, written by a domain class of the tenancy's own:
+
+{{< kotlin file="tenancy.kt" region="domain" >}}
+
+`Theatres` opens a theatre with an `Opening`, and only the system may close one:
+
 {{< kotlin file="tenancy.kt" region="tenancy" >}}
 
 {{< kotlin file="tenancy.kt" region="usage" >}}

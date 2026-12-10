@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.reference
+package content.ecosystem.aether.reference.fanbelt.tenancy
 
 import dev.forkhandles.values.StringValue
 import dev.forkhandles.values.StringValueFactory

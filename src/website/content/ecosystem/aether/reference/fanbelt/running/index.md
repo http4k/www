@@ -30,7 +30,7 @@ weight: 7
 
 ## The shape of an app
 
-Every example keeps the same parts in the same places, so you can find anything in any of them. The folders follow the rings:
+Keep the same parts in the same places in every app, so you can find anything in any of them. The folders follow the rings. Here, for a box office:
 
 ```
 boxoffice/
@@ -54,10 +54,10 @@ It's a convention, not a rule: Fanbelt doesn't look at your folders.
 
 A publish costs one read for each key that watches it, on each node, and then a render for each viewer whose view differs. Re-rendering a whole region is cheap; what makes an app slow is the shape of its states:
 
-- **A model is bounded by its key.** A window of notes reads its window, not the whole board: [watch coarse, read narrow](/howto/build_live_ui_with_fanbelt/#watch-coarse-read-narrow).
-- **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat, who owns a room) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region. Only data that differs per viewer gets a per-viewer key.
+- **A model is bounded by its key.** A window of the newest orders reads its window, not every order: [watch coarse, read narrow](/howto/build_live_ui_with_fanbelt/#watch-coarse-read-narrow).
+- **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region. Only data that differs per viewer gets a per-viewer key.
 - **A state with no key that everyone watches must be cheap.** Don't gather every member's view of the tenant into one: key it per member, so it's read again only when what that member sees changes.
-- **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. Entering a room marks it seen, and that changes only the viewer's own `seen`.
+- **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. A visit that marks what the viewer has seen changes only that viewer's own record.
 - **Every filtered field has an index, and every list read a limit.**
 
 ## Production
