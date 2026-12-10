@@ -6,7 +6,7 @@ title: "Fanbelt: Glossary"
 description: "Every Fanbelt term, in one place."
 ---
 
-Fanbelt builds live, multi-user web apps on http4k: the server holds the state, and every open page re-renders what changed. These are its terms. To learn them in order, read [the guide](/ecosystem/aether/reference/fanbelt/guide/); for their API, [the reference](/ecosystem/aether/reference/fanbelt/reference/).
+Fanbelt builds live, multi-user web apps on http4k: the server holds the state, and every open page re-renders what changed. These are its terms. To learn them in order, read [the tutorial](/tutorial/building_with_fanbelt/part1/); for their API, [the reference](/ecosystem/aether/reference/fanbelt/reference/).
 
 ## The model
 

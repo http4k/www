@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.guide
+package content.tutorial.building_with_fanbelt.part4
 
 import org.http4k.core.Method.GET
 import org.http4k.core.Request

@@ -1,4 +1,4 @@
-package content.ecosystem.aether.reference.fanbelt.guide
+package content.tutorial.building_with_fanbelt.part3
 
 import boxoffice.domain.Actor
 import boxoffice.domain.Layout
