@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "Storage: JDBC"
+linkTitle: "JDBC"
 description: Feature overview of the http4k Connect JDBC Storage module
 ---
 

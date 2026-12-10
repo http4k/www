@@ -3,6 +3,9 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: Storage
+url: /ecosystem/connect/reference/storage/
+aliases:
+  - /ecosystem/connect/reference/storage/core/
 description: Feature overview of the http4k Connect Storage Core module
 ---
 

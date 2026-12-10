@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "Storage: Redis"
+linkTitle: "Redis"
 description: Feature overview of the http4k Connect Redis Storage module
 ---
 

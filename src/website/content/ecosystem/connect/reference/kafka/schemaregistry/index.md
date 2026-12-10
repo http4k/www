@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "Kafka: Schema Registry"
+linkTitle: "Schema Registry"
 description: Feature overview of the http4k Connect Kafka Schema Registry modules
 ---
 

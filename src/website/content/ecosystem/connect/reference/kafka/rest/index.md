@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "Kafka: Rest Proxy"
+linkTitle: "Rest Proxy"
 description: Feature overview of the http4k Connect Kafka Rest Proxy modules
 ---
 

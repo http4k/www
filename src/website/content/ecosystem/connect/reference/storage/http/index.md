@@ -3,6 +3,7 @@ category: Reference
 type: ecosystem
 ecosystem: http4k Connect
 title: "Storage: HTTP"
+linkTitle: "HTTP"
 description: Feature overview of the http4k Connect HTTP Storage module
 ---
 
