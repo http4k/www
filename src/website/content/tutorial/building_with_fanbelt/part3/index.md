@@ -20,8 +20,9 @@ Add a presence and a visit to `BoxOfficeFeature` in `feature.kt`:
 {{< kotlin file="feature.kt" region="watching" >}}
 
 - **A presence is the third kind of state:** who is here now. You read it as you read any state, and it has a topic too.
-- **It isn't stored.** A fan holds a lease while their page is open. Joining and leaving publish its topic, as an operation does.
-- **A visit says what happens when a page connects.** `watch` joins `watching`, and `join` returns the lease. When the page closes its stream, Fanbelt closes the lease, and the fan leaves.
+- **It isn't stored.** A fan is in it while their page is open. Joining and leaving publish its topic, as an operation does.
+- **A visit runs when a page connects, and returns what to undo when it disconnects.**
+- **`join` puts the fan in `watching`, and gives back a `Subscription` that takes them out again.** `watch` returns it, so when the fan closes the page, Fanbelt closes it, and the fan leaves.
 
 ## Step 3. Show who is watching
 
