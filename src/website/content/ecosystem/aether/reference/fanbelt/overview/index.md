@@ -140,7 +140,7 @@ dependencies {
 }
 ```
 
-Fanbelt is part of http4k Enterprise Edition.
+Until v7, Fanbelt is only available through the [http4k Enterprise Edition](/enterprise).
 
 ## Modules
 
