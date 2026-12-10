@@ -37,7 +37,7 @@ faq:
     items:
       - q: I am having a problem with the usage of Moshi, Jackson or GSON for auto marshalling
         a: |
-          Please see the [custom FAQ](/ecosystem/http4k/reference/json/) for JSON handling questions.
+          Please see the [custom FAQ](/ecosystem/http4k/reference/format/json/) for JSON handling questions.
       - q: My application uses Lenses, but when they fail I get an HTTP 500 instead of the promised 400.
         a: |
           You forgot to add the `ServerFilters.CatchLensFailure` filter to your Server stack.

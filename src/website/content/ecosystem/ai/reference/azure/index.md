@@ -4,8 +4,6 @@ type: ecosystem
 ecosystem: http4k AI
 title: "AzureAI"
 description: Feature overview of the http4k AI Azure modules
-aliases:
-    - /ecosystem/http4k/reference/azure/
 ---
 
 
