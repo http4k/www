@@ -1,24 +1,12 @@
 ---
-sitemap:
-    disable: true
 title: "http4k Fanbelt"
 tagline: "Live apps. Without the SPA."
 layout: "product"
 type: "product"
 subdomain: fanbelt
 tier: community
-coming_soon: true
+docs_link: https://www.http4k.org/ecosystem/aether/reference/fanbelt/
 description: "Build live, multi-user web apps on http4k. The server holds the state, every screen updates for everyone looking at it, and every scenario runs **in memory** - from the domain to a real browser."
-navigation:
-    -   name: datastar
-        title: Datastar
-        url: https://data-star.dev
-    -   name: orion
-        title: The Orion technique
-        url: https://orion-tour.pages.dev/
-    -   name: http4k
-        title: http4k
-        url: https://http4k.org
 features:
     -   title: One copy<br>of the state
         icon: testability
@@ -172,5 +160,4 @@ showcase:
             -   label: The marble diagram
                 image: fanbelt-marbles.webp
                 alt: A marble diagram of two fans going for the same seat
-email_form_id: c6f89bd51f
 ---
