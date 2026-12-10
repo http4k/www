@@ -174,6 +174,10 @@
 
 .docs .aside .ecoLink.active::before { content: "\2022"; margin-right: 7px; }
 
+.docs .aside .ecoLink.ecoParent::after { content: "\203A"; display: inline-block; margin-left: 6px; transition: transform 0.15s; }
+
+.docs .aside .ecoLink.ecoParent.open::after { transform: rotate(90deg); }
+
 .docs-pager {
     display: flex;
     justify-content: space-between;

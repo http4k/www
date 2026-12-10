@@ -68,19 +68,22 @@
                     {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix $self.RelPermalink .RelPermalink) }}{{ $nested = true }}{{ end }}
                     {{ end }}
                     {{ if not $nested }}
-                    {{ $ordered = $ordered | append (dict "page" $self "nested" false) }}
-                    {{ if strings.HasPrefix $.Page.RelPermalink $self.RelPermalink }}
+                    {{ $children := slice }}
                     {{ range $refs }}
-                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix .RelPermalink $self.RelPermalink) }}{{ $ordered = $ordered | append (dict "page" . "nested" true) }}{{ end }}
+                    {{ if and (ne .RelPermalink $self.RelPermalink) (strings.HasPrefix .RelPermalink $self.RelPermalink) }}{{ $children = $children | append (dict "page" . "nested" true) }}{{ end }}
                     {{ end }}
-                    {{ end }}
+                    {{ $parent := gt (len $children) 0 }}
+                    {{ $open := and $parent (strings.HasPrefix $.Page.RelPermalink $self.RelPermalink) }}
+                    {{ $ordered = $ordered | append (dict "page" $self "nested" false "parent" $parent "open" $open) }}
+                    {{ if $open }}{{ $ordered = $ordered | append $children }}{{ end }}
                     {{ end }}
                     {{ end }}
                     {{ range $ordered }}
                     {{ $nested := .nested }}
+                    {{ $parentClass := cond (eq .parent true) (cond .open "ecoParent open" "ecoParent") "" }}
                     {{ with .page }}
                     <li class="mt-1{{ if $nested }} ms-3{{ end }}">
-                        <a href="{{ .RelPermalink }}" class="ecoLink {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .LinkTitle }}</a>
+                        <a href="{{ .RelPermalink }}" class="ecoLink {{ $parentClass }} {{ if eq .RelPermalink $.Page.RelPermalink }}active{{ end }}">{{ .LinkTitle }}</a>
                         {{ if and .Params.tier (ne $primaryEco "http4k Enterprise") (ne $primaryEco "http4k Pro") }}
                         <a href="/pro" class="text-decoration-none" title="Get http4k Pro modules!">
                             <span style="transform: translateY(-10%);" class="ms-1 badge text-bg-pro hover:opacity-80 transition-opacity">pro</span>
