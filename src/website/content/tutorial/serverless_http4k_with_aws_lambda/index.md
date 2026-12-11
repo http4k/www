@@ -91,7 +91,7 @@ pulumi destroy --stack dev --yes
 #### Congratulations!
 You have successfully deployed and invoked an http4k Lambda to AWS!
 
-To see a complete example of a similar setup, you can check out the complete [AWS Lambda](https://github.com/http4k/examples/tree/master/aws-lambda-http) app from the [http4k Examples repo](https://github.com/http4k/examples/)
+To see a complete example of a similar setup, you can check out the complete [AWS Lambda](https://github.com/http4k/examples/tree/master/http4k-core/aws-lambda-http) app from the [http4k Examples repo](https://github.com/http4k/examples/)
 
 
 [Your first http4k app]: /tutorial/your_first_http4k_app/

@@ -108,5 +108,5 @@ You have successfully:
 4. Tested the application entirely in-memory with no custom libraries or code.
 5. Packaged your http4k app into a ZIP file.
 
-To see a similar application, you can check out the complete [Hello World](https://github.com/http4k/examples/tree/master/hello-world) app from the [http4k Examples repo](https://github.com/http4k/examples/)
+To see a similar application, you can check out the complete [Hello World](https://github.com/http4k/examples/tree/master/http4k-core/hello-world) app from the [http4k Examples repo](https://github.com/http4k/examples/)
 
