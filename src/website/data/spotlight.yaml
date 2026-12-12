@@ -2,7 +2,7 @@
   eyebrow: LATEST FROM THE TEAM
   title: "Is your Kotlin stack ready for post-quantum? Here's http4k's answer."
   body: "The NSA and eight of the biggest tech companies say move to post-quantum cryptography as soon as possible. http4k runs no crypto of its own, ships FIPS-friendly defaults and is ready for post-quantum keys and tokens today."
-  link: { text: Read the news, url: /news/ }
+  link: { text: Read the news, url: /news/is-your-kotlin-stack-ready-for-post-quantum/ }
   card:
     title: "news · 2026"
     lines:
