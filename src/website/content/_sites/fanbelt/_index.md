@@ -93,9 +93,9 @@ code_steps:
         status: "&#8644; Live over one SSE stream"
     -   title: Write the scenario once
         description: "A **contract** describes what fans see, in the app's own language. It knows nothing about how it is driven."
-        file: BoxOfficeContract.kt
+        file: SeatingContract.kt
         snippet: |
-            interface BoxOfficeContract {
+            interface SeatingContract {
                 val driver: BoxOfficeDriver
 
                 @Test
@@ -128,7 +128,7 @@ code_steps:
                 override val driver = PlaywrightBoxOfficeDriver()
             }
         alt: The contract run by a domain, an emulated browser and a Playwright driver
-        status: "&#10003; Every scenario &#215; 3 drivers"
+        status: "&#10003; 8 scenarios &#215; 3 drivers"
         status_kind: pass
     -   title: Scale out
         description: "Develop and test on **one node, in memory**. In production, use **Postgres** for storage and **Redis** for the bus and presence. Your features, pages and tests do not change."
