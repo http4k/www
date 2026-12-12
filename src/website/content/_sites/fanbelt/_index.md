@@ -171,7 +171,7 @@ showcase:
                 alt: "The marble diagram that the box office's test draws: each step of both fans' reservations, grouped by stage, with a line from each step to the steps it led to"
     -   title: Compact by design
         eyebrow: // BY THE NUMBERS
-        lede: "You can do a lot with a little, and no client JavaScript. This is the whole box office:"
+        lede: "You can do a lot with a little, writing no client JavaScript. This is the whole box office:"
         stats:
             -   value: "~280"
                 label: lines of Kotlin
