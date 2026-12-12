@@ -8,7 +8,7 @@
     lines:
       - { text: "as of 6.67.0.0-ee", tone: dim }
       - { text: "FIPS-friendly defaults", tone: ok }
-      - { text: "Post quantum ready servers", tone: ok }
+      - { text: "Post-quantum ready servers", tone: ok }
       - { text: "signed CBOM per EE module", tone: ok }
 
 - tab: Showcase
