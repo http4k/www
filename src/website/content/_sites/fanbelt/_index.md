@@ -25,14 +25,14 @@ features:
         icon: support
         colour: violet
         description: "Every action ends **Accepted**, **Rejected**, **Denied** or **Hidden**, decided on the server. Pages, routes and operations all ask the same rule."
-    -   title: Tested without<br>a browser
+    -   title: Tested in memory,<br>then in a browser
         icon: testability
         colour: red
-        description: "A **TestTenant** runs your features in memory on a clock you control - and fails any change that forgets to say what changed."
-    -   title: One contract,<br>three drivers
+        description: "Write each scenario **once**. Run it in memory on a clock you control, then through an emulated **Datastar** browser and a real **Chromium**, with the same assertions every time."
+    -   title: Observable<br>out of the box
         icon: supportive
         colour: orange
-        description: "Write each scenario **once**. Run it through the domain, an emulated **Datastar** browser and a real **Chromium** - the same assertions every time."
+        description: "Every request, operation, read and job is an **OpenTelemetry** span, and every event carries its trace. Run under the OTel agent and there is nothing to wire."
     -   title: Multi-tenant<br>by design
         icon: footprint
         colour: pink
@@ -93,9 +93,9 @@ code_steps:
         status: "&#8644; Live over one SSE stream"
     -   title: Write the scenario once
         description: "A **contract** describes what fans see, in the app's own language. It knows nothing about how it is driven."
-        file: SeatingContract.kt
+        file: BoxOfficeContract.kt
         snippet: |
-            interface SeatingContract {
+            interface BoxOfficeContract {
                 val driver: BoxOfficeDriver
 
                 @Test
@@ -128,25 +128,25 @@ code_steps:
                 override val driver = PlaywrightBoxOfficeDriver()
             }
         alt: The contract run by a domain, an emulated browser and a Playwright driver
-        status: "&#10003; 8 scenarios &#215; 3 drivers"
+        status: "&#10003; Every scenario &#215; 3 drivers"
         status_kind: pass
     -   title: Scale out
         description: "Develop and test on **one node, in memory**. In production, use **Postgres** for storage and **Redis** for the bus and presence. Your features, pages and tests do not change."
         file: main.kt
         snippet: |
             // One node, in memory: for development and every test
-            val storage = InMemoryDocumentStorage()
+            val inMemory = InMemoryDocumentStorage()
 
-            App(runtime, { AppInfra(it, storage) })
+            App(runtime, { AppInfra(it, inMemory) })
                 .asServer(Jetty(8000)).start()
 
             // Many nodes: Postgres for storage, Redis for the bus and presence
-            val storage = PostgresDocumentStorage(database(), json)
+            val postgres = PostgresDocumentStorage(database(), json)
             val redis = RedisClient.create(REDIS_URL)
 
             App(runtime, { runtime ->
                 AppInfra(
-                    runtime, storage,
+                    runtime, postgres,
                     RedisTransport(redis), RedisPresenceBackend(redis), ENV
                 )
             }).asServer(Jetty(8000)).start()
