@@ -26,10 +26,17 @@
 
 .product-showcase__group + .product-showcase__group { margin-top: 48px; }
 .product-showcase__title { text-align: center; font-size: var(--fs-h3); font-weight: 700; color: var(--ink); margin: 0 0 20px; }
+.product-showcase__lede { text-align: center; margin: 20px auto 0; }
+.product-stats { --cols: 5; margin-top: 20px; }
+.product-stat { padding: 20px; text-align: center; }
+.product-stat__num { font-size: 2.25rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); line-height: 1.1; }
+.product-stat__label { font-size: 0.9rem; line-height: 1.45; color: var(--text-muted); margin-top: 6px; }
+@media (max-width: 991.98px) { .product-stats { --cols: 3; } }
+@media (max-width: 767.98px) { .product-stats { --cols: 2; } }
 .product-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 20px; } // tab pills reuse .chip (_lists.scss)
 .product-shot { display: none; }
 .product-shot.active { display: block; }
-.product-shot img { width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.product-shot img, .product-shot video { width: 100%; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); }
 
 .product-pricing { max-width: 1000px; margin: 0 auto; padding: 80px 36px; text-align: center; }
 .product-license { font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); margin: 0 auto 36px; max-width: 640px; }
@@ -42,7 +49,7 @@
 .product-logos img { max-width: 100%; max-height: 46px; object-fit: contain; }
 
 .product-subscribe { max-width: 700px; margin: 0 auto; padding: 80px 36px; text-align: center; }
-.product-subscribe h2 { font-size: var(--fs-h2); font-weight: 700; color: var(--ink); margin: 0 0 12px; }
+.product-subscribe h2 { font-size: var(--fs-h2); font-weight: 700; color: var(--ink); margin: 0 0 20px; }
 .product-subscribe p { font-size: 1.05rem; line-height: 1.6; color: var(--text-muted); margin: 0 0 20px; }
 .product-subscribe p a { color: var(--blue-dark); }
 

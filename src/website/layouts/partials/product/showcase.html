@@ -10,7 +10,15 @@
         </div>
         {{ range $i, $t := $group.tabs }}
         <div class="product-shot{{ if eq $i 0 }} active{{ end }}">
-            {{ with $.Resources.GetMatch $t.image }}<img src="{{ .RelPermalink }}" alt="{{ $t.alt }}" loading="lazy">{{ end }}
+            {{ $image := $.Resources.GetMatch $t.image }}
+            {{ with $t.video }}{{ with $.Resources.GetMatch . }}<video src="{{ .RelPermalink }}"{{ with $image }} poster="{{ .RelPermalink }}"{{ end }} aria-label="{{ $t.alt }}" autoplay muted loop playsinline preload="metadata"></video>{{ end }}
+            {{ else }}{{ with $image }}<img src="{{ .RelPermalink }}" alt="{{ $t.alt }}" loading="lazy">{{ end }}{{ end }}
+        </div>
+        {{ end }}
+        {{ with $group.lede }}<p class="section-lede product-showcase__lede">{{ . | markdownify }}</p>{{ end }}
+        {{ with $group.stats }}
+        <div class="card-grid product-stats">
+            {{ range . }}<div class="ui-card product-stat"><div class="product-stat__num">{{ .value }}</div><div class="product-stat__label">{{ .label | markdownify }}</div></div>{{ end }}
         </div>
         {{ end }}
     </div>

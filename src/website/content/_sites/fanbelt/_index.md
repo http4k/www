@@ -154,10 +154,23 @@ code_steps:
         status: "&#8644; Any node, any request"
 showcase:
     -   title: See it live
+        lede: "Fanbelt apps are compact. This whole box office is:"
+        stats:
+            -   value: "~500"
+                label: lines of Kotlin
+            -   value: "~70"
+                label: lines of HTML
+            -   value: "45"
+                label: lines of CSS
+            -   value: "0"
+                label: lines of JavaScript
+            -   value: "13 KB"
+                label: "plus one awesome JS library, **[Datastar](https://data-star.dev)**"
         tabs:
             -   label: The box office
+                video: fanbelt-boxoffice.mp4
                 image: fanbelt-boxoffice.webp
-                alt: The box office example, with a live seat map and who is watching
+                alt: Two fans race for seats in the box office example, and every seat they take appears on both screens
             -   label: The marble diagram
                 image: fanbelt-marbles.webp
                 alt: A marble diagram of two fans going for the same seat
