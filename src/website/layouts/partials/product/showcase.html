@@ -1,13 +1,15 @@
 {{ with .Params.showcase }}
-<section class="section-rail">
-    {{ range $group := . }}
-    <div class="product-showcase__group" data-showcase>
-        {{ with $group.title }}<h3 class="product-showcase__title">{{ . }}</h3>{{ end }}
+{{ range $g, $group := . }}
+<section class="product-showcase{{ if modBool $g 2 }} section--off{{ end }}">
+    <div class="section-rail product-showcase__group" data-showcase>
+        {{ with $group.title }}<div class="section-head section-head--center">{{ with $group.eyebrow }}<div class="eyebrow">{{ . }}</div>{{ end }}<h2 class="section-h2">{{ . }}</h2>{{ with $group.lede }}<p class="section-lede">{{ . | markdownify }}</p>{{ end }}</div>{{ end }}
+        {{ with $group.tabs }}
         <div class="product-tabs">
-            {{ range $i, $t := $group.tabs }}
+            {{ range $i, $t := . }}
             <button type="button" class="chip{{ if eq $i 0 }} active{{ end }}">{{ $t.label }}</button>
             {{ end }}
         </div>
+        {{ end }}
         {{ range $i, $t := $group.tabs }}
         <div class="product-shot{{ if eq $i 0 }} active{{ end }}">
             {{ $image := $.Resources.GetMatch $t.image }}
@@ -15,15 +17,14 @@
             {{ else }}{{ with $image }}<img src="{{ .RelPermalink }}" alt="{{ $t.alt }}" loading="lazy">{{ end }}{{ end }}
         </div>
         {{ end }}
-        {{ with $group.lede }}<p class="section-lede product-showcase__lede">{{ . | markdownify }}</p>{{ end }}
         {{ with $group.stats }}
         <div class="card-grid product-stats">
             {{ range . }}<div class="ui-card product-stat"><div class="product-stat__num">{{ .value }}</div><div class="product-stat__label">{{ .label | markdownify }}</div></div>{{ end }}
         </div>
         {{ end }}
     </div>
-    {{ end }}
 </section>
+{{ end }}
 <script>
 (function () {
     document.querySelectorAll("[data-showcase]").forEach(function (g) {

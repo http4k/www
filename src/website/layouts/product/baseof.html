@@ -54,6 +54,19 @@
 
 {{ partial "product/showcase.html" . }}
 
+{{ with .Params.closing }}
+<section class="section--ink product-closing">
+    <div class="ink-hero__glow"></div>
+    <div class="section-rail">
+        <div class="section-head section-head--center">
+            <h2 class="section-h2">{{ .title }}</h2>
+            {{ with .lede }}<p class="section-lede">{{ . | markdownify }}</p>{{ end }}
+        </div>
+        {{ with $.Params.docs_link }}<a class="cta-btn cta-btn--primary" href="{{ . }}">{{ with $.Params.cta_label }}{{ . }}{{ else }}Read the docs{{ end }} &rarr;</a>{{ end }}
+    </div>
+</section>
+{{ end }}
+
 {{ if .Params.post_how_tos_partial }}{{ partial .Params.post_how_tos_partial . }}{{ end }}
 
 {{ if .Params.pricing_table }}

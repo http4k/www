@@ -154,7 +154,24 @@ code_steps:
         status: "&#8644; Any node, any request"
 showcase:
     -   title: See it live
-        lede: "Fanbelt apps are compact. This whole box office is:"
+        eyebrow: // IN ACTION
+        lede: The box office example, with two fans racing for seats.
+        tabs:
+            -   label: Browser view
+                video: fanbelt-boxoffice.mp4
+                image: fanbelt-boxoffice.webp
+                alt: Two fans race for seats in the box office example, and every seat they take appears on both screens
+            -   label: How a change reaches the browser
+                video: fanbelt-marbles.mp4
+                image: fanbelt-marbles.webp
+                alt: "A marble diagram of two fans going for the same seat: the loser's attempt changes nothing, and each reservation spreads to every screen that shows it"
+            -   label: Generate marble diagrams from tests
+                video: fanbelt-marble-diagram.mp4
+                image: fanbelt-marble-diagram.webp
+                alt: "The marble diagram that the box office's test draws: each step of both fans' reservations, grouped by stage, with a line from each step to the steps it led to"
+    -   title: Compact by design
+        eyebrow: // BY THE NUMBERS
+        lede: "You can do a lot with a little, and no client JavaScript. This is the whole box office:"
         stats:
             -   value: "~500"
                 label: lines of Kotlin
@@ -165,14 +182,8 @@ showcase:
             -   value: "0"
                 label: lines of JavaScript
             -   value: "13 KB"
-                label: "plus one awesome JS library, **[Datastar](https://data-star.dev)**"
-        tabs:
-            -   label: The box office
-                video: fanbelt-boxoffice.mp4
-                image: fanbelt-boxoffice.webp
-                alt: Two fans race for seats in the box office example, and every seat they take appears on both screens
-            -   label: The marble diagram
-                video: fanbelt-marbles.mp4
-                image: fanbelt-marbles.webp
-                alt: "A marble diagram of two fans going for the same seat: the loser's attempt changes nothing, and each reservation spreads to every screen that shows it"
+                label: "of client-side JS, **[Datastar](https://data-star.dev)**"
+closing:
+    title: Build your first live app
+    lede: "The docs take you from your first live page to many nodes."
 ---
