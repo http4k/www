@@ -5,11 +5,11 @@ description: "The NSA and eight of the biggest tech companies have said: move to
 date: 2026-12-12
 ---
 
-You'd have to be living under a rock to have missed that on 2 December, the NSA **[advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** owners, operators and vendors of US national security systems to **"immediately accelerate the transition to post-quantum cryptography"**. The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a **[joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)** backing it, and urging everyone "to accelerate the migration as soon as possible".
-
-**TL;DR:** http4k runs no crypto of its own, ships FIPS-friendly defaults, and is ready for post-quantum keys and tokens today. http4k Enterprise Edition goes further: every module ships a signed cryptography bill of materials (CBOM), so the http4k part of your crypto inventory is already done.
+**TL;DR:** http4k is ready for post-quantum keys and tokens today. http4k Enterprise Edition goes further: every module ships a signed cryptography bill of materials (CBOM), so the http4k part of your crypto inventory is already done.
 
 <hr/>
+
+You'd have to be living under a rock to have missed that on 2 December, the NSA **[advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** owners, operators and vendors of US national security systems to **"immediately accelerate the transition to post-quantum cryptography"**. The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a **[joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)** backing it, and urging everyone "to accelerate the migration as soon as possible".
 
 #### Why does this matter now?
 
@@ -33,7 +33,7 @@ With the above in mind, we did an audit of the http4k codebase, made a few tweak
 - **FIPS-friendly defaults.** We've checked every algorithm that http4k names by default against the FIPS-approved list, and changed the ones that weren't.
 - **Ready for post-quantum keys and tokens.** JSON Web Key Sets read and publish ML-DSA keys, and http4k servers accept the bigger headers that post-quantum signatures will need (tl;dr: they're massive compared to today's JWTs!).
 
-That's where we are, and we're going this now so that we're not the problem when you make the switch. Are the other core dependencies in your build in the same position?
+That's where we are, and we're doing this now so that we're not the problem when you make the switch. Are the other core dependencies in your build in the same position?
 
 <hr/>
 
