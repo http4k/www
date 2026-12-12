@@ -174,5 +174,5 @@ showcase:
             -   label: The marble diagram
                 video: fanbelt-marbles.mp4
                 image: fanbelt-marbles.webp
-                alt: A marble diagram of two fans going for the same seat: the loser's attempt changes nothing, and each reservation spreads to every screen that shows it
+                alt: "A marble diagram of two fans going for the same seat: the loser's attempt changes nothing, and each reservation spreads to every screen that shows it"
 ---
