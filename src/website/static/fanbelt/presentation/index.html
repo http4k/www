@@ -77,6 +77,24 @@
   .arrow-d::after { content: '↓'; position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); color: var(--accent); font-size: 40px; }
   .shot { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
   .slide.divider { justify-content: center; }
+  .marbles { flex: 0 0 auto; height: 640px; width: auto; }
+  .marbles { --m-ink: var(--text); --m-line: var(--line); --m-band: var(--panel); --m-page: var(--bg); --m-hollow: var(--dim); }
+  .marbles .band { fill: var(--m-band); }
+  .marbles .stage { fill: var(--m-ink); font: 600 13px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+  .marbles .name { fill: var(--m-ink); font: 16px 'JetBrains Mono', monospace; }
+  .marbles .lane { stroke: var(--m-line); stroke-width: 1.5; }
+  .marbles .link { fill: none; stroke-width: 2; stroke-linecap: round; opacity: .8; animation: marble-draw .3s ease-out both; }
+  .marbles .marble { animation: marble-pop .3s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }
+  .marbles .glyph { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+  .marbles .changes { fill: var(--up); }
+  .marbles .rejected { fill: var(--down); }
+  .marbles .denied { fill: #cc5de8; }
+  .marbles .dropped { fill: var(--m-page); stroke: var(--m-hollow); stroke-width: 2; }
+  .marbles circle.tenant0, .marbles circle.happened { fill: var(--accent); }
+  .marbles .link.tenant0, .marbles .link.happened { stroke: var(--accent); }
+  @keyframes marble-pop { from { transform: scale(0); } to { transform: scale(1); } }
+  @keyframes marble-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { .marbles .link, .marbles .marble { animation: none; } }
   .onion-big { width: 720px; height: 720px; flex: none; }
   .footer .onion { width: 44px; height: 44px; vertical-align: middle; margin-right: 14px; }
   .footer span:first-child { display: inline-flex; align-items: center; }
@@ -141,7 +159,7 @@
   <p class="eyebrow">The example</p>
   <h2>A box office: fans grab seats for a show</h2>
   <div class="row" style="gap:40px">
-    <img class="shot" src="boxoffice.png" alt="The box office: a seat map with your seats in amber and others' in grey, seats left, who's watching, and your reserved seats ready to check out" style="width:1180px">
+    <video class="shot" src="boxoffice.mp4" poster="boxoffice.webp" muted loop playsinline preload="auto" aria-label="Two fans race for seats in the box office, and every seat they take appears on both screens" style="width:900px"></video>
     <ul class="points" style="font-size:30px">
       <li>Click a seat to reserve it; everyone watching sees it taken.</li>
       <li>Two fans click the same seat; one of them gets it.</li>
@@ -590,7 +608,7 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
 &lt;style&gt;[data-reservedBy="{{viewer}}"] { background: var(--mine) }&lt;/style&gt;</code></pre>
     </div>
     <div style="flex:none;width:440px;height:288px;overflow:hidden;border-radius:16px;border:1px solid var(--line);position:relative">
-      <img src="boxoffice.png" alt="Seat rows with your two seats in amber and others' in grey" style="position:absolute;width:2560px;left:-800px;top:-448px">
+      <img src="boxoffice.webp" alt="Seat rows with your two seats in amber and others' in grey" style="position:absolute;width:2560px;left:-1710px;top:-896px">
     </div>
   </div>
   <ul class="points">
@@ -694,19 +712,77 @@ interface SeatingContract {
 <section class="slide" data-act="Proving it">
   <p class="eyebrow">Testing</p>
   <h2>Marbles: every step a change takes, drawn</h2>
-<pre><code class="language-plaintext">ann reserve @nyc             -✓--------------------------------------
-bob reserve @nyc             -----------------------✗----------------
-bookings:Midnight Owls @nyc  ---●------------------------------------
-#seats(Midnight Owls) @nyc   ---------●------------------------------
-#basket(bob) @nyc            -----------------○----------------------
-bob #seats @nyc              ---------------------●------------------</code></pre>
-  <ul class="points">
-    <li>One lane per step: an operation and its outcome, a topic, a shared re-read, one viewer’s patch.</li>
-    <li><b class="ok">✓</b> changed, <b class="no">✗</b> rejected, <b>●</b> happened, <b>○</b> read again but unchanged, so nothing sent.</li>
-    <li>Read a test as it ran: who acted, what was published, what was read again, and who was sent what.</li>
-    <li>Spot waste: a lane you didn’t expect is a topic that reaches too far.</li>
-  </ul>
-  <aside class="notes">The test says what each person ends up seeing; the marble shows how the app got there, which is what you want when a test fails or a page redraws too often. Read it here: Ann's reserve publishes the bookings, the seat map is re-read once for the show, Bob's basket is re-read but hasn't changed, so he's sent only the seat map. Bob's own reserve is rejected, and publishes nothing.</aside>
+  <div class="row" style="gap:64px;align-items:center">
+    <svg class="marbles" viewBox="0 0 1216 714" role="img" aria-label="Two fans go for the same seat, and the one who loses picks another">
+<rect class="band" x="0" y="0" width="1216" height="120" rx="10"/><text class="stage" x="14" y="19" dominant-baseline="central">Acted</text>
+<rect class="band" x="0" y="130" width="1216" height="80" rx="10"/><text class="stage" x="14" y="149" dominant-baseline="central">Published</text>
+<rect class="band" x="0" y="220" width="1216" height="200" rx="10"/><text class="stage" x="14" y="239" dominant-baseline="central">Redrawn</text>
+<rect class="band" x="0" y="430" width="1216" height="280" rx="10"/><text class="stage" x="14" y="449" dominant-baseline="central">Sent</text>
+<text class="name" x="14" y="54" dominant-baseline="central">ann reserve</text><line class="lane" x1="246" y1="54" x2="1206" y2="54"/>
+<text class="name" x="14" y="94" dominant-baseline="central">bob reserve</text><line class="lane" x1="246" y1="94" x2="1206" y2="94"/>
+<text class="name" x="14" y="184" dominant-baseline="central">bookings:Midnight Owls</text><line class="lane" x1="246" y1="184" x2="1206" y2="184"/>
+<text class="name" x="14" y="274" dominant-baseline="central">#header(Midnight Owls)</text><line class="lane" x1="246" y1="274" x2="1206" y2="274"/>
+<text class="name" x="14" y="314" dominant-baseline="central">#seats(Midnight Owls)</text><line class="lane" x1="246" y1="314" x2="1206" y2="314"/>
+<text class="name" x="14" y="354" dominant-baseline="central">#basket(ann)</text><line class="lane" x1="246" y1="354" x2="1206" y2="354"/>
+<text class="name" x="14" y="394" dominant-baseline="central">#basket(bob)</text><line class="lane" x1="246" y1="394" x2="1206" y2="394"/>
+<text class="name" x="14" y="484" dominant-baseline="central">ann #basket</text><line class="lane" x1="246" y1="484" x2="1206" y2="484"/>
+<text class="name" x="14" y="524" dominant-baseline="central">ann #header</text><line class="lane" x1="246" y1="524" x2="1206" y2="524"/>
+<text class="name" x="14" y="564" dominant-baseline="central">ann #seats</text><line class="lane" x1="246" y1="564" x2="1206" y2="564"/>
+<text class="name" x="14" y="604" dominant-baseline="central">bob #header</text><line class="lane" x1="246" y1="604" x2="1206" y2="604"/>
+<text class="name" x="14" y="644" dominant-baseline="central">bob #seats</text><line class="lane" x1="246" y1="644" x2="1206" y2="644"/>
+<text class="name" x="14" y="684" dominant-baseline="central">bob #basket</text><line class="lane" x1="246" y1="684" x2="1206" y2="684"/>
+<path class="link happened" d="M 296 68 V 170 Q 296 184 310 184 H 321" pathLength="1" stroke-dasharray="1" style="animation-delay: 0.30s"/>
+<path class="link happened" d="M 776 108 V 170 Q 776 184 790 184 H 801" pathLength="1" stroke-dasharray="1" style="animation-delay: 3.30s"/>
+<path class="link happened" d="M 336 198 V 260 Q 336 274 350 274 H 361" pathLength="1" stroke-dasharray="1" style="animation-delay: 0.55s"/>
+<path class="link happened" d="M 336 198 V 300 Q 336 314 350 314 H 401" pathLength="1" stroke-dasharray="1" style="animation-delay: 0.80s"/>
+<path class="link happened" d="M 336 198 V 340 Q 336 354 350 354 H 441" pathLength="1" stroke-dasharray="1" style="animation-delay: 1.05s"/>
+<path class="link happened" d="M 336 198 V 380 Q 336 394 350 394 H 481" pathLength="1" stroke-dasharray="1" style="animation-delay: 1.30s"/>
+<path class="link happened" d="M 816 198 V 260 Q 816 274 830 274 H 841" pathLength="1" stroke-dasharray="1" style="animation-delay: 3.55s"/>
+<path class="link happened" d="M 816 198 V 300 Q 816 314 830 314 H 881" pathLength="1" stroke-dasharray="1" style="animation-delay: 3.80s"/>
+<path class="link happened" d="M 816 198 V 340 Q 816 354 830 354 H 921" pathLength="1" stroke-dasharray="1" style="animation-delay: 4.05s"/>
+<path class="link happened" d="M 816 198 V 380 Q 816 394 830 394 H 961" pathLength="1" stroke-dasharray="1" style="animation-delay: 4.30s"/>
+<path class="link happened" d="M 376 288 V 510 Q 376 524 390 524 H 561" pathLength="1" stroke-dasharray="1" style="animation-delay: 1.80s"/>
+<path class="link happened" d="M 376 288 V 590 Q 376 604 390 604 H 641" pathLength="1" stroke-dasharray="1" style="animation-delay: 2.30s"/>
+<path class="link happened" d="M 856 288 V 510 Q 856 524 870 524 H 1001" pathLength="1" stroke-dasharray="1" style="animation-delay: 4.55s"/>
+<path class="link happened" d="M 856 288 V 590 Q 856 604 870 604 H 1121" pathLength="1" stroke-dasharray="1" style="animation-delay: 5.30s"/>
+<path class="link happened" d="M 416 328 V 550 Q 416 564 430 564 H 601" pathLength="1" stroke-dasharray="1" style="animation-delay: 2.05s"/>
+<path class="link happened" d="M 416 328 V 630 Q 416 644 430 644 H 681" pathLength="1" stroke-dasharray="1" style="animation-delay: 2.55s"/>
+<path class="link happened" d="M 896 328 V 550 Q 896 564 910 564 H 1041" pathLength="1" stroke-dasharray="1" style="animation-delay: 4.80s"/>
+<path class="link happened" d="M 896 328 V 630 Q 896 644 910 644 H 1161" pathLength="1" stroke-dasharray="1" style="animation-delay: 5.55s"/>
+<path class="link happened" d="M 456 368 V 470 Q 456 484 470 484 H 521" pathLength="1" stroke-dasharray="1" style="animation-delay: 1.55s"/>
+<path class="link happened" d="M 976 408 V 670 Q 976 684 990 684 H 1081" pathLength="1" stroke-dasharray="1" style="animation-delay: 5.05s"/>
+<g class="marble" style="animation-delay: 0.30s"><circle class="changes" cx="296" cy="54" r="12"/><text class="glyph" x="296" y="54">✓</text></g>
+<g class="marble" style="animation-delay: 3.05s"><circle class="rejected" cx="736" cy="94" r="12"/><text class="glyph" x="736" y="94">✗</text></g>
+<g class="marble" style="animation-delay: 3.30s"><circle class="changes" cx="776" cy="94" r="12"/><text class="glyph" x="776" y="94">✓</text></g>
+<g class="marble" style="animation-delay: 0.55s"><circle class="happened" cx="336" cy="184" r="12"/></g>
+<g class="marble" style="animation-delay: 3.55s"><circle class="happened" cx="816" cy="184" r="12"/></g>
+<g class="marble" style="animation-delay: 0.80s"><circle class="happened" cx="376" cy="274" r="12"/></g>
+<g class="marble" style="animation-delay: 3.80s"><circle class="happened" cx="856" cy="274" r="12"/></g>
+<g class="marble" style="animation-delay: 1.05s"><circle class="happened" cx="416" cy="314" r="12"/></g>
+<g class="marble" style="animation-delay: 4.05s"><circle class="happened" cx="896" cy="314" r="12"/></g>
+<g class="marble" style="animation-delay: 1.30s"><circle class="happened" cx="456" cy="354" r="12"/></g>
+<g class="marble" style="animation-delay: 4.30s"><circle class="dropped" cx="936" cy="354" r="12"/></g>
+<g class="marble" style="animation-delay: 1.55s"><circle class="dropped" cx="496" cy="394" r="12"/></g>
+<g class="marble" style="animation-delay: 4.55s"><circle class="happened" cx="976" cy="394" r="12"/></g>
+<g class="marble" style="animation-delay: 1.80s"><circle class="happened" cx="536" cy="484" r="12"/></g>
+<g class="marble" style="animation-delay: 2.05s"><circle class="happened" cx="576" cy="524" r="12"/></g>
+<g class="marble" style="animation-delay: 4.80s"><circle class="happened" cx="1016" cy="524" r="12"/></g>
+<g class="marble" style="animation-delay: 2.30s"><circle class="happened" cx="616" cy="564" r="12"/></g>
+<g class="marble" style="animation-delay: 5.05s"><circle class="happened" cx="1056" cy="564" r="12"/></g>
+<g class="marble" style="animation-delay: 2.55s"><circle class="happened" cx="656" cy="604" r="12"/></g>
+<g class="marble" style="animation-delay: 5.55s"><circle class="happened" cx="1136" cy="604" r="12"/></g>
+<g class="marble" style="animation-delay: 2.80s"><circle class="happened" cx="696" cy="644" r="12"/></g>
+<g class="marble" style="animation-delay: 5.80s"><circle class="happened" cx="1176" cy="644" r="12"/></g>
+<g class="marble" style="animation-delay: 5.30s"><circle class="happened" cx="1096" cy="684" r="12"/></g>
+</svg>
+    <ul class="points" style="font-size:30px">
+      <li>One lane per step, grouped by stage: acted, published, redrawn and sent.</li>
+      <li>A line runs from each step to the steps it led to.</li>
+      <li><b class="ok">✓</b> changed, <b class="no">✗</b> rejected, <b>⊘</b> denied, <b>●</b> happened, <b>○</b> nothing new, so nothing sent.</li>
+      <li>A lane you didn’t expect is a topic that reaches too far.</li>
+    </ul>
+  </div>
+  <aside class="notes">The test says what each person ends up seeing; the marble shows how the app got there, which is what you want when a test fails or a page redraws too often. MarbleEvents draws one for any test, as text and HTML in build/reports/marbles. Follow the lines: Ann's reserve changes and publishes the bookings. The header and seat map are drawn again once for the show, and each fan is sent them. Ann's basket changes, Bob's is read again but has nothing new, so Bob isn't sent it. Bob then goes for F12 and is rejected, so no line leaves it and nothing is published. He picks F11, and the same chain runs, this time with Ann's basket unchanged.</aside>
 </section>
 
 <section class="slide" data-act="Proving it">
@@ -784,6 +860,9 @@ bob #seats @nyc              ---------------------●------------------</code></
   function show(n) {
     current = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((slide, i) => slide.classList.toggle('active', i === current));
+    document.querySelectorAll('video').forEach(video => {
+      if (slides[current].contains(video)) { video.currentTime = 0; video.play().catch(() => {}); } else video.pause();
+    });
     const aside = slides[current].querySelector('aside.notes');
     notes.textContent = aside ? aside.textContent : '';
     progress.style.width = `${(current + 1) / slides.length * 100}%`;
