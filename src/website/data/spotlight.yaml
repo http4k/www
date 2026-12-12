@@ -1,14 +1,15 @@
 - tab: News
   eyebrow: LATEST FROM THE TEAM
-  title: "Trust every dependency: introducing http4k Verify"
-  body: "One Gradle plugin that proves every http4k artifact in your build is the exact one we signed and shipped, before your code compiles. It has been doing that since 6.40.0.0 - we just never got round to writing it up."
-  link: { text: Read the news, url: /news/introducing-http4k-verify/ }
+  title: "Is your Kotlin stack ready for post-quantum? Here's http4k's answer."
+  body: "The NSA and eight of the biggest tech companies say move to post-quantum cryptography as soon as possible. http4k runs no crypto of its own, ships FIPS-friendly defaults and is ready for post-quantum keys and tokens today."
+  link: { text: Read the news, url: /news/ }
   card:
     title: "news · 2026"
     lines:
-      - { text: "shipped in 6.40.0.0", tone: dim }
-      - { text: "sig · sbom · slsa-L2 · licence", tone: ok }
-      - { text: "one line, zero config", tone: ok }
+      - { text: "as of 6.67.0.0-ee", tone: dim }
+      - { text: "FIPS-friendly defaults", tone: ok }
+      - { text: "Post quantum ready servers", tone: ok }
+      - { text: "signed CBOM per EE module", tone: ok }
 
 - tab: Showcase
   eyebrow: "IN ACTION · TALK"
