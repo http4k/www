@@ -13,7 +13,7 @@ weight: 7
 
 `fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
 
-- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
+- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. Each outbound call is also reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
 - **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:
 
 | Part | Default | Choices |
@@ -26,7 +26,7 @@ weight: 7
 - **`main` picks the technology and the starting data;** `App` creates none, so tests start empty.
 - **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](/ecosystem/aether/reference/fanbelt/jobs/).
 - **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
-- **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
+- **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. It reports each HTTP, SSE and WebSocket transaction to `runtime.events` as an `Incoming` event. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 - **The `Node` compresses responses and streams** with Brotli, or with Gzip for a client that doesn't accept Brotli. It compresses HTML, SSE, JSON, plain text, CSS, JavaScript and SVG, and sends other types as they are. A response that already has a `content-encoding` is sent as it is.
 
 ## The shape of an app
@@ -65,7 +65,7 @@ A publish costs one read for each key that watches it, on each node, and then a 
 
 - **Schema:** your migrations create every table and an index for each filtered field. The SQL is in [Storage](/ecosystem/aether/reference/fanbelt/storage/#schema).
 - **Several nodes:** see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/).
-- **Health:** wrap the app in `ReportFailures(events)`, with no inner `CatchAll`.
+- **Health:** the `Node` reports each request or stream that throws as `RequestFailed` or `StreamFailed`, and answers it with a 500. Add no inner `CatchAll`.
 
 The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: production](/howto/run_fanbelt_in_production/#production).
 

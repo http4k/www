@@ -10,7 +10,6 @@ import org.http4k.core.Status.Companion.SEE_OTHER
 import org.http4k.core.cookie.cookie
 import org.http4k.core.then
 import org.http4k.fanbelt.auth.Authenticated
-import org.http4k.fanbelt.events.ReportFailures
 import org.http4k.fanbelt.infrastructure.AppInfra
 import org.http4k.fanbelt.infrastructure.AppRuntime
 import org.http4k.fanbelt.infrastructure.Node
@@ -24,7 +23,6 @@ import org.http4k.fanbelt.tenancy.TenantId
 import org.http4k.fanbelt.tenancy.Workspace
 import org.http4k.fanbelt.tenancy.execute
 import org.http4k.fanbelt.tenancy.read
-import org.http4k.filter.PolyFilters
 import org.http4k.lens.Path
 import org.http4k.lens.RequestKey
 import org.http4k.lens.location
@@ -108,10 +106,6 @@ fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppI
 
     val home = poly("/" bind GET to { Response(SEE_OTHER).location(workspace.uri(TenantId.of("demo"))) })
 
-    val app = PolyFilters.ReportTransaction(runtime.events)
-        .then(ReportFailures(runtime.events))
-        .then(poly(home, workspace.routes(identified.then(oneTheatre))))
+    return Node(poly(home, workspace.routes(identified.then(oneTheatre))), infra)
     // endregion mount
-
-    return Node(app, infra)
 }
