@@ -5,7 +5,7 @@ description: "The NSA and eight of the biggest tech companies have said: move to
 date: 2026-12-12
 ---
 
-On 2 December, the NSA **[advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** owners, operators and vendors of US national security systems to **"immediately accelerate the transition to post-quantum cryptography"**. The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a **[joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)** backing it, and urging everyone "to accelerate the migration as soon as possible".
+You'd have to be living under a rock to have missed that on 2 December, the NSA **[advised](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/)** owners, operators and vendors of US national security systems to **"immediately accelerate the transition to post-quantum cryptography"**. The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle put out a **[joint statement](https://openai.com/index/joint-statement-post-quantum-cryptography/)** backing it, and urging everyone "to accelerate the migration as soon as possible".
 
 **TL;DR:** http4k runs no crypto of its own, ships FIPS-friendly defaults, and is ready for post-quantum keys and tokens today. http4k Enterprise Edition goes further: every module ships a signed cryptography bill of materials (CBOM), so the http4k part of your crypto inventory is already done.
 
