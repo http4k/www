@@ -57,4 +57,4 @@ Pass fakes for external services to `App`, so the UI driver stays deterministic.
 
 ## Marbles
 
-Pass `MarbleEvents()` as the app's events, and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
+Pass `MarbleEvents()` as the app's events, and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. The HTML groups the lanes by stage (acted, published, redrawn and sent) and draws a line from each step to the steps it led to. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
