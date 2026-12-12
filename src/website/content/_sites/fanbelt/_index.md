@@ -173,7 +173,7 @@ showcase:
         eyebrow: // BY THE NUMBERS
         lede: "You can do a lot with a little, and no client JavaScript. This is the whole box office:"
         stats:
-            -   value: "~500"
+            -   value: "~280"
                 label: lines of Kotlin
             -   value: "~70"
                 label: lines of HTML
