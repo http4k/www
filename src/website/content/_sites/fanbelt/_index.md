@@ -172,6 +172,7 @@ showcase:
                 image: fanbelt-boxoffice.webp
                 alt: Two fans race for seats in the box office example, and every seat they take appears on both screens
             -   label: The marble diagram
+                video: fanbelt-marbles.mp4
                 image: fanbelt-marbles.webp
-                alt: A marble diagram of two fans going for the same seat
+                alt: A marble diagram of two fans going for the same seat: the loser's attempt changes nothing, and each reservation spreads to every screen that shows it
 ---

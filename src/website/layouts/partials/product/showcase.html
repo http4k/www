@@ -34,6 +34,8 @@
                 shots.forEach(function (x) { x.classList.remove("active"); });
                 t.classList.add("active");
                 shots[i].classList.add("active");
+                var video = shots[i].querySelector("video");
+                if (video) { video.currentTime = 0; video.play(); }
             });
         });
     });
