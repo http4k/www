@@ -49,12 +49,6 @@ need to launch a real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
 
-### Single Page Apps
-
-These can be easily activated as below, and default to serving from `/public` package:
-
-{{< kotlin file="single_page_app.kt" >}}
-
 ### Typesafe Websockets.
 
 Websockets have been modeled using the same methodology as standard HTTP endpoints - ie. with both simplicity and
