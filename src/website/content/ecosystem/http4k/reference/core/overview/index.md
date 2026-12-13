@@ -8,7 +8,17 @@ weight: -1
 url: /ecosystem/http4k/reference/core/
 ---
 
-### Installation (Gradle)
+Apart from the Kotlin standard library, the `http4k-core` module has no dependencies. Each topic has its own page:
+
+- [Filters](/ecosystem/http4k/reference/core/filters/) add processing to requests and responses;
+- [Routing](/ecosystem/http4k/reference/core/routing/) binds paths to handlers;
+- [Lenses](/ecosystem/http4k/reference/core/lenses/) get and set typesafe values on HTTP messages;
+- [Static assets](/ecosystem/http4k/reference/core/static-assets/) serves files from the classpath or from a directory;
+- [Single page apps](/ecosystem/http4k/reference/core/single-page-apps/) serves an app next to your API routes;
+- [Websockets](/ecosystem/http4k/reference/core/websockets/) routes, serves and tests websockets;
+- [Message formats](/ecosystem/http4k/reference/core/message-formats/) prints HTTP messages in wire format or as `curl` commands.
+
+## Installation
 
 ```kotlin
 dependencies {
@@ -17,36 +27,25 @@ dependencies {
 }
 ```
 
-### About
+## Features
 
-Apart from Kotlin StdLib, the core module has ZERO dependencies and provides the following:
+- Immutable versions of the HTTP spec objects, such as `Request`, `Response` and cookies.
+- HTTP handler and filter abstractions, which model services as simple, composable functions.
+- A [Lens](https://www.schoolofhaskell.com/school/to-infinity-and-beyond/pick-of-the-week/basic-lensing) mechanism for the typesafe destructuring and construction of HTTP messages.
+- Typesafe request context operations with lenses.
+- Abstractions for servers, clients, JSON message formats, templating, websockets and more.
+- `SunHttp`, a very fast development server backend in one line of code.
+- Static file serving, with **caching** and **hot reload**.
+- Single page app routing for React and similar frameworks. The [how-to guides](/howto/nestable_routes/) have an example.
+- Bundled [WebJars](https://www.webjars.org/) routing, which you turn on in one line of code. The [how-to guides](/howto/deploy_webjars/) have an example.
+- APIs to **record and replay** HTTP traffic to disk or memory.
 
-- Immutable versions of the HTTP spec objects (Request, Response, Cookies etc).
-- HTTP handler and filter abstractions which models services as simple, composable functions.
-- [Lens](https://www.schoolofhaskell.com/school/to-infinity-and-beyond/pick-of-the-week/basic-lensing) mechanism for
-  typesafe destructuring and construction of HTTP messages.
-- Typesafe Request Context operations using Lenses.
-- Abstractions for Servers, Clients, JSON Message formats, Templating, Websockets etc.
-- `SunHttp` Ultra-fast single-LOC development server-backend
-- Static file-serving capability with **Caching** and **Hot-Reload**
-- Single Page App routing for React and co. See [how-to guides](/howto/nestable_routes/) for an example.
-- Bundled [WebJars](https://www.webjars.org/) routing - activate in single-LOC. See
-  the [how-to guides](/howto/deploy_webjars/) for an example.
-- APIs to **record and replay** HTTP traffic to disk or memory
+## HttpHandlers
 
-#### HttpHandlers
-
-In http4k, an HTTP service is just a typealias of a simple function:
+In http4k, an HTTP service is a typealias of a simple function:
 
 {{< kotlin file="types.kt" region="handler" >}}
 
-First described in this Twitter paper ["Your Server as a Function"](https://monkey.org/~marius/funsrv.pdf), this
-abstraction allows us lots of
-flexibility in a language like Kotlin, since the conceptual barrier to service construction is reduced to effectively
-nil. Here is the simplest example - note that we don't need any special infrastructure to create an `HttpHandler`,
-neither do we
-need to launch a real HTTP container to exercise it:
+The idea comes from the Twitter paper ["Your Server as a Function"](https://monkey.org/~marius/funsrv.pdf). In a language like Kotlin, it makes services very flexible, because it takes away almost all of the effort to construct one. Here is the simplest example. You need no special infrastructure to create an `HttpHandler`, and no real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
-
-[http4k]: https://http4k.org
