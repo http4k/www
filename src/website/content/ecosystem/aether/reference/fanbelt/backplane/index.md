@@ -11,6 +11,10 @@ weight: 9
 
 One node needs no backplane. To run several nodes, give every node the same [storage](/ecosystem/aether/reference/fanbelt/storage/), a **transport** and a shared **presence backend**, through `AppInfra(runtime, transport, presenceBackend) { runtime -> storage }`.
 
+Here, every node of the box office from [Running an app](/ecosystem/aether/reference/fanbelt/running/) shares one Postgres database for its storage, transport and presence:
+
+{{< kotlin file="nodes.kt" region="postgres" >}}
+
 ## How it works
 
 - **Every node uses the same storage and the same transport,** so any node can serve any request. You need no sticky sessions.
@@ -24,7 +28,9 @@ One node needs no backplane. To run several nodes, give every node the same [sto
 - **Presence:** `ExposedBackend(…).presence()` or `ExposedPresenceBackend(db)`, `JooqBackend(…).presence()` or `JooqPresenceBackend(dataSource)`, or `RedisPresenceBackend(uri)`. Presence in SQL needs the `fanbelt_presence` table from [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema).
 - **A backend is built from its connection details only.** A transport is handed the node's runtime when it starts. Presence is told the time on each call, so nodes in one process can share one presence backend.
 
-**Gotcha:** MySQL has no transport, so several nodes on MySQL need `RedisTransport`.
+**Gotcha:** MySQL has no transport, so several nodes on MySQL need `RedisTransport`. Here, the nodes keep their data in MySQL, and their transport and presence in Redis:
+
+{{< kotlin file="nodes.kt" region="redis" >}}
 
 ## Jobs on several nodes
 
