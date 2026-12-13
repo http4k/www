@@ -49,47 +49,6 @@ need to launch a real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
 
-### Filters
-
-Filters add extra processing to either the Request or Response. In http4k, they are modelled as:
-
-{{< kotlin file="types.kt" region="filter" >}}
-
-Filters are designed to simply compose together (using `then()`) , creating reusable stacks of behaviour which can then
-be applied to any `HttpHandler`.
-For example, to add Basic Auth and latency reporting to a service:
-
-{{< kotlin file="filters.kt" >}}
-
-The `http4k-core` module comes with a set of handy Filters for application to both Server and Client `HttpHandlers`,
-covering common things like:
-
-- Request tracing headers (x-b3-traceid etc)
-- Basic Auth
-- Cache Control
-- CORS
-- Cookie handling
-- Compression and un-compression
-- Cross-cutting concerns like logging, exception handling
-- Debugging request and responses
-
-Check out the `org.http4k.filter` package for the exact list.
-
-#### Compression (from 6.64.0.0)
-
-The `Compression` and `Decompression` filters negotiate a content-encoding with the other side (using `accept-encoding` and `content-encoding`) from the `ContentEncoding`s you give them, in order of preference. `http4k-core` ships `ContentEncoding.Gzip()` and `ContentEncoding.Deflate()`. Brotli and Zstandard are in the [http4k-compression](/ecosystem/http4k/reference/compression/) module.
-
-- **Server:** `ServerFilters.Compression` decompresses requests and compresses responses. Use `shouldCompress` (eg. `compressibleContentTypes(...)`) to limit which responses get compressed.
-- **Client:** `ClientFilters.Compression` compresses requests and decompresses responses. `ClientFilters.Decompression` only decompresses responses.
-
-Decompression is capped by `maxDecompressedSize`.
-
-{{< kotlin file="compression.kt" >}}
-
-#### Testing Filters
-
-{{< kotlin file="FilterTest.kt" >}}
-
 ### Routers - Nestable, path-based Routing
 
 Create a Router using routes() to bind a static or dynamic path to either an HttpHandler, or to another sub-Router.
