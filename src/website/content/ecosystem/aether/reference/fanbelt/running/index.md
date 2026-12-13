@@ -15,6 +15,10 @@ An app is one function, `App`, that wires everything together and returns a `Nod
 
 `fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
 
+Here, a box office takes orders and charges them with the payment job from [Jobs](/ecosystem/aether/reference/fanbelt/jobs/):
+
+{{< kotlin file="app.kt" region="app" >}}
+
 - **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps.
 - **Observability:** `openTelemetry` is `GlobalOpenTelemetry` by default. Each event carries the current trace, and each outbound call is traced and reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 - **Decorating:** `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events.
@@ -29,7 +33,10 @@ An app is one function, `App`, that wires everything together and returns a `Nod
 | presence | `InMemoryPresenceBackend()` | a SQL database or Redis: see [Backplane](/ecosystem/aether/reference/fanbelt/backplane/) |
 | env | empty | the `Environment` that `FanbeltSettings` are read from |
 
-- **`main` picks the technology and the starting data;** `App` creates none, so tests start empty.
+- **`main` picks the technology and the starting data;** `App` creates none, so tests start empty. Here, `main` keeps the data in Postgres and reads the settings from the process's environment:
+
+{{< kotlin file="app.kt" region="main" >}}
+
 - **`Node(app, infra, …jobs, work)`** starts the runtime, the infra, the jobs it runs and then `work`, and stops them in reverse. A node runs only the jobs it's given. See [Jobs](/ecosystem/aether/reference/fanbelt/jobs/).
 - **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
 - **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. It reports each HTTP, SSE and WebSocket transaction to `runtime.events` as an `Incoming` event. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
