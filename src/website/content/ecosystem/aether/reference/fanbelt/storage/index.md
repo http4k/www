@@ -6,7 +6,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Storage"
 linkTitle: "Storage"
 description: "Where a Fanbelt app keeps its data, and the SQL that creates it."
-weight: 8
+weight: 7
 ---
 
 Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `AppInfra` builds it from the runtime, with its last argument: `AppInfra(runtime) { runtime -> storage }`. If you give it no storage, it keeps everything in memory, on one node.
@@ -17,8 +17,9 @@ Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `Ap
 - **Exposed:** `ExposedBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)`, or `ExposedDocumentStorage(db, json, PostgresDatabase(), runtime.events)`.
 - **jOOQ:** `JooqBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)`, or `JooqDocumentStorage(dataSource, json, PostgresDatabase(), runtime.events)`.
 - **The database:** `PostgresDatabase()`, `PostgresDatabase(KeyLocking)`, or `MySqlDatabase()` on MySQL.
+- **Write locking:** on Postgres, each tenant's writes wait for one lock by default. `PostgresDatabase(KeyLocking)` locks each operation's rule key instead, so writes to different keys run side by side, but clashing writes are retried and a saved cursor can miss rows. See [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
-Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that `Jobs` takes. SQL storage reports what it recovers from to the events it is built with.
+Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that [jobs](/ecosystem/aether/reference/fanbelt/jobs/) take. SQL storage reports what it recovers from to the events it is built with.
 
 Here, the box office from [Running an app](/ecosystem/aether/reference/fanbelt/running/) keeps its rows in Postgres through Exposed:
 

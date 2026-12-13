@@ -6,7 +6,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Jobs"
 linkTitle: "Jobs"
 description: "Work that runs after an operation commits, on one node per key."
-weight: 4
+weight: 8
 ---
 
 A job is work that runs after an operation commits, outside any transaction, such as charging a card. The operation records the job in the same transaction as its writes, so a crash makes the work late but never loses it. Each key runs on one node at a time.
@@ -21,7 +21,7 @@ Each job runs on one key. Its body gets the tenant's `scope` and the key, with n
 - **Done when the body returns:** the row is deleted.
 - **A body that throws** produces one `JobFailed(job, key, cause)` event, naming the key that failed. The row stays, and the key runs again a second later, or at once after a restart.
 - **Fanbelt has no backoff and never gives up.** To give up, record the attempts in your own domain, and make the body do nothing once it has given up.
-- **Recorded work is found again:** at start-up, when the bus reconnects, and once per heal (`FANBELT_BACKPLANE_HEAL`, five minutes by default), `Jobs` reads every recorded row and runs it.
+- **Recorded work is found again:** at start-up, when the bus reconnects, and once per heal ([`FANBELT_BACKPLANE_HEAL`](/ecosystem/aether/reference/fanbelt/running/#settings), five minutes by default), `Jobs` reads every recorded row and runs it.
 - **One node per key:** each run takes a lock on its job, tenant and key, without waiting. A node that can't take it leaves the key to the holder, which runs it again if it was named during the run. A key named just as the run finishes waits for the next heal.
 - **The lock keeps runners apart, and nothing else.** Operations never take it, so the key's state can change while the body runs, and the operation that records the result decides from the state as it is then. To make "in progress" something others can see, see [showing work in progress](/howto/integrate_fanbelt_with_other_systems/#showing-work-in-progress).
 - **Locks come from the storage.** SQL storage takes the database's session locks (advisory locks on Postgres, `GET_LOCK` on MySQL), which hold across nodes and go with a dead node's connection. If a live node's lock connection fails, its running jobs carry on while another node may start the same keys, so a key can run twice at once. In-memory storage locks within the process.

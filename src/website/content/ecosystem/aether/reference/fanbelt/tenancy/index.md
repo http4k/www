@@ -6,7 +6,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Tenancy"
 linkTitle: "Tenancy"
 description: "Create, delete and list tenants, and keep each request in one."
-weight: 6
+weight: 5
 ---
 
 A tenant is one of your product's separate spaces, such as a theatre. Every request belongs to one tenant, and your code can't reach into another.
@@ -25,7 +25,7 @@ Here, each theatre in a box office is a tenant. A new theatre opens with its fir
 
 - **A tenant exists while its `Tenant` row does.** Fanbelt keeps the row, with the tenant's id and when it was created, in the `fanbelt_tenants` table. Everything else the tenant stores belongs to that row: in SQL, each document table and `fanbelt_jobs` refer to it (see [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema)).
 - **What the app keeps about a tenant goes in the app's own tables,** such as a theatre's name. Its operations change it, and its states read it, so open pages show each change.
-- **A tenancy is declared as a feature is,** over the feature's domain, or over a domain of its own: `Tenancy<Domain, Actor>({ tables -> … })`. It holds no infra. Its creations and deletions take rules as operations do: `creating(rule) { domain, actor, input, found -> … }` and `deleting(rule) { domain, actor, found -> … }`.
+- **A tenancy is declared as a feature is,** over the feature's domain, or over a domain of its own: `Tenancy<Domain, Actor>({ tables -> … })`. It holds no [infra](/ecosystem/aether/reference/fanbelt/reference/#where-code-runs). Its creations and deletions take rules as operations do: `creating(rule) { domain, actor, input, found -> … }` and `deleting(rule) { domain, actor, found -> … }`.
 - **`by creating { domain, actor, input -> … }` creates the tenant, then runs the block in it, as the actor,** to write the tenant's first rows. The block answers as an operation does, so it can name topics and jobs, which run in the new tenant. `theatres.open(infra, tenant, actor, input)` gives the new `Tenant`. If the block or its rule refuses, the tenant isn't created. A tenant that exists already is `Rejected` on the field `tenant`.
 - **`by deleting { domain, actor -> … }` runs the block in the tenant, as the actor,** and answers `Allowed(Unit)` or refuses. If it allows, Fanbelt deletes the tenant's row in the same transaction, and with it every row and recorded job the tenant has. The block names no topics or jobs. `theatres.close(infra, tenant, actor)` gives `Unit`. A tenant that doesn't exist is `Rejected` on the field `tenant`. Presence expires on its own.
 - **`PlainTenancy` creates and deletes whenever asked:** `PlainTenancy.create(infra, id)` and `PlainTenancy.delete(infra, id)`.

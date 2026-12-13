@@ -6,7 +6,7 @@ ecosystem: http4k Aether
 title: "Fanbelt: Running an app"
 linkTitle: "Running an app"
 description: "Wire an app into a node, and run it in production."
-weight: 7
+weight: 6
 ---
 
 An app is one function, `App`, that wires everything together and returns a `Node`. `main` picks the technology and the starting data, and runs it.
@@ -15,12 +15,12 @@ An app is one function, `App`, that wires everything together and returns a `Nod
 
 `fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
 
-Here, a box office takes orders and charges them with the payment job from [Jobs](/ecosystem/aether/reference/fanbelt/jobs/):
+Here, a box office takes orders and charges each one with a payment job, which [Jobs](/ecosystem/aether/reference/fanbelt/jobs/) covers:
 
 {{< kotlin file="app.kt" region="app" >}}
 
 - **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps.
-- **Observability:** `openTelemetry` is `GlobalOpenTelemetry` by default. Each event carries the current trace, and each outbound call is traced and reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
+- **Observability:** `openTelemetry` is `GlobalOpenTelemetry` by default. Each event carries the current trace, and each outbound call is traced and reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [Events](#events) and [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 - **Decorating:** `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events.
 - **Scheduling:** `scheduler` is a `FanbeltScheduler`. The default, `VirtualThreadScheduler()`, runs each task on its own virtual thread, so a task that blocks doesn't hold up the others.
 - **Tests** pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
@@ -41,6 +41,15 @@ Here, a box office takes orders and charges them with the payment job from [Jobs
 - **Gotcha:** anything else with background work, such as a worker of your own, goes in the `Node` as `work = listOf(worker)`. Work left out fails on first use.
 - **The `Node` traces and meters each request** with `runtime.openTelemetry`, outside every filter of the app's. It reports each HTTP, SSE and WebSocket transaction to `runtime.events` as an `Incoming` event. Inside a request or a job, each operation, read and presence call is a span of its own. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
 - **The `Node` compresses responses and streams** with Brotli, or with Gzip for a client that doesn't accept Brotli. It compresses HTML, SSE, JSON, plain text, CSS, JavaScript and SVG, and sends other types as they are. A response that already has a `content-encoding` is sent as it is.
+
+## Events
+
+`runtime.events` receives an event for each step a change takes, and for each refusal and failure.
+
+- **Refusals** say who was refused, what they tried, on which key and by which rule: `OperationRefused`, `VisitRefused`, `PageRefused` and `ReadRefused`. A refused carry is `CarryRefused`, with the presence, the actor and the key.
+- **Failures** name what failed: `RedrawFailed`, `JobFailed`, `RequestFailed` and `StreamFailed`.
+- **Events hold the actor and key as they are.** The key is `null` when there is none, as in `Redrawn`.
+- **Events name what they're about by type:** an operation by `OperationName`, a visit by `VisitName`, a rule or presence by `StateName`, a job by `JobName` and a region by `RegionId`.
 
 ## The shape of an app
 

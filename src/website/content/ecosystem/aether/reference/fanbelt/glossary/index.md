@@ -29,6 +29,9 @@ A state built from other states, read in one transaction. It may also say when i
 **Presence**:
 A state of who's here: a member joins while their page is open, and may carry one value, such as a cursor. It isn't a fact, so operations can't read it.
 
+**Visit**:
+What arriving means, such as watching a show. A page binds it as its `onConnect`, and leaving closes what it opened. It may be guarded by a rule.
+
 **Rule**:
 A state that decides whether an actor may do something, answering `Allowed` with what it found, or a refusal. Operations, pages and routes share it.
 
@@ -63,7 +66,7 @@ The app's logic over its tables, built for each transaction. It never checks per
 The app's typed handles to its tables, for one tenant.
 
 **Feature**:
-One area of the app: its states, rules, operations and jobs, over its domain class. It has no web dependency.
+One area of the app: its states, rules, operations, visits and jobs, over its domain class. It has no web dependency.
 
 **Actor**:
 Who an operation acts as: a person in a role, or the system.

@@ -17,7 +17,7 @@ sequenceDiagram
     participant O as Operation
     participant Bus
     participant R as Region
-    B->>O: an action POSTs: scope.execute(operation)
+    B->>O: an action POSTs: workspace.execute(operation)
     O->>O: domain writes, returns Changes.of(states)
     O->>Bus: commit, then publish "topic changed"
     Note over Bus: on every node
@@ -33,12 +33,22 @@ sequenceDiagram
 | [Rows](/ecosystem/aether/reference/fanbelt/data/#values-and-rows) | Data classes stored as JSON documents, keyed by `id` | `Identified<ID>` |
 | [Tables object](/ecosystem/aether/reference/fanbelt/data/#tables) | Typed handles to the app's tables | `Tables`, `Table<ID, T>`, `TableName` |
 | [Domain class](/ecosystem/aether/reference/fanbelt/data/#the-domain-class) | The app's logic over its stored data, built per transaction | — |
-| [Feature](/ecosystem/aether/reference/fanbelt/features/) | **States** (named, keyed reads), **operations**, **rules** and [**jobs**](/ecosystem/aether/reference/fanbelt/jobs/) | `Feature`, `State`, `Operation`, `Job` |
+| [Feature](/ecosystem/aether/reference/fanbelt/features/) | **States** (named, keyed reads), **rules**, **operations**, **visits** and [**jobs**](/ecosystem/aether/reference/fanbelt/jobs/) | `Feature`, `State`, `Operation`, `Visit`, `Job` |
 | [Regions](/ecosystem/aether/reference/fanbelt/pages/#regions) | Live parts of a page: an id, a key, a state and a view | `Region` |
 | [Pages](/ecosystem/aether/reference/fanbelt/pages/#pages) | A route serving HTML plus one SSE stream for its regions | `Page` |
 | [Routes](/ecosystem/aether/reference/fanbelt/pages/#routes) | POST routes binding signals or the request to an operation | `workspace.execute(operation, actor, input)` |
 | [Tenancy](/ecosystem/aether/reference/fanbelt/tenancy/) | How tenants are created, deleted and listed | `Tenancy`, `PlainTenancy`, `workspace.directory` |
 | [`App`](/ecosystem/aether/reference/fanbelt/running/) | The function that wires everything and returns a `Node` | `AppRuntime`, `AppInfra`, `Node` |
+
+## Where code runs
+
+All code runs in one tenant. These are the handles it gets:
+
+- **Tenant:** one of your product's separate spaces, such as a theatre. Its rows, topics and presence are its own, and code in it can't reach another. See [Tenancy](/ecosystem/aether/reference/fanbelt/tenancy/).
+- **Infra:** what every node shares: storage, the transport and presence. `main` builds it once, as `AppInfra`. See [Running an app](/ecosystem/aether/reference/fanbelt/running/).
+- **Workspace:** the app's HTTP side, `Workspace(infra, "/theatres/{theatre}")`. It finds each request's tenant, and binds routes to operations, rules and presence. See [Finding the tenant in a request](/ecosystem/aether/reference/fanbelt/tenancy/#finding-the-tenant-in-a-request).
+- **Scope:** one tenant, for code with no request, such as a job's body, a visit's body or a page's `onConnect`. Fanbelt hands it to that code. See [Scopes and membership](/ecosystem/aether/reference/fanbelt/tenancy/#scopes-and-membership).
+- **`ctx`:** the read-only context of a derived state or a rule.
 
 ## The shape of the API
 

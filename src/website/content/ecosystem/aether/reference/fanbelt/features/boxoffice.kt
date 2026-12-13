@@ -156,6 +156,10 @@ class BoxOfficeFeature(clock: Clock, random: Random) : Feature<BoxOffice, Actor>
     }
     // endregion release
 
+    // region watch
+    val watch by visit(fan) { scope, _, show: ShowId, fan -> scope.join(watching, fan.id, show) }
+    // endregion watch
+
     val schedule by operation { boxOffice, _, new: NewShow ->
         // region check
         val (title, hall) = FieldName.of("title").check(ShowTitle, new.title, "A title is 1 to 80 characters")

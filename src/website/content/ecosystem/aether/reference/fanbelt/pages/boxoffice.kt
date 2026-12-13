@@ -97,9 +97,7 @@ class BoxOfficeFeature : Feature<BoxOffice, Actor>({ tables -> BoxOffice(tables)
     }
     // endregion seatingPlan
 
-    // region watch
     val watch by visit(fan) { scope, _, show: ShowId, fan -> scope.join(watching, fan.id, show) }
-    // endregion watch
 
     val reserve by operation(fan) { boxOffice, _, pick: Pick, fan ->
         val seat = seatField.check(SeatRef, pick.seat, "Pick a seat such as F12").orElse { return@operation it }
