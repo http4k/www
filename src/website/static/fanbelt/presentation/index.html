@@ -58,8 +58,9 @@
   .paper .card p { color: var(--ink-dim); }
   .tag { font: 700 24px 'JetBrains Mono', monospace; }
   .ok { color: var(--up); } .no { color: var(--down); } .amber { color: var(--accent); }
+  .hid { color: var(--down); opacity: .8; text-decoration: underline dashed; text-underline-offset: 6px; }
   .pieces b { color: var(--accent); }
-  .card p.tag.ok { color: var(--up); } .card p.tag.no { color: var(--down); } .card p.tag.amber { color: var(--accent); }
+  .card p.tag.ok { color: var(--up); } .card p.tag.no { color: var(--down); } .card p.tag.amber { color: var(--accent); } .card p.tag.hid { color: var(--down); opacity: .8; text-decoration: underline dashed; text-underline-offset: 6px; }
   .spacer { flex: 1; }
   .big-number { font: 700 150px/1 'Space Grotesk', sans-serif; color: var(--accent); }
   table.data { border-collapse: collapse; font-size: 29px; width: 100%; }
@@ -87,11 +88,14 @@
   .marbles .marble { animation: marble-pop .3s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }
   .marbles .glyph { fill: #fff; font-size: 13px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
   .marbles .changes { fill: var(--up); }
-  .marbles .rejected { fill: var(--down); }
-  .marbles .denied { fill: #cc5de8; }
+  .marbles .rejected { fill: var(--accent); }
+  .marbles circle.rejected + .glyph { fill: var(--bg); }
+  .marbles .denied { fill: var(--down); }
   .marbles .dropped { fill: var(--m-page); stroke: var(--m-hollow); stroke-width: 2; }
-  .marbles circle.tenant0, .marbles circle.happened { fill: var(--accent); }
-  .marbles .link.tenant0, .marbles .link.happened { stroke: var(--accent); }
+  .marbles circle.tenant0 { fill: var(--accent); }
+  .marbles .link.tenant0 { stroke: var(--accent); }
+  .marbles circle.happened { fill: var(--m-ink); }
+  .marbles .link.happened { stroke: var(--m-ink); }
   @keyframes marble-pop { from { transform: scale(0); } to { transform: scale(1); } }
   @keyframes marble-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
   @media (prefers-reduced-motion: reduce) { .marbles .link, .marbles .marble { animation: none; } }
@@ -245,6 +249,173 @@
     .chg-fan .chg-travel, .chg-fan .chg-draw, .chg-fan .chg-arrive,
     .chg-fan .chg-skipped, .chg-fan .chg-reads, .chg-fan .chg-glow { animation: none; }
   }
+  .pcs-slide { gap: 20px; }
+  .pcs-map { flex: none; display: block; width: 1664px; height: 560px; overflow: visible; }
+  .pcs-map text { font-family: 'IBM Plex Sans', sans-serif; }
+  .pcs-ring circle { fill: color-mix(in srgb, var(--accent) 9%, transparent); stroke: var(--accent); stroke-width: 3; }
+  .pcs-ring text { text-anchor: middle; fill: var(--accent); font: 700 23.5px 'Space Grotesk', sans-serif; }
+  .pcs-leader { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .75; }
+  .pcs-dot { fill: var(--accent); stroke: var(--bg); stroke-width: 3; }
+  .pcs-head { fill: var(--accent); font: 700 30px 'Space Grotesk', sans-serif; }
+  .pcs-name { fill: var(--text); font: 700 24px 'Space Grotesk', sans-serif; }
+  .pcs-desc { fill: var(--dim); font-size: 22px; }
+  .pcs-lede { font-size: 28px; line-height: 1.4; max-width: 1664px; }
+
+  .pcs-ring { transform-box: view-box; transform-origin: 280px 285px; animation: pcs-grow .5s ease-out both; }
+  .pcs-leader { animation: pcs-draw .4s ease-out both; }
+  .pcs-dot, .pcs-key { animation: pcs-fade .4s ease-out both; }
+  .pcs-domain .pcs-ring { animation-delay: .2s; }
+  .pcs-domain .pcs-leader, .pcs-domain .pcs-dot { animation-delay: .5s; }
+  .pcs-domain .pcs-key { animation-delay: .7s; }
+  .pcs-feature .pcs-ring { animation-delay: .8s; }
+  .pcs-feature .pcs-leader, .pcs-feature .pcs-dot { animation-delay: 1.1s; }
+  .pcs-feature .pcs-key { animation-delay: 1.3s; }
+  .pcs-web .pcs-ring { animation-delay: 1.4s; }
+  .pcs-web .pcs-leader, .pcs-web .pcs-dot { animation-delay: 1.7s; }
+  .pcs-web .pcs-key { animation-delay: 1.9s; }
+  .pcs-app .pcs-ring { animation-delay: 2s; }
+  .pcs-app .pcs-leader, .pcs-app .pcs-dot { animation-delay: 2.3s; }
+  .pcs-app .pcs-key { animation-delay: 2.5s; }
+  @keyframes pcs-grow { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+  @keyframes pcs-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+  @keyframes pcs-fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pcs-ring, .pcs-leader, .pcs-dot, .pcs-key { animation: none; } }
+  .ten-pic { flex: none; display: block; width: 1664px; height: 560px; overflow: visible; }
+  .ten-pic text { font-family: 'IBM Plex Sans', sans-serif; }
+  .ten-pic .ten-cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+  .ten-pic .ten-mid { text-anchor: middle; }
+  .ten-pic .ten-mono { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .ten-pic .ten-mono .ten-hit { fill: var(--text); font-weight: 700; }
+  .ten-pic .ten-s { fill: var(--dim); font-size: 19px; }
+  .ten-pic .ten-t { fill: var(--text); font: 700 30px 'Space Grotesk', sans-serif; }
+  .ten-pic .ten-t.ten-amber { fill: var(--accent); }
+  .ten-pic .ten-node { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+  .ten-pic .ten-split { stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 6; }
+  .ten-pic .ten-box { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+  .ten-pic .ten-ghost { fill: var(--panel); stroke: var(--accent); stroke-width: 2; opacity: .5; }
+  .ten-pic .ten-lane { stroke: var(--text); stroke-width: 3; }
+  .ten-pic .ten-tip { fill: var(--text); }
+  .ten-pic .ten-url rect { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+  .ten-pic .ten-url text { fill: var(--dim); font: 20px 'JetBrains Mono', monospace; dominant-baseline: central; }
+  .ten-pic .ten-url .ten-who { fill: var(--text); font-weight: 700; }
+  .ten-pic .ten-chip rect { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+  .ten-pic .ten-chip text { fill: var(--text); font: 700 18px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .ten-pic .ten-lost { opacity: .45; }
+  .ten-pic .ten-lost .ten-lane { stroke: var(--dim); stroke-dasharray: 6 8; }
+  .ten-pic .ten-lost .ten-url rect { stroke: var(--dim); }
+  .ten-pic .ten-nf { opacity: .8; }
+  .ten-pic .ten-nf rect { fill: var(--bg); stroke: var(--down); stroke-width: 2; stroke-dasharray: 6 5; }
+  .ten-pic .ten-nf text { fill: var(--down); font: 700 18px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .ten-pic .ten-nf-note { fill: var(--down); font: 18px 'JetBrains Mono', monospace; }
+  .ten-pic .ten-db path, .ten-pic .ten-db ellipse { fill: var(--panel); stroke: var(--dim); stroke-width: 2; }
+  .ten-pic .ten-slice { fill: none; stroke: var(--dim); stroke-width: 2; }
+  .ten-pic .ten-db text { fill: var(--text); font: 600 20px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .ten-pic .ten-caption { fill: var(--text); font: 500 28px 'IBM Plex Sans', sans-serif; text-anchor: middle; }
+  .ten-pic .ten-key { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .ten-pic .ten-key-you { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .dep-row { display: flex; gap: 48px; align-items: flex-start; }
+  .dep-code { flex: none; width: 890px; }
+  .dep-code code.hljs { font-size: 15.5px; padding: 28px 30px; }
+  .dep-fan { flex: none; display: block; width: 726px; height: auto; overflow: visible; }
+  .dep-fan text { font-family: 'IBM Plex Sans', sans-serif; }
+  .dep-fan .dep-card { fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 14px var(--accent)); }
+  .dep-fan .dep-area { fill: var(--accent); font: 700 17px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .dep-fan .dep-name { fill: var(--text); font: 700 26px 'Space Grotesk', sans-serif; text-anchor: middle; }
+  .dep-fan .dep-wire { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .dep-fan .dep-tip { fill: var(--accent); }
+  .dep-fan .dep-box { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+  .dep-fan .dep-ring { fill: none; stroke: var(--line); stroke-width: 3; }
+  .dep-fan .dep-ring.dep-lit { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); }
+  .dep-fan .dep-ring.dep-out { stroke: var(--accent); stroke-dasharray: 6 6; }
+  .dep-fan .dep-t { fill: var(--text); font: 700 28px 'Space Grotesk', sans-serif; text-anchor: middle; }
+  .dep-fan .dep-drv { fill: var(--accent); font: 700 17px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .dep-fan .dep-rings { fill: var(--dim); font: 16px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .dep-fan .dep-s { fill: var(--dim); font-size: 19px; text-anchor: middle; }
+  .dep-fan .dep-cap { fill: var(--accent); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+  .job-slide { gap: 18px; }
+  .job-slide pre { align-self: flex-start; }
+  .job-slide pre code.hljs { font-size: 22px; padding: 20px 32px; }
+  .job-line { flex: none; display: block; width: 1664px; height: 340px; overflow: visible; }
+  .job-line text { font-family: 'IBM Plex Sans', sans-serif; }
+  .job-line .job-cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+  .job-line .job-band { fill: color-mix(in srgb, var(--accent) 9%, var(--bg)); stroke: var(--accent); stroke-width: 2; stroke-dasharray: 8 8; }
+  .job-line .job-box { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+  .job-line .job-tx { fill: color-mix(in srgb, var(--accent) 16%, var(--panel)); stroke: var(--accent); stroke-width: 3; }
+  .job-line .job-call { fill: var(--panel); stroke: var(--text); stroke-width: 2; }
+  .job-line .job-run { fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); stroke: var(--accent); stroke-width: 3; }
+  .job-line .job-t { fill: var(--text); font: 700 30px 'Space Grotesk', sans-serif; }
+  .job-line .job-amber { fill: var(--accent); }
+  .job-line .job-mid { text-anchor: middle; }
+  .job-line .job-end { text-anchor: end; }
+  .job-line .job-s { fill: var(--dim); font-size: 19px; }
+  .job-line .job-mono { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .job-line .job-bar { fill: var(--text); font: 700 20px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .job-line .job-skin { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .job-line .job-topic { fill: var(--text); font: 700 20px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .job-line .job-wire { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .job-line .job-rail { stroke: var(--line); stroke-width: 4; }
+  .job-line .job-commit { stroke: var(--accent); stroke-width: 4; }
+  .job-line .job-out { stroke: var(--text); stroke-width: 2; }
+  .job-line .job-fail { fill: none; stroke: var(--down); stroke-width: 2; stroke-dasharray: 6 6; }
+  .job-line .job-ok { fill: none; stroke: var(--up); stroke-width: 2; }
+  .job-line .job-red { fill: var(--down); font-weight: 700; }
+  .job-line .job-green { fill: var(--up); font-weight: 700; }
+  .job-line .job-retry { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; }
+  .job-line .job-tip { fill: var(--accent); }
+  .job-line .job-tip-out { fill: var(--text); }
+  .job-line .job-tip-fail { fill: var(--down); }
+  .job-line .job-tip-ok { fill: var(--up); }
+  .otl-wf { flex: none; display: block; width: 1664px; height: 400px; overflow: visible; }
+  .otl-wf text { dominant-baseline: central; }
+  .otl-stripe { fill: var(--panel); }
+  .otl-grid { stroke: var(--line); stroke-width: 1.5; }
+  .otl-rule { stroke: var(--dim); stroke-width: 1.5; }
+  .otl-tick { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .otl-cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .otl-tree { fill: none; stroke: var(--dim); stroke-width: 1.5; }
+  .otl-name { fill: var(--text); font: 22px 'JetBrains Mono', monospace; }
+  .otl-pill { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+  .otl-pilltext { fill: var(--accent); font: 700 16px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .otl-dur { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .otl-key { fill: var(--dim); font: 20px 'IBM Plex Sans', sans-serif; }
+  .otl-req .otl-bar, .otl-req .otl-sw { fill: var(--text); }
+  .otl-op .otl-bar, .otl-op .otl-sw { fill: var(--accent); }
+  .otl-job .otl-bar, .otl-job .otl-sw { fill: var(--up); }
+  .otl-read .otl-bar, .otl-read .otl-sw { fill: var(--dim); }
+  .otl-out .otl-bar, .otl-out .otl-sw { fill: var(--bg); stroke: var(--text); stroke-width: 2.5; }
+  .otl-guide { stroke: var(--up); stroke-width: 2; stroke-dasharray: 4 6; }
+  .otl-head { fill: var(--up); }
+  .otl-gaptext { fill: var(--up); font: 700 18px 'JetBrains Mono', monospace; text-anchor: end; }
+  .otl-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 64px; margin: 0; padding-left: 1.1em; font-size: 26px; line-height: 1.4; color: var(--dim); }
+  .otl-notes li::marker { color: var(--accent); }
+  .out-slide { gap: 24px; }
+  .out-slide pre { align-self: flex-start; }
+  .out-slide .out-points { font-size: 28px; gap: 12px; }
+  .out-pic { flex: none; display: block; width: 1664px; height: 340px; overflow: visible; }
+  .out-pic text { font-family: 'IBM Plex Sans', sans-serif; }
+  .out-pic .out-cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; }
+  .out-pic .out-mid { text-anchor: middle; }
+  .out-pic .out-req rect { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+  .out-pic .out-req text { fill: var(--text); font: 700 22px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .out-pic .out-lane { stroke: var(--text); stroke-width: 3; }
+  .out-pic .out-tip { fill: var(--text); }
+  .out-pic .out-box { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+  .out-pic .out-name { fill: var(--accent); font: 700 34px 'JetBrains Mono', monospace; dominant-baseline: central; }
+  .out-pic .out-sub { fill: var(--dim); font-size: 19px; dominant-baseline: central; }
+  .out-pic .out-exit path { fill: none; stroke: var(--out-c); stroke-width: 3; }
+  .out-pic .out-exit polygon { fill: var(--out-c); }
+  .out-pic .out-exit rect { fill: color-mix(in srgb, var(--out-c) 16%, var(--bg)); stroke: var(--out-c); stroke-width: 2.5; }
+  .out-pic .out-exit .out-tag { fill: var(--out-c); font: 700 22px 'JetBrains Mono', monospace; letter-spacing: .08em; text-anchor: middle; dominant-baseline: central; }
+  .out-pic .out-exit .out-says { fill: var(--text); font-size: 25px; dominant-baseline: central; }
+  .out-pic .out-exit .out-answer { fill: var(--out-c); font: 700 19px 'JetBrains Mono', monospace; dominant-baseline: central; }
+  .out-pic .out-allowed { --out-c: var(--up); }
+  .out-pic .out-rejected { --out-c: var(--accent); }
+  .out-pic .out-denied { --out-c: var(--down); }
+  .out-pic .out-hidden { --out-c: var(--down); }
+  .out-pic .out-hidden path, .out-pic .out-hidden rect { stroke-dasharray: 9 7; }
+  .out-pic .out-hidden rect { fill: var(--bg); }
+  .out-pic .out-hidden .out-says { fill: var(--dim); }
+  .out-pic .out-hidden { opacity: .8; }
   .station-loop { position: absolute; top: 28px; right: 120px; width: 440px; height: 144px; }
   .paper .mini-loop { --loop-line: #ddd6c6; --loop-dim: var(--ink-dim); --loop-panel: var(--paper); }
   .paper .mini-loop .mini-label { fill: var(--ink); }
@@ -499,31 +670,131 @@
   <aside class="notes">The belt only turns one way. Follow the marble: Ann clicks F12, the route runs one operation, and the operation changes the state and names what changed. The POST gets back only cleared errors. After commit, the bus carries a topic name and no data. Every region subscribed to it re-reads the state and re-renders, and the stream sends the new HTML to every open page: Ann sees F12 as hers, and Bob sees it taken. The amber boxes are what the loop asks of your code: an operation names what changed, and a region reads through states, so it knows what to listen for. The stream and the listening regions are the ones the last slide opened. Don't explain the boxes yet; each gets its own slide.</aside>
 </section>
 
-<section class="slide" data-act="The example">
+<section class="slide pcs-slide" data-act="The example">
   <p class="eyebrow">How it works</p>
   <h2>The pieces, from the centre out</h2>
-  <div class="cards pieces" style="margin-top:20px">
-    <div class="card"><h3>Domain</h3><p><b>Values</b>: every id and name is a type</p><p><b>Rows, tables</b>: typed storage</p><p><b>Domain class</b>: your logic, no framework</p></div>
-    <div class="card"><h3>Feature</h3><p><b>State</b>: a named read</p><p><b>Rule</b>: who may, and what they get</p><p><b>Operation</b>: a change, naming what changed</p><p><b>Presence</b>: who is here</p></div>
-    <div class="card"><h3>Web</h3><p><b>Region</b>: a live part of a page, showing a state</p><p><b>Page</b>: its regions, and who is viewing</p><p><b>Route</b>: binds an operation or a rule</p></div>
-    <div class="card"><h3>App</h3><p><b>Workspace</b>: one tenant per request</p><p><b>Bus</b>: “this changed”, between nodes and out to every open page</p></div>
-  </div>
-  <p class="lede">Each ring depends only on the rings inside it: the domain knows nothing of features, and a feature knows nothing of the web.</p>
-  <aside class="notes">The last two slides are these pieces in motion. Naming them here means a page or a route can be mentioned before its own slide, as when a rule guards operations, pages and routes alike.</aside>
+  <svg class="pcs-map" viewBox="0 0 1664 560" role="img" aria-label="The onion: Domain at the centre, then Feature, Web and App, each ring with its pieces">
+    <g class="pcs-app"><g class="pcs-ring"><circle cx="280" cy="285" r="246.4"/><text x="280" y="78.9">app</text></g></g>
+    <g class="pcs-web"><g class="pcs-ring"><circle cx="280" cy="285" r="190.4"/><text x="280" y="134.9">web</text></g></g>
+    <g class="pcs-feature"><g class="pcs-ring"><circle cx="280" cy="285" r="134.4"/><text x="280" y="190.9">feature</text></g></g>
+    <g class="pcs-domain"><g class="pcs-ring"><circle cx="280" cy="285" r="78.4"/><text x="280" y="246.9">domain</text></g></g>
+
+    <g class="pcs-domain">
+      <path class="pcs-leader" pathLength="1" d="M355.7,264.7 H588 Q600,264.7 600,252.7 V32 Q600,20 612,20 H744"/>
+      <circle class="pcs-dot" cx="355.7" cy="264.7" r="7"/>
+      <g class="pcs-key">
+        <text class="pcs-head" x="760" y="30">Domain</text>
+        <text class="pcs-name" x="760" y="66">Values</text><text class="pcs-desc" x="950" y="66">every id and name is a type</text>
+        <text class="pcs-name" x="760" y="94">Rows, tables</text><text class="pcs-desc" x="950" y="94">typed storage</text>
+        <text class="pcs-name" x="760" y="122">Domain class</text><text class="pcs-desc" x="950" y="122">your logic, no framework</text>
+      </g>
+    </g>
+    <g class="pcs-feature">
+      <path class="pcs-leader" pathLength="1" d="M413.9,296.7 H618 Q630,296.7 630,284.7 V174 Q630,162 642,162 H744"/>
+      <circle class="pcs-dot" cx="413.9" cy="296.7" r="7"/>
+      <g class="pcs-key">
+        <text class="pcs-head" x="760" y="172">Feature</text>
+        <text class="pcs-name" x="760" y="208">State</text><text class="pcs-desc" x="950" y="208">a named read</text>
+        <text class="pcs-name" x="760" y="236">Rule</text><text class="pcs-desc" x="950" y="236">who may, and what they get</text>
+        <text class="pcs-name" x="760" y="264">Operation</text><text class="pcs-desc" x="950" y="264">a change, naming what changed</text>
+        <text class="pcs-name" x="760" y="292">Presence</text><text class="pcs-desc" x="950" y="292">who is here</text>
+      </g>
+    </g>
+    <g class="pcs-web">
+      <path class="pcs-leader" pathLength="1" d="M464.5,332 H744"/>
+      <circle class="pcs-dot" cx="464.5" cy="332" r="7"/>
+      <g class="pcs-key">
+        <text class="pcs-head" x="760" y="342">Web</text>
+        <text class="pcs-name" x="760" y="378">Region</text><text class="pcs-desc" x="950" y="378">a live part of a page, showing a state</text>
+        <text class="pcs-name" x="760" y="406">Page</text><text class="pcs-desc" x="950" y="406">its regions, and who is viewing</text>
+        <text class="pcs-name" x="760" y="434">Route</text><text class="pcs-desc" x="950" y="434">binds an operation or a rule</text>
+      </g>
+    </g>
+    <g class="pcs-app">
+      <path class="pcs-leader" pathLength="1" d="M438,474 H744"/>
+      <circle class="pcs-dot" cx="438" cy="474" r="7"/>
+      <g class="pcs-key">
+        <text class="pcs-head" x="760" y="484">App</text>
+        <text class="pcs-name" x="760" y="520">Workspace</text><text class="pcs-desc" x="950" y="520">one tenant per request</text>
+        <text class="pcs-name" x="760" y="548">Bus</text><text class="pcs-desc" x="950" y="548">“this changed”, between nodes and out to every open page</text>
+      </g>
+    </g>
+  </svg>
+  <p class="pcs-lede">Each ring depends only on the rings inside it: the domain knows nothing of features, and a feature knows nothing of the web.</p>
+  <aside class="notes">This is the onion that opens each act, built from the centre out. Each group on the right hangs off its ring. The last two slides are these pieces in motion. Naming them here means a page or a route can be mentioned before its own slide, as when a rule guards operations, pages and routes alike.</aside>
 </section>
 
-<section class="slide" data-act="The example">
+<section class="slide" data-act="The example" style="gap:28px">
   <p class="eyebrow">Tenancy</p>
   <h2>Every request belongs to a tenant. Your code can’t choose another.</h2>
-  <ul class="points">
-    <li>A tenant is whatever your product calls its spaces; here, a theatre.</li>
-  </ul>
-  <div class="cards">
-    <div class="card"><h3>In the URL</h3><p><code>/theatres/{theatre}</code> picks the tenant. An unknown one is a 404, everywhere.</p></div>
-    <div class="card"><h3>Its own storage</h3><p>A feature is handed storage for one tenant, so the domain never names one.</p></div>
-    <div class="card"><h3>Its writes don’t interleave</h3><p>When two overlap, the second sees what the first did.</p></div>
-  </div>
-  <aside class="notes">A Workspace finds each request's tenant from the URL, and checks it exists. Fanbelt keeps a row for each tenant: here, a theatre's row is made when it opens. Code can read which tenant it's in, but never choose another.</aside>
+  <svg class="ten-pic" viewBox="0 0 1664 560" role="img" aria-label="Two requests, /theatres/orion/shows/1 and /theatres/vega/shows/1, enter one node. The node picks each tenant from the URL, then both run through the same amber block of feature code. Each leaves with its own tenant's storage and reaches only its own slice of the state. A faint third request, /theatres/nowhere/shows/1, names an unknown tenant and stops at a 404.">
+    <defs>
+      <marker id="ten-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="ten-tip" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <text class="ten-cap" x="170" y="36">Requests</text>
+    <text class="ten-cap" x="840" y="36">One node</text>
+    <text class="ten-cap" x="1480" y="36">State</text>
+
+    <!-- the node, under the lanes -->
+    <rect class="ten-node" x="440" y="60" width="800" height="420" rx="18"/>
+    <line class="ten-split" x1="680" y1="76" x2="680" y2="464"/>
+    <text class="ten-mono ten-mid" x="560" y="98">/theatres/{theatre}</text>
+    <text class="ten-s ten-mid" x="560" y="124">picks the tenant</text>
+
+    <!-- two lanes: each request runs straight to its own tenant's slice -->
+    <line class="ten-lane" x1="340" y1="170" x2="1318" y2="170" marker-end="url(#ten-tip)"/>
+    <line class="ten-lane" x1="340" y1="300" x2="1318" y2="300" marker-end="url(#ten-tip)"/>
+
+    <g class="ten-url" transform="translate(0 170)">
+      <rect x="0" y="-18" width="340" height="36" rx="18"/>
+      <text x="18" y="0">/theatres/<tspan class="ten-who">orion</tspan>/shows/1</text>
+    </g>
+    <g class="ten-url" transform="translate(0 300)">
+      <rect x="0" y="-18" width="340" height="36" rx="18"/>
+      <text x="18" y="0">/theatres/<tspan class="ten-who">vega</tspan>/shows/1</text>
+    </g>
+
+    <g class="ten-chip" transform="translate(560 170)"><rect x="-50" y="-16" width="100" height="32" rx="16"/><text>orion</text></g>
+    <g class="ten-chip" transform="translate(560 300)"><rect x="-50" y="-16" width="100" height="32" rx="16"/><text>vega</text></g>
+
+    <!-- your feature: one block, shared by every tenant -->
+    <rect class="ten-ghost" x="720" y="140" width="300" height="210" rx="18"/>
+    <rect class="ten-box" x="710" y="130" width="300" height="210" rx="18"/>
+    <text class="ten-t ten-amber ten-mid" x="860" y="228">Your feature</text>
+    <text class="ten-s ten-mid" x="860" y="260">one copy for every tenant</text>
+    <text class="ten-s ten-mid" x="860" y="390">knows which tenant it’s in</text>
+
+    <text class="ten-mono ten-mid" x="1125" y="156">orion’s storage</text>
+    <text class="ten-mono ten-mid" x="1125" y="286">vega’s storage</text>
+
+    <!-- the unknown tenant -->
+    <g class="ten-lost">
+      <line class="ten-lane" x1="340" y1="430" x2="510" y2="430"/>
+      <g class="ten-url" transform="translate(0 430)">
+        <rect x="0" y="-18" width="340" height="36" rx="18"/>
+        <text x="18" y="0">/theatres/<tspan class="ten-who">nowhere</tspan>/shows/1</text>
+      </g>
+    </g>
+    <g class="ten-nf" transform="translate(560 430)"><rect x="-50" y="-16" width="100" height="32" rx="16"/><text>404</text></g>
+    <text class="ten-nf-note" x="710" y="436">unknown tenant: 404, everywhere</text>
+
+    <!-- the state, one slice per tenant -->
+    <g class="ten-db">
+      <path d="M1320,110 v260 a160,18 0 0 0 320,0 v-260"/>
+      <ellipse cx="1480" cy="110" rx="160" ry="18"/>
+      <path class="ten-slice" d="M1320,240 a160,18 0 0 0 320,0"/>
+      <text x="1480" y="186">orion</text>
+      <text x="1480" y="314">vega</text>
+    </g>
+    <text class="ten-mono ten-mid" x="1480" y="424">one slice per tenant</text>
+    <text class="ten-mono ten-mid" x="1480" y="452">its writes don’t interleave</text>
+
+    <text class="ten-caption" x="800" y="540">Your code is handed one tenant’s storage. It can’t name another.</text>
+    <rect class="ten-key-you" x="1430" y="518" width="24" height="24" rx="5"/>
+    <text class="ten-key" x="1466" y="536">your code</text>
+  </svg>
+  <aside class="notes">A tenant is whatever your product calls its spaces; here, a theatre. Two requests come in on the left, one for orion and one for vega. The node finds each request's tenant from the URL, and checks it exists. Both run through the same feature code, the amber block: there is one copy of it, for every tenant. Each request leaves with its own tenant's storage, and reaches only that slice of the state. Code can read which tenant it's in, but never choose another. The faint third request names a theatre that doesn't exist, so it stops at a 404, for every page, route and stream. Fanbelt keeps a row for each tenant: here, a theatre's row is made when it opens. Inside one tenant, writes don't interleave: when two overlap, the second sees what the first did.</aside>
 </section>
 
 <!-- ACT 3: THE DOMAIN -->
@@ -671,21 +942,53 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">Presence is kept in shared storage with a lease the node renews, so a viewer whose node dies drops off. How a page joins comes with the web.</aside>
 </section>
 
-<section class="slide" data-act="The feature" data-station="operation">
+<section class="slide out-slide" data-act="The feature" data-station="operation">
   <p class="eyebrow">Rule</p>
   <h2>Rule: who may act</h2>
 <pre><code class="language-kotlin">val fan by rule { ctx, actor -&gt; if (actor is Actor.Fan) Allowed(actor) else Denied }</code></pre>
-  <div class="cards">
-    <div class="card"><p class="tag ok">ALLOWED</p><p>Here is what you came for, handed down.</p></div>
-    <div class="card"><p class="tag amber">REJECTED</p><p>It has gone. A race, so the viewer is told why.</p></div>
-    <div class="card"><p class="tag no">DENIED</p><p>I see you, and no. A 403.</p></div>
-    <div class="card"><p class="tag no">HIDDEN</p><p>As far as you know, it doesn’t exist. A 404.</p></div>
-  </div>
-  <ul class="points">
+  <svg class="out-pic" viewBox="0 0 1664 340" role="img" aria-label="A request, with ctx and the actor, enters the rule fan. Four exits leave it. Allowed, in green, hands down the fan. Rejected, in amber, tells this viewer why. Denied, in solid red, answers 403. Hidden, in dashed red, answers 404, so it looks like nothing is there.">
+    <text class="out-cap out-mid" x="115" y="16">Request</text>
+    <text class="out-cap out-mid" x="885" y="16">Outcome</text>
+    <text class="out-cap" x="1050" y="16">Answer</text>
+
+    <g class="out-req"><rect x="0" y="153" width="230" height="56" rx="28"/><text x="115" y="181">ctx, actor</text></g>
+    <line class="out-lane" x1="230" y1="181" x2="326" y2="181"/>
+    <polygon class="out-tip" points="340,181 324,172 324,190"/>
+
+    <rect class="out-box" x="340" y="121" width="280" height="120" rx="18"/>
+    <text class="out-name out-mid" x="480" y="166">fan</text>
+    <text class="out-sub out-mid" x="480" y="206">by rule</text>
+
+    <g class="out-exit out-allowed">
+      <path d="M620,181 C690,181 690,58 746,58"/><polygon points="760,58 744,49 744,67"/>
+      <rect x="760" y="30" width="250" height="56" rx="28"/><text class="out-tag" x="885" y="58">ALLOWED</text>
+      <text class="out-says" x="1050" y="44">Here is what you came for, handed down.</text>
+      <text class="out-answer" x="1050" y="74">Allowed(actor)</text>
+    </g>
+    <g class="out-exit out-rejected">
+      <path d="M620,181 C690,181 690,140 746,140"/><polygon points="760,140 744,131 744,149"/>
+      <rect x="760" y="112" width="250" height="56" rx="28"/><text class="out-tag" x="885" y="140">REJECTED</text>
+      <text class="out-says" x="1050" y="126">It has gone. A race, so the viewer is told why.</text>
+      <text class="out-answer" x="1050" y="156">reason, to this viewer</text>
+    </g>
+    <g class="out-exit out-denied">
+      <path d="M620,181 C690,181 690,222 746,222"/><polygon points="760,222 744,213 744,231"/>
+      <rect x="760" y="194" width="250" height="56" rx="28"/><text class="out-tag" x="885" y="222">DENIED</text>
+      <text class="out-says" x="1050" y="208">I see you, and no.</text>
+      <text class="out-answer" x="1050" y="238">403</text>
+    </g>
+    <g class="out-exit out-hidden">
+      <path d="M620,181 C690,181 690,304 746,304"/><polygon points="760,304 744,295 744,313"/>
+      <rect x="760" y="276" width="250" height="56" rx="28"/><text class="out-tag" x="885" y="304">HIDDEN</text>
+      <text class="out-says" x="1050" y="290">As far as you know, it doesn’t exist.</text>
+      <text class="out-answer" x="1050" y="320">404</text>
+    </g>
+  </svg>
+  <ul class="points out-points">
     <li>It is given <code>ctx</code>, to read the domain and other states, and the <code>actor</code> asking. It is named for what it hands down: here, a fan.</li>
     <li>A rule is a state, so operations, pages and routes all ask the <b>same question</b>.</li>
   </ul>
-  <aside class="notes">A rule is named for what it hands down, so operation(yourBooking), two slides on, reads as what you need in order to act. Roles are just conditions on the actor and the data. Denied has nothing to show, because the page never offers that button; the tests post it anyway, to prove the server refuses. Hidden makes someone else's private thing look the same as a missing one. A page names its rule too, and keeps reading it while open: when it stops allowing the viewer, they're sent away.</aside>
+  <aside class="notes">The request comes in on the left, with ctx and the actor, and leaves by one of four exits. Each outcome keeps its colour for the rest of the talk: green goes on, amber can try again, red is no. Hidden is drawn dashed: the same no, made to look like nothing is there. A rule is named for what it hands down, so operation(yourBooking), two slides on, reads as what you need in order to act. Roles are just conditions on the actor and the data. Denied has nothing to show, because the page never offers that button; the tests post it anyway, to prove the server refuses. Hidden makes someone else's private thing look the same as a missing one. A page names its rule too, and keeps reading it while open: when it stops allowing the viewer, they're sent away.</aside>
 </section>
 
 <section class="slide" data-act="The feature" data-station="operation">
@@ -719,7 +1022,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <ul class="points">
     <li>If <code>yourBooking</code> refuses, the block never runs. It gets the <code>actor</code>, the input, and what the rule found: the <code>booking</code>.</li>
     <li>It runs in <b>one transaction</b> with the rule, and may run twice, so it makes <b>no outside calls</b> with side effects.</li>
-    <li>It ends in one of four ways: <b class="ok">Changes</b>, <b class="amber">Rejected</b>, <b class="no">Denied</b> or <b class="no">Hidden</b>.</li>
+    <li>It ends in one of four ways: <b class="ok">Changes</b>, <b class="amber">Rejected</b>, <b class="no">Denied</b> or <b class="hid">Hidden</b>.</li>
   </ul>
   <aside class="notes">Everything here has been introduced: the domain (boxOffice), the actor, the typed input, the rule. Only the fan who reserved a seat can release it, and a paid seat can't be released. seatField is the field the page shows the error against. A refusal rolls back anything written before it. Don't explain the outcomes yet; Changes comes next. Payment can't happen here, because a transaction may run twice: a job does it, two slides on.</aside>
 </section>
@@ -801,26 +1104,83 @@ Changes.none()</code></pre>
   <aside class="notes">Ann reserves a seat for show 1. The operation returns Changes.of(bookings.topic(show)), and what goes out is a name: the bookings for show 1, with nothing in the braces. The name decides who re-reads. The seat map for show 1 read those bookings, and so did Ann’s basket, so each re-reads the state and renders again. The seat map for show 2 read the bookings for show 2, so nothing happens there. Changes.none() publishes nothing. Only an operation’s Changes publish; the domain and the HTTP layer never do. The topic goes out after commit, and a refusal rolls back and publishes nothing. A duplicate or a late topic does no harm, because each region reads the current state, so there is nothing to version or merge. With several nodes, a lost message leaves a screen stale until the next change or a periodic re-check.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide job-slide" data-act="The feature">
   <p class="eyebrow">Job</p>
   <h2>Job: work on one key, outside a transaction</h2>
-<pre><code class="language-kotlin">val checkout by operation(fan) { orders, actor, id: ShowId, fan -&gt;
+<pre><code class="language-kotlin">val charge by job(OrderId) { scope, id -&gt;
+    scope.read(order, id)?.takeIf { it.status == OrderStatus.Pending }?.let { take(scope, it) }
+}
+…
+val checkout by operation(fan) { orders, actor, id: ShowId, fan -&gt;
     …
     Changes.of(boxOffice.bookings.topic(id), tickets.topic(fan.id), charge.topic(order.id))
-}
-
-val order by state(OrderId) { orders, id -&gt; orders.order(id) }
-
-val charge by job(OrderId) { scope, id -&gt;
-    scope.read(order, id)?.takeIf { it.status == OrderStatus.Pending }?.let { take(scope, it) }
 }</code></pre>
-  <ul class="points">
-    <li>Checkout names <code>charge.topic(order.id)</code>: the key is <b>recorded</b> in its transaction, and charged <b>at once</b>.</li>
-    <li>It runs with <b>no transaction open</b>, so it may call the provider. It records the result through operations.</li>
-    <li>Done when it returns. If it throws, it runs again a second later.</li>
-    <li>A <b>lock</b> per key picks one node. The call must be idempotent.</li>
-  </ul>
-  <aside class="notes">Naming charge.topic(order.id) records the key in checkout's own transaction, so the work survives a restart: every node runs the recorded keys as it starts, and every few minutes. take calls the provider, then runs the paid or declined operation as System. If it throws, it runs again a second later; giving up is the app's to decide. A node that charges and dies before the key is deleted leaves it to run again, which is why the provider is sent the order's id, to make the call idempotent.</aside>
+  <svg class="job-line" viewBox="0 0 1664 340" role="img" aria-label="A timeline. Checkout runs in one transaction and records the key charge · order 42 in the same commit. After commit, the charge job runs on the key order 42 with no transaction open. It calls POST /charge, which fails, so it runs again a second later on the same key. The second call succeeds, and the job runs the paid operation, which publishes Changes. The job is done when it returns.">
+    <defs>
+      <marker id="job-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="job-tip" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="job-tip-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="job-tip-out" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="job-tip-fail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="job-tip-fail" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="job-tip-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="job-tip-ok" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <!-- in the transaction: checkout, and the key it records -->
+    <rect class="job-band" x="0" y="0" width="520" height="300" rx="18"/>
+    <text class="job-cap" x="260" y="32">transaction</text>
+    <rect class="job-box" x="24" y="52" width="472" height="100" rx="18"/>
+    <text class="job-t job-amber" x="48" y="96">checkout</text>
+    <text class="job-s" x="48" y="128">an operation, names <tspan font-family="JetBrains Mono">charge.topic(order.id)</tspan></text>
+    <line class="job-wire" x1="160" y1="152" x2="160" y2="196" marker-end="url(#job-tip)"/>
+    <rect class="job-skin" x="40" y="202" width="240" height="40" rx="20"/>
+    <text class="job-topic" x="160" y="222">charge · order 42</text>
+    <text class="job-mono" x="40" y="276">recorded in the same commit</text>
+
+    <!-- commit -->
+    <line class="job-commit" x1="540" y1="0" x2="540" y2="312"/>
+    <text class="job-mono job-mid" x="540" y="334">commit</text>
+    <path class="job-wire" d="M280,222 C420,222 440,200 574,200" marker-end="url(#job-tip)"/>
+
+    <!-- outside the transaction -->
+    <text class="job-cap" x="1110" y="32">no transaction open</text>
+    <text class="job-cap" x="650" y="94">provider</text>
+    <text class="job-cap" x="650" y="166">one key</text>
+    <line class="job-rail" x1="720" y1="200" x2="1460" y2="200"/>
+    <rect class="job-skin" x="580" y="180" width="140" height="40" rx="20"/>
+    <text class="job-topic" x="650" y="200">order 42</text>
+    <text class="job-mono job-mid" x="650" y="252">a lock per key</text>
+    <text class="job-mono job-mid" x="650" y="276">picks one node</text>
+
+    <!-- first run: the call fails -->
+    <rect class="job-call" x="760" y="60" width="180" height="56" rx="12"/>
+    <text class="job-bar" x="850" y="88">POST /charge</text>
+    <rect class="job-run" x="740" y="176" width="220" height="48" rx="12"/>
+    <text class="job-bar" x="850" y="200">job charge</text>
+    <line class="job-out" x1="815" y1="176" x2="815" y2="122" marker-end="url(#job-tip-out)"/>
+    <line class="job-fail" x1="885" y1="116" x2="885" y2="170" marker-end="url(#job-tip-fail)"/>
+    <text class="job-mono job-red" x="897" y="152">fails</text>
+    <text class="job-mono job-mid" x="850" y="252">runs at once</text>
+
+    <!-- the retry, on the same key -->
+    <path class="job-retry" d="M960,224 C1000,286 1040,286 1074,230" marker-end="url(#job-tip)"/>
+    <text class="job-mono job-mid" x="1020" y="306">if it throws, it runs again a second later</text>
+
+    <!-- second run: the call succeeds, then the paid operation -->
+    <rect class="job-call" x="1160" y="60" width="180" height="56" rx="12"/>
+    <text class="job-bar" x="1250" y="88">POST /charge</text>
+    <text class="job-mono" x="1360" y="84">the call must be</text>
+    <text class="job-mono" x="1360" y="106">idempotent</text>
+    <rect class="job-run" x="1080" y="176" width="360" height="48" rx="12"/>
+    <text class="job-bar" x="1260" y="200">job charge</text>
+    <line class="job-out" x1="1215" y1="176" x2="1215" y2="122" marker-end="url(#job-tip-out)"/>
+    <line class="job-ok" x1="1285" y1="116" x2="1285" y2="170" marker-end="url(#job-tip-ok)"/>
+    <text class="job-mono job-green" x="1297" y="152">ok</text>
+    <line class="job-wire" x1="1440" y1="200" x2="1454" y2="200" marker-end="url(#job-tip)"/>
+    <rect class="job-tx" x="1460" y="160" width="180" height="80" rx="18"/>
+    <text class="job-t job-amber job-mid" x="1550" y="198">paid</text>
+    <text class="job-s job-mid" x="1550" y="226">an operation</text>
+    <text class="job-mono job-mid" x="1550" y="266">publishes <tspan class="job-green">Changes</tspan></text>
+    <text class="job-mono job-end" x="1640" y="306">done when it returns</text>
+  </svg>
+  <aside class="notes">Read it left to right. Checkout runs in one transaction. Naming charge.topic(order.id) records the key in that same commit, so the work survives a restart: every node runs the recorded keys as it starts, and every few minutes. After commit the job runs at once, on the one key, order 42, with no transaction open, so it may call the provider. A lock per key picks one node. Here the first call fails: the body throws, and it runs again a second later on the same key. Giving up is the app's to decide. The second call goes through, and take runs the paid operation as System, which publishes its Changes. The job is done when it returns, and the key is deleted. A node that charges and dies before the key is deleted leaves it to run again, so the provider is sent the order's id, to make the call idempotent.</aside>
 </section>
 
 <section class="slide" data-act="The feature">
@@ -895,7 +1255,7 @@ data: elements &lt;div id="seats"&gt;… F12 taken …&lt;/div&gt;</code></pre>
     <div class="card"><p class="tag ok">ACCEPTED</p><p>Errors cleared</p></div>
     <div class="card"><p class="tag amber">REJECTED</p><p>Reason shown, to <b>this viewer</b></p></div>
     <div class="card"><p class="tag no">DENIED</p><p>403</p></div>
-    <div class="card"><p class="tag no">HIDDEN</p><p>404</p></div>
+    <div class="card"><p class="tag hid">HIDDEN</p><p>404</p></div>
   </div>
   <ul class="points">
     <li><code>fan</code> is checked as it runs.</li>
@@ -1031,27 +1391,81 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
 
 <!-- ACT 8: PROVING IT -->
 
-<section class="slide" data-act="Proving it">
+<section class="slide" data-act="Proving it" style="gap:32px">
   <p class="eyebrow">Testing</p>
   <h2>One test, run at three depths</h2>
-<pre><code class="language-kotlin">interface BoxOfficeContract : SeatingContract, CheckoutContract
+  <div class="dep-row">
+<pre class="dep-code"><code class="language-kotlin">interface BoxOfficeContract : SeatingContract, CheckoutContract
 
 interface SeatingContract {
     val driver: BoxOfficeDriver
 
-    @Test fun `when two fans go for the same seat, the second is told someone just took it`() {
+    @Test
+    fun `when two fans go for the same seat, the second is told someone just took it`() {
         val ann = driver.fan("ann")
         val bob = driver.fan("bob")
-        assertThat(ann.reserved(SHOW, F12), equalTo(Verdict.Accepted))
-        assertThat(bob.reserved(SHOW, F12), equalTo(Verdict.Rejected("Someone just took F12")))
+        assertThat(ann.reserved(SHOW, F12),
+            equalTo(Verdict.Accepted))
+        assertThat(bob.reserved(SHOW, F12),
+            equalTo(Verdict.Rejected("Someone just took F12")))
     }
 }</code></pre>
-  <div class="cards">
-    <div class="card"><h3>The features</h3><p>The test tenant, from earlier. No HTTP; fast, and catches a missing publish.</p></div>
-    <div class="card"><h3>The app</h3><p>The real <code>App</code> in memory, with an emulated browser. No server, no sleeps.</p></div>
-    <div class="card"><h3>A real browser</h3><p>The app served, driven by Playwright, for what only a browser shows.</p></div>
+    <svg class="dep-fan" viewBox="0 0 816 620" role="img" aria-label="One amber test card, when two fans go for the same seat, the second is told someone just took it, sends three arrows down to three depths, each deeper than the last. The features, driven by TestTenant, lights the domain and feature rings. The app, driven by an emulated browser, adds the web and app rings. A real browser, driven by Http4kBrowser and Playwright, adds a real browser around them. Same test, same verdict, at every depth.">
+      <rect class="dep-card" x="148" y="2" width="520" height="114" rx="14"/>
+      <text class="dep-area" x="408" y="34">SeatingContract</text>
+      <text class="dep-name" x="408" y="70">when two fans go for the same seat, the</text>
+      <text class="dep-name" x="408" y="100">second is told someone just took it</text>
+
+      <path class="dep-wire" d="M408 118 C408 150 126 140 126 172"/>
+      <path class="dep-tip" d="M116 170 L136 170 L126 184 Z"/>
+      <path class="dep-wire" d="M408 118 L408 172"/>
+      <path class="dep-tip" d="M398 170 L418 170 L408 184 Z"/>
+      <path class="dep-wire" d="M408 118 C408 150 690 140 690 172"/>
+      <path class="dep-tip" d="M680 170 L700 170 L690 184 Z"/>
+
+      <rect class="dep-box" x="0" y="184" width="252" height="330" rx="14"/>
+      <circle class="dep-ring" cx="126" cy="256" r="45"/>
+      <circle class="dep-ring" cx="126" cy="256" r="34"/>
+      <circle class="dep-ring dep-lit" cx="126" cy="256" r="23"/>
+      <circle class="dep-ring dep-lit" cx="126" cy="256" r="12"/>
+      <text class="dep-t" x="126" y="350">The features</text>
+      <text class="dep-drv" x="126" y="380">TestTenant</text>
+      <text class="dep-rings" x="126" y="408">domain + feature</text>
+      <text class="dep-s" x="126" y="442">No HTTP; fast, and</text>
+      <text class="dep-s" x="126" y="466">catches a missing</text>
+      <text class="dep-s" x="126" y="490">publish.</text>
+
+      <rect class="dep-box" x="282" y="184" width="252" height="360" rx="14"/>
+      <circle class="dep-ring dep-lit" cx="408" cy="256" r="45"/>
+      <circle class="dep-ring dep-lit" cx="408" cy="256" r="34"/>
+      <circle class="dep-ring dep-lit" cx="408" cy="256" r="23"/>
+      <circle class="dep-ring dep-lit" cx="408" cy="256" r="12"/>
+      <text class="dep-t" x="408" y="350">The app</text>
+      <text class="dep-drv" x="408" y="380">browser(app, …)</text>
+      <text class="dep-rings" x="408" y="408">+ web + app</text>
+      <text class="dep-s" x="408" y="442">The real App in</text>
+      <text class="dep-s" x="408" y="466">memory, with an</text>
+      <text class="dep-s" x="408" y="490">emulated browser.</text>
+      <text class="dep-s" x="408" y="514">No server, no sleeps.</text>
+
+      <rect class="dep-box" x="564" y="184" width="252" height="390" rx="14"/>
+      <circle class="dep-ring dep-out" cx="690" cy="256" r="56"/>
+      <circle class="dep-ring dep-lit" cx="690" cy="256" r="45"/>
+      <circle class="dep-ring dep-lit" cx="690" cy="256" r="34"/>
+      <circle class="dep-ring dep-lit" cx="690" cy="256" r="23"/>
+      <circle class="dep-ring dep-lit" cx="690" cy="256" r="12"/>
+      <text class="dep-t" x="690" y="350">A real browser</text>
+      <text class="dep-drv" x="690" y="380">Http4kBrowser</text>
+      <text class="dep-rings" x="690" y="408">+ a real browser</text>
+      <text class="dep-s" x="690" y="442">The app served,</text>
+      <text class="dep-s" x="690" y="466">driven by Playwright,</text>
+      <text class="dep-s" x="690" y="490">for what only a</text>
+      <text class="dep-s" x="690" y="514">browser shows.</text>
+
+      <text class="dep-cap" x="408" y="608">Same test, same verdict, at every depth</text>
+    </svg>
   </div>
-  <aside class="notes">Eight scenarios, written once against a small interface of what a fan does and sees. The contract is an interface built from one interface per area, seating and checkout, so each test class implements it and names its driver. Each depth is a driver for that interface, so the same scenarios prove the features, the pages and the browser agree. A button the page hides (release on someone else's seat) is still posted, and only a 403 counts as Denied.</aside>
+  <aside class="notes">Eight scenarios, written once against a small interface of what a fan does and sees. The contract is an interface built from one interface per area, seating and checkout, so each test class implements it and names its driver. Each depth is a driver for that interface, so the same scenarios prove the features, the pages and the browser agree. On the right, the one scenario runs at each depth. The lit rings are the ones it runs through: the test tenant stops at the features, the emulated browser adds the web and the app, and Playwright adds a real browser. Every depth gives the same verdict. When one depth fails and another passes, look at the rings between them. A button the page hides (release on someone else's seat) is still posted, and only a 403 counts as Denied.</aside>
 </section>
 
 <section class="slide" data-act="Proving it">
@@ -1123,7 +1537,7 @@ interface SeatingContract {
     <ul class="points" style="font-size:30px">
       <li>One lane per step, grouped by stage: acted, published, redrawn and sent.</li>
       <li>A line runs from each step to the steps it led to.</li>
-      <li><b class="ok">✓</b> changed, <b class="no">✗</b> rejected, <b>⊘</b> denied, <b>●</b> happened, <b>○</b> nothing new, so nothing sent.</li>
+      <li><b class="ok">✓</b> changed, <b class="amber">✗</b> rejected, <b class="no">⊘</b> denied, <b>●</b> happened, <b>○</b> nothing new, so nothing sent.</li>
       <li>A lane you didn’t expect is a topic that reaches too far.</li>
     </ul>
   </div>
@@ -1133,19 +1547,87 @@ interface SeatingContract {
 <section class="slide" data-act="Proving it">
   <p class="eyebrow">Running it</p>
   <h2>OpenTelemetry, by default</h2>
-<pre><code class="language-plaintext">POST /shows/{show}/checkout     ████████████████
-  operation checkout  changes     ████████████
-    job charge                                      ███████████████████
-      read order                                    ██
-      POST /charge                                    ████████████
-      operation paid  changes                                     ████</code></pre>
-  <ul class="points">
+<svg class="otl-wf" viewBox="0 0 1664 400" role="img" aria-label="Trace waterfall: POST /shows/{show}/checkout with operation checkout inside it, then after commit the job charge, which holds read order, POST /charge and operation paid">
+<rect class="otl-stripe" x="0" y="52" width="1664" height="50"/>
+<rect class="otl-stripe" x="0" y="152" width="1664" height="50"/>
+<rect class="otl-stripe" x="0" y="252" width="1664" height="50"/>
+<line class="otl-grid" x1="560.0" y1="40" x2="560.0" y2="352"/>
+<text class="otl-tick" x="560.0" y="26">0 ms</text>
+<line class="otl-grid" x1="688.0" y1="40" x2="688.0" y2="352"/>
+<text class="otl-tick" x="688.0" y="26">20 ms</text>
+<line class="otl-grid" x1="816.0" y1="40" x2="816.0" y2="352"/>
+<text class="otl-tick" x="816.0" y="26">40 ms</text>
+<line class="otl-grid" x1="944.0" y1="40" x2="944.0" y2="352"/>
+<text class="otl-tick" x="944.0" y="26">60 ms</text>
+<line class="otl-grid" x1="1072.0" y1="40" x2="1072.0" y2="352"/>
+<text class="otl-tick" x="1072.0" y="26">80 ms</text>
+<line class="otl-grid" x1="1200.0" y1="40" x2="1200.0" y2="352"/>
+<text class="otl-tick" x="1200.0" y="26">100 ms</text>
+<line class="otl-grid" x1="1328.0" y1="40" x2="1328.0" y2="352"/>
+<text class="otl-tick" x="1328.0" y="26">120 ms</text>
+<line class="otl-grid" x1="1456.0" y1="40" x2="1456.0" y2="352"/>
+<text class="otl-tick" x="1456.0" y="26">140 ms</text>
+<line class="otl-grid" x1="1584.0" y1="40" x2="1584.0" y2="352"/>
+<text class="otl-tick" x="1584.0" y="26">160 ms</text>
+<text class="otl-cap" x="24" y="26">Span</text>
+<line class="otl-rule" x1="0" y1="40" x2="1664" y2="40"/>
+<path class="otl-tree" d="M30,89 V127 H50"/>
+<path class="otl-tree" d="M62,139 V177 H82"/>
+<path class="otl-tree" d="M94,189 V227 H114"/>
+<path class="otl-tree" d="M94,189 V277 H114"/>
+<path class="otl-tree" d="M94,189 V327 H114"/>
+<g class="otl-row otl-req">
+<rect class="otl-sw" x="24" y="71" width="12" height="12" rx="3"/>
+<text class="otl-name" x="44" y="77">POST /shows/{show}/checkout</text>
+<rect class="otl-bar" x="560.0" y="66" width="409.6" height="22" rx="6"/>
+<text class="otl-dur" x="979.6" y="77">64 ms</text>
+</g>
+<g class="otl-row otl-op">
+<rect class="otl-sw" x="56" y="121" width="12" height="12" rx="3"/>
+<text class="otl-name" x="76" y="127">operation checkout</text>
+<rect class="otl-pill" x="326" y="113" width="96" height="28" rx="14"/><text class="otl-pilltext" x="374" y="127">changes</text>
+<rect class="otl-bar" x="611.2" y="116" width="307.2" height="22" rx="6"/>
+<text class="otl-dur" x="928.4" y="127">48 ms</text>
+</g>
+<g class="otl-row otl-job">
+<rect class="otl-sw" x="88" y="171" width="12" height="12" rx="3"/>
+<text class="otl-name" x="108" y="177">job charge</text>
+<rect class="otl-bar" x="1072.0" y="166" width="486.4" height="22" rx="6"/>
+<text class="otl-dur" x="1568.4" y="177">76 ms</text>
+</g>
+<g class="otl-row otl-read">
+<rect class="otl-sw" x="120" y="221" width="12" height="12" rx="3"/>
+<text class="otl-name" x="140" y="227">read order</text>
+<rect class="otl-bar" x="1072.0" y="216" width="51.2" height="22" rx="6"/>
+<text class="otl-dur" x="1133.2" y="227">8 ms</text>
+</g>
+<g class="otl-row otl-out">
+<rect class="otl-sw" x="120" y="271" width="12" height="12" rx="3"/>
+<text class="otl-name" x="140" y="277">POST /charge</text>
+<rect class="otl-bar" x="1123.2" y="266" width="307.2" height="22" rx="6"/>
+<text class="otl-dur" x="1440.4" y="277">48 ms</text>
+</g>
+<g class="otl-row otl-op">
+<rect class="otl-sw" x="120" y="321" width="12" height="12" rx="3"/>
+<text class="otl-name" x="140" y="327">operation paid</text>
+<rect class="otl-pill" x="337" y="313" width="96" height="28" rx="14"/><text class="otl-pilltext" x="385" y="327">changes</text>
+<rect class="otl-bar" x="1430.4" y="316" width="102.4" height="22" rx="6"/>
+<text class="otl-dur" x="1542.8" y="327">16 ms</text>
+</g>
+<g class="otl-gap"><line class="otl-guide" x1="969.6" y1="89" x2="969.6" y2="113"/><line class="otl-guide" x1="969.6" y1="141" x2="969.6" y2="177"/><line class="otl-guide" x1="969.6" y1="177" x2="1062.0" y2="177"/><path class="otl-head" d="M1060.0,171 L1070.0,177 L1060.0,183 Z"/><text class="otl-gaptext" x="957.6" y="177">after commit</text></g>
+<g class="otl-req"><rect class="otl-bar" x="24" y="378" width="32" height="16" rx="5"/><text class="otl-key" x="68" y="386">HTTP request</text></g>
+<g class="otl-op"><rect class="otl-bar" x="248" y="378" width="32" height="16" rx="5"/><text class="otl-key" x="292" y="386">operation</text></g>
+<g class="otl-job"><rect class="otl-bar" x="439" y="378" width="32" height="16" rx="5"/><text class="otl-key" x="483" y="386">job</text></g>
+<g class="otl-read"><rect class="otl-bar" x="564" y="378" width="32" height="16" rx="5"/><text class="otl-key" x="608" y="386">read</text></g>
+<g class="otl-out"><rect class="otl-bar" x="700" y="378" width="32" height="16" rx="5"/><text class="otl-key" x="744" y="386">outbound HTTP</text></g>
+</svg>
+  <ul class="otl-notes">
     <li>Each request is a span, counted and timed. Each operation, read and presence call in it is a span of its own.</li>
     <li>A job runs in the trace of the operation that named it, on whichever node takes it, even after a restart.</li>
     <li>Events go to stdout as JSON and onto the span they were raised in.</li>
     <li>Each redraw is timed by region, and by whether it changed anything.</li>
   </ul>
-  <aside class="notes">AppRuntime takes the global OpenTelemetry, so under the Java agent, or with an SDK registered in main, there is nothing to wire. Here a fan checks out: the operation names the charge job, the job row keeps the trace, and the job runs later in that trace, so one trace shows the request, the payment call and the paid operation. Fanbelt's own spans are only made inside a request or a job, so redraws on the scheduler add no traces; the redraw metric covers them.</aside>
+  <aside class="notes">AppRuntime takes the global OpenTelemetry, so under the Java agent, or with an SDK registered in main, there is nothing to wire. Here a fan checks out: the operation names the charge job, the job row keeps the trace, and the job runs later in that trace, so one trace shows the request, the payment call and the paid operation. The gap before the job is the commit. The job starts once the checkout is saved, in the same trace. Fanbelt's own spans are only made inside a request or a job, so redraws on the scheduler add no traces; the redraw metric covers them.</aside>
 </section>
 
 <section class="slide paper" data-act="Where next">
