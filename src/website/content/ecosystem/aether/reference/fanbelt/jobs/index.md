@@ -27,6 +27,11 @@ Each job runs on one key. Its body gets the tenant's `scope` and the key, with n
 - **Locks come from the storage.** SQL storage takes the database's session locks (advisory locks on Postgres, `GET_LOCK` on MySQL), which hold across nodes and go with a dead node's connection. If a live node's lock connection fails, its running jobs carry on while another node may start the same keys, so a key can run twice at once. In-memory storage locks within the process.
 - **Run them:** pass them to the `Node`: `Node(app, infra, orders.charge)`. A node runs only the jobs it's given, so a worker process can run them over the same storage and transport while the web nodes leave them out.
 
+Here, a worker process runs the payment job, with one route for health checks. It takes the same infra as the web nodes, which build their `Node` without `orders.charge`:
+
+{{< kotlin file="worker.kt" region="worker" >}}
+
+
 **Gotchas:**
 
 - **At least once.** A node can make the outside call and die before the row is deleted, and the key runs again. Make outside calls idempotent, with a key the far end checks.
