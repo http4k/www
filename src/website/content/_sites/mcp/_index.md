@@ -13,7 +13,7 @@ docs_link: https://http4k.org/ecosystem/pro/reference/mcp/
 navigation:
     -   name: docs
         title: Documentation
-        url: https://http4k.org/ecosystem/ai/reference/mcp/
+        url: https://http4k.org/ecosystem/pro/reference/mcp/
     -   name: pricing
         title: Pricing
         url: "#pricing"

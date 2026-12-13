@@ -117,7 +117,7 @@ Similar to http4k's `Filter`, the `MessageFilter` allows cross-cutting concerns 
 
 # Exposing an A2A Agent to MCP Clients
 
-The `http4k-ai-mcp-a2a-bridge` module wraps any A2A agent as an [MCP](/ecosystem/ai/reference/mcp/) HTTP server. This lets an LLM in any MCP client (Claude Desktop, Cursor, etc.) discover and talk to your A2A agent without writing custom MCP integration code.
+The `http4k-ai-mcp-a2a-bridge` module wraps any A2A agent as an [MCP](/ecosystem/pro/reference/mcp/) HTTP server. This lets an LLM in any MCP client (Claude Desktop, Cursor, etc.) discover and talk to your A2A agent without writing custom MCP integration code.
 
 The bridge fetches the agent card once at startup and folds the name, description, and skill catalog into the `send_message` tool description, then exposes four MCP tools: `send_message`, `get_task`, `cancel_task`, and `list_tasks`. Responses come back as MCP `structuredContent` carrying the full A2A `Task` / `Message` shape - including `taskId` and `contextId` - so the LLM can chain follow-up calls.
 

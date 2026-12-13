@@ -18,7 +18,7 @@ navigation:
         url: https://http4k.org/ecosystem/connect/reference/x402/
     -   name: MCP SDK
         title: MCP SDK Docs
-        url: https://http4k.org/ecosystem/ai/reference/mcp/
+        url: https://http4k.org/ecosystem/pro/reference/mcp/
     -   name: http4k Pro
         title: http4k Pro
         url: https://http4k.org/pro

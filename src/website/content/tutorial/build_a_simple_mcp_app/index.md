@@ -24,7 +24,7 @@ By the end you will have:
 
 [MCP (Model Context Protocol)](https://modelcontextprotocol.io/specification) is a protocol for connecting AI models to external capabilities. An MCP **server**
 exposes capabilities to a **host** application (such as Claude Desktop), which in turn makes them available to the model. See
-the [http4k MCP SDK docs](/ecosystem/ai/reference/mcp/) for the full integration guide.
+the [http4k MCP SDK docs](/ecosystem/pro/reference/mcp/) for the full integration guide.
 
 The protocol defines four standard capability types:
 

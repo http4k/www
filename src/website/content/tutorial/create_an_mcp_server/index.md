@@ -31,7 +31,7 @@ You can delete all of the pre-existing content in the source directories.
 
 # 2. MCP in 30 seconds
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/specification) connects AI models to external capabilities. An MCP **server** exposes capabilities to a **host** application (such as Claude Desktop), which makes them available to the model. The protocol defines four capability types: **Tools** (functions the model can call), **Resources** (data the model can read), **Prompts** (reusable message templates), and **Completions** (argument auto-complete suggestions). See the [http4k MCP SDK docs](/ecosystem/ai/reference/mcp/) for the full integration guide.
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/specification) connects AI models to external capabilities. An MCP **server** exposes capabilities to a **host** application (such as Claude Desktop), which makes them available to the model. The protocol defines four capability types: **Tools** (functions the model can call), **Resources** (data the model can read), **Prompts** (reusable message templates), and **Completions** (argument auto-complete suggestions). See the [http4k MCP SDK docs](/ecosystem/pro/reference/mcp/) for the full integration guide.
 
 # 3. Your first MCP server
 
