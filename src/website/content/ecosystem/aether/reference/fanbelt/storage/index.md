@@ -20,11 +20,23 @@ Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `Ap
 
 Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that `Jobs` takes. SQL storage reports what it recovers from to the events it is built with.
 
+Here, the box office from [Running an app](/ecosystem/aether/reference/fanbelt/running/) keeps its rows in Postgres through Exposed:
+
+{{< kotlin file="storage.kt" region="exposed" >}}
+
+Or through jOOQ:
+
+{{< kotlin file="storage.kt" region="jooq" >}}
+
 **Gotcha:** for storage and presence in one SQL database, build both over one Exposed `Database` (one `ExposedBackend` does this), or over one `DataSource` on jOOQ. Otherwise each read that shows presence holds two connections.
 
 ## Schema
 
 Fanbelt never creates schema. Your migrations run this SQL, and every statement is safe to run again. For migrations written in Kotlin, `PostgresSchema` and `MySqlSchema` give the same statements: `tenants()`, `documents(name)`, `jobs()`, `presence()`, and on MySQL `locks()`. Create `fanbelt_tenants` first: every document table and `fanbelt_jobs` refer to it, so a tenant's rows are deleted with it.
+
+Here, a migration creates the tenants, the box office's `orders` and the recorded jobs:
+
+{{< kotlin file="storage.kt" region="migration" >}}
 
 **Postgres:**
 
