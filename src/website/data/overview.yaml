@@ -6,7 +6,7 @@ principles:
   - title: "Absolutely no magic"
     description: "No reflection. No annotations. No bytecode surprises. What you read is what runs."
   - title: "Lightweight"
-    description: "Minimal dependencies - beyond the Kotlin StdLib, http4k-core has exactly zero."
+    description: "Minimal dependencies. Beyond the Kotlin StdLib, http4k-core has none."
   - title: "Test-driven"
     description: "Testable outside any HTTP container, with no custom infrastructure needed."
   - title: "Starts & stops fast"
@@ -30,7 +30,7 @@ credits:
   - kick: "OUR V1"
     name: "Fintrospect"
     url: "http://github.com/daviddenton/fintrospect"
-    description: "http4k's Scala-based ancestor. Everyone agreed it was too complex - so we threw it out and started again in Kotlin."
+    description: "http4k's Scala-based ancestor. Everyone agreed it was too complex, so we threw it out and started again in Kotlin."
 
 payoff:
   - title: "Test without a container"
@@ -38,4 +38,4 @@ payoff:
   - title: "Fake any contract"
     description: "Because a client is just a function, a Fake server for any HTTP contract is trivial. With CDC suites, you can end-to-end test microservices outside-in, GOOS-style."
   - title: "Model the nasty scenarios"
-    description: "\"What if this dependency takes >5s, every time?\" Easy to model - and impossible to answer if you fake things inside the HTTP boundary."
+    description: "\"What if this dependency takes >5s, every time?\" Easy to model here, but impossible to answer if you fake things inside the HTTP boundary."

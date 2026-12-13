@@ -1,6 +1,6 @@
 founders:
   - name: David Denton
-    description: "Co-creator of http4k, driving Tech and Community engagement. Extensive delivery experience across diverse industries, having led high-impact projects and their teams. A Google Developer Expert and Kotlin Open Source Voice, serial international speaker, mentor and trainer."
+    description: "Co-creator of http4k, leading on tech and community. Has led delivery teams in many industries. A Google Developer Expert and Kotlin Open Source Voice, serial international speaker, mentor and trainer."
     image: /images/david-denton.webp
     links:
       clockwork: "https://clockwork.ing/directory/david-denton"
@@ -8,7 +8,7 @@ founders:
       github: "https://github.com/daviddenton"
       email: "david@http4k.ing"
   - name: Ivan Sanchez
-    description: "Co-creator of http4k, focusing on technical strategy and team leadership. With over twenty years of experience, excels in fostering collaboration across cross-functional teams to deliver complex software systems. A Google Developer Expert in Kotlin, international speaker and trainer."
+    description: "Co-creator of http4k, leading on technical strategy and teams. More than twenty years of building complex software with cross-functional teams. A Google Developer Expert in Kotlin, international speaker and trainer."
     image: /images/ivan-sanchez.webp
     links:
       clockwork: "https://clockwork.ing/directory/ivan-sanchez"

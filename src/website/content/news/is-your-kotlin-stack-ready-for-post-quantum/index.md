@@ -39,7 +39,7 @@ That's where we are, and we're doing this now so that we're not the problem when
 
 #### For http4k Enterprise Edition: the bit we've already done for you
 
-As an upgrade to our Supply Chain Security materials, every module in **[http4k Enterprise Edition](/enterprise/)** releases now ships a signed **cryptography bill of materials (CBOM)**, and **[http4k Verify](/news/introducing-http4k-verify/)** checks each one in your build, next to the JAR, SBOM, provenance and licence. That's the inventory for the http4k part of your stack, already done.
+As an upgrade to our Supply Chain Security materials, every module in **[http4k Enterprise Edition](/enterprise/)** releases now ships a signed **cryptography bill of materials (CBOM)**, and **[http4k Verify](/news/introducing-http4k-verify/)** checks each one in your build, next to the JAR, SBOM, provenance and license. That's the inventory for the http4k part of your stack, already done.
 
 When someone does ask (your board, a customer, an auditor), you want the answer to be "we already did that", not "it was on offer and we didn't take it". If you're not on http4k Enterprise Edition yet, the CBOMs, Verify and LTS releases are all there today, helping you to look prepared.
 

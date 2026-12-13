@@ -1,6 +1,6 @@
 ---
 title: Showcase
-description: Example applications and usages of http4k, including TDD approach
+description: Talks and example projects that show http4k in use, many of them built test-first.
 type: showcase
 ---
 

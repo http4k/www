@@ -30,7 +30,7 @@ So the practices below aren't box-ticking for a badge - the badge just happens t
 
 **Prove it works - every time.** Automated tests run on every check-in, we develop test-first, coverage sits north of 80%, and every bug fix ships with a regression test. When we pointed Claude Opus at the codebase for four rounds of adversarial security review, that whole exercise (**[three new CVEs and ~40 hardenings](/news/tale-of-the-tape-claude-vs-http4k/)**) only worked *because* the suite was there to catch what the fixes broke.
 
-**Watch the dependencies.** Dependabot plus a submitted dependency graph on every build, with a documented remediation threshold: a release doesn't get cut while there's an unresolved high/critical dependency vulnerability or a licence violation. CodeQL runs SAST on every push and PR; detekt handles static analysis.
+**Watch the dependencies.** Dependabot plus a submitted dependency graph on every build, with a documented remediation threshold: a release doesn't get cut while there's an unresolved high/critical dependency vulnerability or a license violation. CodeQL runs SAST on every push and PR; detekt handles static analysis.
 
 **Sign what we ship.** Artifacts are PGP-signed on Maven Central, and the **[enterprise distribution](/supply-chain-security/)** goes further - cosign signatures, SLSA Build L2 provenance and CycloneDX SBOMs for every module, verifiable offline. (More on making that assurance automatic in your own build very soon.)
 
@@ -38,7 +38,7 @@ None of that is a headline feature. It's just what "responsible" cashes out to w
 
 ## The road to gold - and the fork we won't take
 
-Gold is stricter, and we're at 78% of it. Some of the gap is quick and on the list - nudging statement coverage from 81% past 90%, and wiring a dynamic-analysis (fuzzing) step into the release pipeline. Some is a bigger lift, like applying per-file licence headers across the whole tree. We'll work through them.
+Gold is stricter, and we're at 78% of it. Some of the gap is quick and on the list - nudging statement coverage from 81% past 90%, and wiring a dynamic-analysis (fuzzing) step into the release pipeline. Some is a bigger lift, like applying per-file license headers across the whole tree. We'll work through them.
 
 One gold criterion we're deliberately leaving unmet: it wants a second human to review and approve every change before it merges. We practise iterative **trunk-based development** - maintainer commits land on trunk directly, in small continuous increments, under full CI, CodeQL, wrapper validation and branch protection. Every *external* contribution is still reviewed through CODEOWNERS; what we don't do is put a mandatory human review queue in front of the core team's own commits.
 

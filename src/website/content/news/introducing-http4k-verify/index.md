@@ -14,7 +14,7 @@ This is the post about the other half.
 
 New in the latest http4k release: nothing. **http4k Verify**, a Gradle plugin that proves every http4k artifact in your build is the exact one we signed and shipped, went out in **6.40.0.0** and has been doing so in builds ever since. We just never got round to writing it up. This is either a damning indictment of our marketing, or the highest compliment you can pay a build plugin... we're going with the second one.
 
-**TL;DR:** it ships with **[http4k Enterprise Edition](/enterprise/)**. One line in your build file, and every http4k dependency has its JAR signature, CycloneDX SBOM, SLSA provenance and licence report checked **before your code compiles**. Tampered artifact? Build fails. Clean build? You get a verification report to hand your auditors. Zero config, results cached, costs you nothing day-to-day.
+**TL;DR:** it ships with **[http4k Enterprise Edition](/enterprise/)**. One line in your build file, and every http4k dependency has its JAR signature, CycloneDX SBOM, SLSA provenance and license report checked **before your code compiles**. Tampered artifact? Build fails. Clean build? You get a verification report to hand your auditors. Zero config, results cached, costs you nothing day-to-day.
 
 ---
 
@@ -37,7 +37,7 @@ Every artifact we publish to **[maven.http4k.org](https://maven.http4k.org)** - 
 - a **cosign signature** for the JAR, timestamped by the Sigstore Timestamp Authority
 - a **CycloneDX SBOM** listing every transitive dependency
 - **SLSA Build Level 2 provenance** tying the artifact to the exact commit and pipeline that built it
-- a signed **licence compliance report**
+- a signed **license compliance report**
 
 http4k release signing runs in a job isolated from the build, so the job that compiles the code holds no keys. That's what's known as a hardened Level 2 posture, and we're deliberately precise about that rather than rounding up because these things matter. (Where the stricter Level 3 fits is on the **[Supply Chain Security](/supply-chain-security/)** page.)
 

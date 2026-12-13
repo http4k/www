@@ -2,5 +2,5 @@
 type: quickstart
 eyebrow: quickstart
 title: A running server in one file.
-description: One main function - start a server, call it with an http4k client, print the response, stop. Copy it, run it, no build wizard required.
+description: Copy one file, run it, and you have a server and a client talking to each other. No build wizard required.
 ---

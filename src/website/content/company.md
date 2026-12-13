@@ -3,28 +3,27 @@ title: Company
 description: About http4k Limited and the people behind the project.
 type: company
 highlights:
-    -   title: Custom consulting from the experts
-        description: No-one knows http4k better than the engineers that built it. Get tailored advice and support from the creators of http4k.
+    -   title: Consulting
+        description: Advice and support for your team, tailored to your system.
         icon: "/images/supportive.svg"
     -   title: System architecture and design review
-        description: Get expert advice on how to structure your applications for maximum performance and maintainability.
+        description: We review how your applications are built, and tell you what to change to make them faster and easier to maintain.
         icon: "/images/testability.svg"
     -   title: Troubleshooting and debugging
         description: If you're having problems with your http4k application, we can help you get to the bottom of it.
         icon: "/images/faq.svg"
     -   title: Hands-on training
-        description: Level your team up with hands-on training from the creators - learn to use http4k effectively, fast.
+        description: Hands-on courses that get your team productive with http4k quickly.
         icon: "/images/supportive.svg"
 ---
 
-Founded in 2017, http4k has grown into one of the most popular HTTP libraries for Kotlin, reflecting over 50 years of
-combined experience in server-side development. Our mission was to create a library that embodies simplicity and
-clarity, enabling developers to build robust applications without the complexities often associated with traditional
-frameworks.
+We started http4k in 2017, with more than 50 years of server-side experience between us. We wanted a library that
+stayed simple and clear, without the weight that comes with traditional frameworks. It's now one of the most popular
+HTTP libraries for Kotlin.
 
-With it's uniform HTTP client/server model, http4k occupies a unique space within the Kotlin ecosystem and emphasizes
-functional principles, immutability, minimal dependencies and a focus on test-driven design. Today, http4k boasts over
-200 integrations and is utilized worldwide to power applications of all sizes.
+No other Kotlin library uses the same model for HTTP clients and servers. http4k is built on functional principles,
+immutability, minimal dependencies and test-driven design. It has more than 200 integrations, and teams around the
+world run it in applications of every size.
 
-http4k Limited is a UK-based company that provides consulting services, training, and support for global clients of all sizes
-that use http4k to power their applications.
+http4k Limited is a UK-based company that provides consulting, training and support to teams around the world that
+use http4k.

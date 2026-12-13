@@ -5,35 +5,44 @@ type: overview
 description: Overview of why we created http4k, the problems it solves, and the core concepts
 ---
 
-http4k is a Kotlin-based HTTP toolkit that is simple, lightweight, and easy to use. It is built on functional programming principles, and is testable and easy to reason about. Since it's release it has been used in production by a vast number of companies, and has been used to build a wide range of applications,  from simple microservices to complex distributed systems, garnered millions of downloads per month and powers several globally significant websites.
+http4k is an HTTP toolkit for Kotlin, built from plain functions. Most frameworks bury HTTP under annotations, reflection and a container. http4k starts from one idea instead, and all 200+ modules are built on it. Nothing runs that you can't see. Teams have run it in production since 2017, in applications from small microservices to large distributed systems, and its libraries are downloaded millions of times a month from Maven Central.
 
-The basis of http4k is inspired by the ["Your Function as a Server"](https://monkey.org/~marius/funsrv.pdf) paper produced at Twitter in 2013, which stated that all systems boundaries could be modelled as a simple function which takes a request and returns a response. This idea is the core of http4k, and is the basis for all of the libraries and tools that have been built around it. We have refined the generic concept presented in the paper to be specific to the HTTP protocol, and have built a set of tools and libraries that make it easy to build HTTP services in a functional way. See the [concepts](/ecosystem/http4k/concepts/http/) pages for more information.
+### The one idea
 
-Over time, we have extended the functional core concept to model other types of function covering WebSockets, Server-Sent Events, provided type-safe (de)construction of HTTP messages using Lenses, created function-based API clients, and proved that many things can be modelled by purely composition. But the core idea of a server as a function remains the same - simplicity.
+The idea comes from the ["Your Server as a Function"](https://monkey.org/~marius/funsrv.pdf) paper, published at Twitter in 2013. It says that every system boundary can be modelled as a function that takes a request and returns a response. We took that general idea and made it specific to HTTP. See the [concepts](/ecosystem/http4k/concepts/http/) pages for more.
 
-So in a world where there are HTTP libraries by boatload, what makes http4k different? Mostly, it's the way it's designed with a ruthless focus on testability, control and best-in-class Developer Experience in mind. Every part of the now sizable http4k ecosystem has been developed in accordance with a real-world need and against it's set of core principles.
+The same type, `(Request) -> Response`, models both sides of the wire. Your server is an `HttpHandler`, and so is your HTTP client. So you can swap a real remote call for an in-memory fake without changing your code. The same Filters (logging, metrics, caching, retries) work on both.
 
-### Rationale & Ethos
+Then we used the same model for WebSockets, Server-Sent Events, typesafe messages with Lenses and function-based API clients. The idea at the centre hasn't changed.
 
-**http4k** was created as the distillation of 15 years worth of experience of using various server-side libraries and we've stolen good ideas from everywhere we can. For instance - the routing module is inspired by [UtterlyIdle](https://github.com/bodar/utterlyidle), the "Server as a function" and filter model is stolen from [Finagle](https://twitter.github.io/finagle/), and the contract module OpenApi generator is ported from [Fintrospect](http://fintrospect.github.io). With the growing adoption of Kotlin, we wanted something that would fully leverage the features of the language and it felt like a good time to start something from scratch.
+### Where it came from
 
-For our purposes, we wanted something that:
+http4k distils decades of using server-side libraries. We took the best ideas we found and made them work together in Kotlin:
 
-1. Was based on simple functional concepts and embraced **immutability**.
-1. Embraced the **"Server as a Function"** model a uniform server/client API.
-1. Absolutely **no magic** involved: No reflection. No annotations.
-1. **Lightweight** with minimal dependencies (apart from the Kotlin StdLib, `http4k-core` has zero).
-1. Embraced **Test-Driven** approaches, was testable outside of an HTTP container, and testing should require no custom infrastructure.
-1. Starts/stops ultra **quickly**.
-1. Provides **typesafe** HTTP message deconstruction/construction.
-1. Automatically dealt with contract breaches to **remove boilerplate**.
-1. Automatic generation of **OpenApi documentation** (including JSON Schema models).
+- The routing module comes from [UtterlyIdle](https://github.com/bodar/utterlyidle).
+- "Server as a Function" and the filter model come from [Finagle](https://twitter.github.io/finagle/).
+- The contract module's OpenAPI generator is ported from [Fintrospect](http://fintrospect.github.io), http4k's Scala-based ancestor.
 
-**http4k** ticks all of these boxes.
+### What we wanted
 
-It allow us to construct entire suites of services which can be tested either wired together without HTTP, or spun up in containers using a single line of code. The symmetric HTTP API also allows Filter chains (often called "Middleware" or "Interceptors" in other frameworks) to be constructed into reusable units/stacks for both server and client sides (eg. logging/metrics/caching...) since they can be composed together for later use.
+We built http4k from scratch for Kotlin, against these nine rules. It still follows every one:
 
-As a bonus, we can also easily create simple Fake servers for any HTTP contract, which means (in combination with CDC suites) you can end-to-end test micro-services in an outside-in way (using [GOOS](http://www.growing-object-oriented-software.com/)-style acceptance tests).
+1. Built on simple functional concepts, with **immutability** throughout.
+1. The same **"Server as a Function"** model for both server and client.
+1. Absolutely **no magic**: no reflection and no annotations.
+1. **Lightweight**, with minimal dependencies. Beyond the Kotlin StdLib, `http4k-core` has none.
+1. **Test-driven**: testable outside any HTTP container, with no custom infrastructure.
+1. Starts and stops **quickly**.
+1. **Typesafe** HTTP message construction and deconstruction, with Lenses.
+1. Deals with contract breaches automatically, to **remove boilerplate**.
+1. Generates **OpenAPI documentation** and JSON Schema from typed routes.
 
-Scenarios such as "what happens if this HTTP dependency continually takes > 5 seconds to respond?" are easily modelled - answers you can't easily get if you're faking out your dependencies inside the HTTP boundary.
+### Testing is easy when everything is a function
 
+When your server and your clients are the same kind of function, you can test things that are hard or impossible to test in other HTTP libraries.
+
+You can wire entire suites of services together without HTTP, or start them in containers with a single line of code. Filter chains (called "middleware" or "interceptors" in other frameworks) compose into reusable stacks for both servers and clients.
+
+Because a client is a function, you can write a Fake server for any HTTP contract. With CDC suites, you can test microservices end to end, outside-in, with [GOOS](http://www.growing-object-oriented-software.com/)-style acceptance tests.
+
+You can also model questions such as "what if this dependency takes more than 5 seconds, every time?". You can't answer that if you fake your dependencies inside the HTTP boundary.

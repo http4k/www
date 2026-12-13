@@ -24,7 +24,7 @@
       - { text: "code · kotlinconf.http4k.org", tone: dim }
 
 - tab: Supply Chain Security
-  eyebrow: "SUPPLY CHAIN · EU CRA 2026"
+  eyebrow: "SUPPLY CHAIN · EU CRA 2027"
   title: Prove your dependencies before they compile
   body: "Every artifact ships with SLSA L2 provenance, signed SBOMs and cosign signatures. http4k Verify checks them at build time - getting you ahead of the Cyber Resilience Act deadline."
   link: { text: Explore Verify, url: "https://verify.http4k.org" }
@@ -55,19 +55,20 @@
 - tab: Enterprise
   eyebrow: ENTERPRISE EDITION
   title: Production peace of mind
-  body: "Up to 24 months LTS, priority support from the people who wrote it, source access, signed licence reports and every Pro module - in one subscription."
+  body: "Up to 24 months LTS, early access to features and fixes, priority support from the people who wrote it, source access, signed license reports and every Pro module, in one subscription."
   link: { text: Explore Enterprise, url: /enterprise/ }
   card:
     title: "LTS · support · provenance"
     lines:
       - { text: "24-month LTS channel", tone: ok }
+      - { text: "Early access every 1-2 weeks", tone: ok }
       - { text: "Priority Slack & email", tone: ok }
-      - { text: "Signed licence reports", tone: ok }
+      - { text: "Signed license reports", tone: ok }
       - { text: "All Pro modules included", tone: ok }
 
 - tab: Ecosystem
   eyebrow: FIVE ECOSYSTEMS
-  title: More than just another HTTP library
+  title: 200+ modules, one idea
   body: "Servers, clients, serverless, formats, templates, security, testing, AI agents and cloud connectors - 200+ modules across Core, AI, Connect, Aether and Pro, all built on one functional idea."
   link: { text: Explore the ecosystem, url: /ecosystem/ }
   card:

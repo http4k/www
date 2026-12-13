@@ -12,7 +12,7 @@
   ref: ai
   family: true
   badge: Apache 2.0
-  tagline: Lightweight adapters for LLM providers and AI services - with full Fake implementations so you can test AI integrations offline, deterministically and for free.
+  tagline: Lightweight adapters for LLM providers and AI services, each with a Fake, so you can test offline, deterministically and for free.
   chips: [OpenAI, MCP, A2A, LLM adapters, Fakes]
 - title: http4k Connect
   description: http4k Connect provides seamless **integration with external systems and services** from the client viewpoint. It is optimised for zero-reflection, ideal for native and serverless use. It ships with in-memory fakes for testing without Docker and keeps dependencies minimal for small binary sizes.
@@ -20,7 +20,7 @@
   ref: connect
   family: true
   badge: Apache 2.0
-  tagline: Typed, lightweight clients for popular cloud & SaaS APIs, each with a stateful in-memory Fake - so you can plug everything together and test without touching real infrastructure.
+  tagline: Typed, lightweight clients for popular cloud and SaaS APIs, each with a stateful in-memory Fake, so you can test everything together without real infrastructure.
   chips: [S3, DynamoDB, SQS, Redis, Fakes]
 - title: http4k Pro
   description: Enterprise-ready capabilities for teams building scalable, mission-critical applications. Commercially licensed extensions enabling enhanced security, monitoring, and reliability features. Pro modules are available to license standalone or are automatically included as part of the **[http4k Enterprise Edition](/enterprise)**.
@@ -28,7 +28,7 @@
   ref: pro
   family: true
   badge: Commercial
-  tagline: Commercially-licensed power tools for teams running http4k for real - free for individuals and small teams.
+  tagline: Commercially licensed modules for production teams, free for individuals and small teams.
   chips: [WebAuthn, MCP, X402, Hot Reload]
 - title: http4k Aether
   image: "/images/logo-aether.png"

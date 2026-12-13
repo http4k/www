@@ -4,46 +4,38 @@ description: An explanation of how the http4k docs are organised
 type: learn
 ---
 
-The http4k technical documentation has been designed following the **Grand Unified Theory of Documentation**. Overall, the http4k developers firmly believe that API design should be natural and friendly to the user, and hence the codebase is not heavily commented. Someone with the correct knowledge of a particular domain or platform can implement systems using the http4k APIs by just using an IDE.
+We organise the http4k docs using the [Grand Unified Theory of Documentation](https://documentation.divio.com/). We believe an API should be easy to use without reading comments, so the http4k codebase has few of them. If you know your domain, your IDE is often all you need.
 
-That said, there remains a lot to be written to ensure that the basic concepts of the toolkit are written down, and that users can leverage the significant number of features that http4k provides.
-
-You can read more about the theory [here](https://documentation.divio.com/), but essentially there are four distinct styles of useful documentation, based on what mode the reader is operating in.
+The theory describes four kinds of docs, depending on what you're here to do.
 
 <img alt="grand unified theory of documentation" class="imageMid" src="/images/doc-system.png">
 
-Regardless of which section you are reading, as much of the code as possible exists in the repository and is built with the rest of http4k in our CI. This has the effect of a making the code more verbose (including import statements and similar), but at the same time we can guarantee that the code compiles and you can navigate around it to find where everything is coming from. This tradeoff is well worth it.
+Most of the example code lives in the http4k repository, and our CI builds it with the rest of http4k. The examples include their imports, so they're a little longer, but they always compile and you can see where everything comes from.
 
 ### Concepts
-http4k is a simple toolkit based around several function types, and the ideas behind it are straightforward to grasp. This section conveys the mindset and rationale behind http4k, and lays out each of the main function types used in the toolkit and how they relate to each other.
+http4k is built from a few function types. This section explains the thinking behind http4k, what each function type does and how they fit together.
 
-We recommend that all new users familiarise themselves with at least the [rationale](/overview/) and [HTTP](/ecosystem/http4k/concepts/http/) pages of this section.
+If you're new to http4k, start with the [rationale](/overview/) and [HTTP](/ecosystem/http4k/concepts/http/) pages.
 
 Read more about the theory behind Concepts [here](https://diataxis.fr/explanation/).
 
 ### Tutorials
-New libraries are quickest to learn with a guided path. This section contains step-by-step guides that get you comfortable with how things fit together across each of http4k's main conceptual areas. The [first tutorial](/tutorial/your_first_http4k_app/) will get you out of the gate and up and running in no time.
+Step-by-step guides through each of http4k's main areas. Start with the [first tutorial](/tutorial/your_first_http4k_app/) to get an app running.
 
 Read more about the theory behind Tutorials [here](https://diataxis.fr/tutorials/).
 
 ### How-to guides
-The meat of the http4k documentation is in this section, in which you'll find ready made solutions to many common use-cases. Because whatever you're building, there's probably a recipe for it already 😉.
+Most of the http4k docs are here: ready-made recipes for common problems. Whatever you're building, there's probably a recipe for it already. Each recipe has:
 
-The format for the recipes contains:
+- The Gradle dependencies
+- A short description of the problem
+- A runnable code example
 
-- Required Gradle dependencies
-- A brief description of the problem
-- Fully runnable code example displaying the solution.
-
-Think of it like a mini StackOverflow - but better because you've got the entire solution available to adapt to your particular use-case - 😃.
-
-As a community-driven project, we would welcome new or updated recipes to make http4k easier to use. The format of the new and updated recipes should follow [this Markdown template](https://github.com/http4k/http4k/blob/master/.github/RECIPE_TEMPLATE.md).
+Solved something the recipes don't cover? Send us a new recipe, or improve an old one, using [this Markdown template](https://github.com/http4k/http4k/blob/master/.github/RECIPE_TEMPLATE.md).
 
 Read more about the theory behind How-to guides [here](https://diataxis.fr/how-to-guides/).
 
 ### Ecosystem references
-In order to "fly like a butterfly and sting like a bee", http4k is heavily modularised. This section contains more detailed technical notes on the capabilities present each of the http4k modules. It's more of a "what" than a "why".
+In order to "fly like a butterfly and sting like a bee", http4k is heavily modularised. This section has detailed technical notes on what each http4k module can do. It's more of a "what" than a "why".
 
 Read more about the theory behind Reference guides [here](https://diataxis.fr/reference/).
-
-[http4k]: https://http4k.org

@@ -15,7 +15,7 @@
         <div class="qs-steps">
             <section class="qs-step" id="q1">
                 <div class="qs-step__head"><span class="qs-step__num">1</span><h2 class="qs-step__title">Add the dependencies</h2></div>
-                <p class="qs-step__intro">http4k-core, an Undertow server backend and the Apache HTTP client - the three modules this example uses.</p>
+                <p class="qs-step__intro">This example uses three modules: http4k-core, an Undertow server backend and the Apache HTTP client.</p>
                 {{ $dep := printf `dependencies {
     implementation(platform("org.http4k:http4k-bom:%s"))
     implementation("org.http4k:http4k-core")
@@ -45,7 +45,7 @@
 
             <section class="qs-step" id="q3">
                 <div class="qs-step__head"><span class="qs-step__num">3</span><h2 class="qs-step__title">Run it</h2></div>
-                <p class="qs-step__intro">Hit the green run arrow next to <code>main</code> in your IDE - it's an ordinary Kotlin <code>main</code>, no run task to configure. You'll see the response printed to the console.</p>
+                <p class="qs-step__intro">Hit the green run arrow next to <code>main</code> in your IDE. It's an ordinary Kotlin <code>main</code>, so there's no run task to configure. You'll see the response printed to the console.</p>
                 <div class="code-example">
                     <div class="code-example-header">
                         <span class="code-example-lang">Console</span>
@@ -61,15 +61,15 @@ Hello, John Doe!` "text" }}
         <div class="qs-done">
             <span class="qs-done__mark">&check;</span>
             <div>
-                <div class="qs-done__title">Done. A real server, called by a real client - in one file.</div>
-                <p class="qs-done__text">And because your app is just a function, exercising it in a test never needs a running server. That's the whole model - everything else in http4k composes from exactly this.</p>
+                <div class="qs-done__title">Done. A real server, called by a real client, in one file.</div>
+                <p class="qs-done__text">Because your app is a function, you can test it without a running server. Everything else in http4k is built from this same idea.</p>
             </div>
         </div>
 
         <div class="callout-orange">
             <span class="callout-orange__lead">Prefer a head start?</span>
             <span>The <a href="https://toolbox.http4k.org">http4k Toolbox</a> project wizard, the
-                <a href="https://plugins.jetbrains.com/plugin/25243-http4k-project-wizard">IntelliJ plugin</a> and our
+                <a href="https://plugins.jetbrains.com/plugin/25243-http4k-toolbox">IntelliJ plugin</a> and our
                 <a href="https://github.com/http4k/agent-skills">LLM agent skills</a> scaffold a full project for you.</span>
         </div>
 

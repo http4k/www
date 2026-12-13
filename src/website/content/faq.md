@@ -8,15 +8,15 @@ faq:
     items:
       - q: Is http4k a library or a framework?
         a: |
-          Neither! Although it has many of the features of a framework, the http4k ecosystem is a generalised **Toolkit** which enables the creation of HTTP-based applications. It is incredibly unopinionated and has been designed to not enforce design decisions on the API user. We use http4k for applications both large and small, using no DI framework.
+          Neither! It's a **toolkit** for building HTTP applications. It has many of the features of a framework, but it doesn't make design decisions for you. We use http4k for applications large and small, without a DI framework.
       - q: What kind of systems run on http4k?
         a: |
-          Mission-critical ones. http4k powers digital banks, financial risk systems and high-traffic platforms in production, with adoption across every industry sector - and has done for years. The biggest known deployment serves the global site traffic (rank ~700 globally) for a large academic publisher. http4k libraries are downloaded millions of times a month from Maven Central, and http4k was included in the [Thoughtworks Tech Radar](https://www.thoughtworks.com/radar/languages-and-frameworks/http4k) alongside other proven technologies used on Thoughtworks-delivered projects.
+          Mission-critical ones. http4k powers digital banks, financial risk systems and high-traffic platforms in production across many industries, and has done for years. The biggest known deployment serves the global site traffic (rank ~700 globally) for a large academic publisher. http4k libraries are downloaded millions of times a month from Maven Central, and http4k is on the [Thoughtworks Tech Radar](https://www.thoughtworks.com/radar/languages-and-frameworks/http4k).
 
           If you're running http4k in production and would like to be listed on the site as an adopter, please get in touch.
       - q: Does http4k support an Async model? I need webscale!
         a: |
-          http4k embraces project Loom's Virtual Threads on the JVM, giving you the benefits of an async model out of the box - without complicating the API with the use of suspend etc. That's deliberate: Loom makes direct coroutine support unnecessary. As for scaling, see the above answer relating to production usage, or checkout the [benchmark results](/performance/) to see how http4k compares to other JVM-based sync and async web libraries.
+          http4k uses Project Loom's virtual threads on the JVM, so you get the benefits of an async model without `suspend` in the API. We chose this on purpose: with Loom, http4k doesn't need direct coroutine support. For scale, see the answer above about production use, or check the [benchmark results](/performance/) to see how http4k compares to other JVM-based sync and async web libraries.
   - category: API
     items:
       - q: "I'm attempting to build HTTP messages using the API, but changes don't affect the object (e.g. calling `request.body(\"hello\")`)?"
@@ -24,7 +24,7 @@ faq:
           http4k HTTP message objects are *immutable*, so you need to chain or reassign the value from the method call to get the updated version.
       - q: Where are all the useful Filters defined?
         a: |
-          Filters are all in the `import org.http4k.filter` package and are located as methods on a singleton `object` relevant to their use:
+          Filters are in the `org.http4k.filter` package, as methods on a singleton `object` named for their use:
 
           - `org.http4k.filter.CachingFilters.Request` & `org.http4k.filter.CachingFilters.Response`
           - `org.http4k.filter.ClientFilters`
@@ -48,7 +48,7 @@ faq:
           With binary attachments, you need to ensure that the pre-flight validation does not eat the stream. You can do this by instructing http4k to ignore the incoming body for validation purposes - set `preFlightExtraction = PreFlightExtraction.IgnoreBody` in the route's `meta` block.
   - category: Serverless
     items:
-      - q: When using AWS Lambda, I get an "method is invalid" error when testing my lambda.
+      - q: When using AWS Lambda, I get a "method is invalid" error when testing my lambda.
         a: |
-          This comes from the fact that there are 2 different payload formats for AWS Lambda HTTP functions. We support both v1 and v2 formats, but recommend V2 is used as the JSON format is superior. To fix the problem, ensure that your Lambda function payload version matches the name of the AWS adapter function class being used (v1 or v2).
+          AWS Lambda HTTP functions have two payload formats, v1 and v2. http4k supports both, but we recommend v2 because its JSON format is better. To fix the error, make sure your Lambda's payload version matches the AWS adapter class you use (v1 or v2).
 ---

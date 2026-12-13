@@ -5,10 +5,10 @@ type: solutions
 email: enterprise@http4k.org
 highlights:
     -   title: SLSA Level 2 Provenance
-        description: Know exactly where every artifact came from. Each build is cryptographically linked to the source commit and CI pipeline that produced it, giving your security team complete traceability.
+        description: Each artifact is cryptographically linked to the source commit and the CI pipeline that built it, so your security team can trace where it came from.
         icon: "/images/footprint.svg"
     -   title: CycloneDX SBOMs and CBOMs
-        description: Stay ahead of compliance requirements with machine-readable Software Bills of Materials for every module, ready for audit and vulnerability scanning out of the box, and a Cryptography Bill of Materials for each.
+        description: Every module comes with a machine-readable Software Bill of Materials, ready for audits and vulnerability scanners, and a Cryptography Bill of Materials.
         icon: "/images/connections.svg"
     -   title: License Compliance
         description: Signed, per-module license reports delivered with every artifact - ready for audit and regulatory review.
@@ -26,9 +26,9 @@ faq:
         answer: All provenance artifacts - SBOMs, CBOMs, signed JARs, license reports, and SLSA attestations - are delivered through the http4k Enterprise Repository at **[maven.http4k.org](https://maven.http4k.org)** as part of your Enterprise Edition subscription.
 ---
 
-As part of the **http4k Enterprise Edition**, every http4k artifact is published with cryptographically signed provenance, complete dependency transparency, and verified build attestations - giving your organisation the supply chain assurance it needs to ship with confidence.
+As part of the **http4k Enterprise Edition**, every http4k artifact comes with signed provenance, a full list of its dependencies and a verified build attestation.
 
-Security teams, customers and auditors increasingly ask for evidence that the third-party components in a build are the ones their authors published. The **EU Cyber Resilience Act** brings vulnerability reporting obligations from **11 September 2026**, and its full requirements - machine-readable SBOMs and due diligence over integrated components - from December 2027. **PCI DSS 4.0.1** and **NIST SSDF** (SP 800-218) push the same way. http4k delivers this out of the box - every build produces **SLSA Level 2 provenance** linking artifacts to the exact source commit and CI pipeline, **CycloneDX SBOMs** detailing all transitive dependencies, and **cosign signatures** with trusted timestamps from the Sigstore Timestamp Authority. Enterprise customers also receive **advance notice of vulnerabilities** in http4k, under embargo and before public disclosure - see the [CVD policy](/cvd-policy/#advance-notice-to-enterprise-customers).
+Security teams, customers and auditors increasingly ask for evidence that the third-party components in a build are the ones their authors published. The **EU Cyber Resilience Act** has required vulnerability reporting since **11 September 2026**. Its full requirements, machine-readable SBOMs and due diligence over integrated components, follow in December 2027. **PCI DSS 4.0.1** and **NIST SSDF** (SP 800-218) push the same way. Every http4k build produces **SLSA Level 2 provenance** linking artifacts to the exact source commit and CI pipeline, **CycloneDX SBOMs** detailing all transitive dependencies, and **cosign signatures** with trusted timestamps from the Sigstore Timestamp Authority. Enterprise customers also receive **advance notice of vulnerabilities** in http4k, under embargo and before public disclosure - see the [CVD policy](/cvd-policy/#advance-notice-to-enterprise-customers).
 
 ## What Gets Published, When, and Where
 
@@ -52,9 +52,9 @@ See the [Enterprise Repository reference](/ecosystem/enterprise/reference/reposi
 
 ## License Compliance
 
-Every http4k module includes a **signed license compliance report** listing the licenses of all transitive dependencies, checked against http4k's curated approved license list. This gives your legal and compliance teams immediate visibility into the licensing of every component in your dependency tree.
+Every http4k module includes a **signed license compliance report** listing the licenses of all transitive dependencies, checked against http4k's curated approved license list. Your legal and compliance teams can see the license of every component in your dependency tree.
 
-Each report is signed with the same cosign key as all other provenance artifacts, and covers the specific module's transitive dependencies - so you get exactly the license information relevant to the http4k modules you actually use.
+Each report is signed with the same cosign key as all other provenance artifacts, and covers the specific module's transitive dependencies, so you see only the licenses for the modules you use.
 
 ## SLSA Provenance Format
 
