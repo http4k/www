@@ -56,8 +56,6 @@
 .loopy .pill .skin { fill: var(--loop-bg); stroke: var(--loop-accent); stroke-width: 2; }
 .loopy .pill text { fill: var(--loop-accent); font: 700 20px var(--loop-mono); dominant-baseline: central; }
 .loopy .pill text.topic { fill: var(--loop-text); }
-.loopy .pill .slot { fill: none; stroke: var(--loop-dim); stroke-width: 2; stroke-dasharray: 4 4; }
-.loopy .pill text.empty { fill: var(--loop-dim); font-weight: 400; text-anchor: middle; }
 .loopy .chip rect { fill: var(--loop-bg); stroke: var(--loop-text); stroke-width: 2; }
 .loopy .chip text { fill: var(--loop-text); font: 700 15px var(--loop-mono); text-anchor: middle; dominant-baseline: central; }
 .loopy .caption { fill: var(--loop-text); font: 500 28px var(--loop-sans); text-anchor: middle; transition: opacity .3s; }

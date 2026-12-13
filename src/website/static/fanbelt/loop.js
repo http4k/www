@@ -132,10 +132,8 @@ window.FanbeltLoop = {
         <text x="16" y="0">POST</text>
       </g>
       <g id="pill-topic" class="pill">
-        <rect class="skin" x="0" y="-18" width="206" height="36" rx="18"/>
-        <text class="topic" x="14" y="0">bookings:1</text>
-        <rect class="slot" x="148" y="-12" width="48" height="24" rx="6"/>
-        <text class="empty" x="172" y="0">{ }</text>
+        <rect class="skin" x="0" y="-18" width="232" height="36" rx="18"/>
+        <text class="topic" x="16" y="0">bookings · show 1</text>
       </g>
       <circle id="marble" class="marble" r="15"/>
     </g>
@@ -234,7 +232,7 @@ window.FanbeltLoop = {
       pillWord.style.display = topic ? 'none' : '';
       pillTopic.style.display = topic ? '' : 'none';
       const pill = topic ? pillTopic : pillWord;
-      const width = topic ? 206 : label.length * 12 + 32;
+      const width = topic ? 232 : label.length * 12 + 32;
       if (!topic) {
         pillWord.querySelector('rect').setAttribute('width', width);
         pillWord.querySelector('text').textContent = label;

@@ -120,6 +120,131 @@
   .beat.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
   .beat.on .n, .beat.on b, .beat.on .tag { color: var(--accent); }
   .beat.on .line { color: var(--text); }
+  .twice { flex: none; width: 1664px; height: 560px; overflow: visible; }
+  .twice .head { fill: var(--text); font: 700 38px 'Space Grotesk', sans-serif; }
+  .twice .win { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+  .twice .bar { fill: var(--line); }
+  .twice .seat { fill: none; stroke: var(--dim); stroke-width: 2; }
+  .twice .seat.taken { fill: var(--dim); }
+  .twice .slot { stroke: var(--dim); stroke-width: 3; stroke-linecap: round; }
+  .twice .light { fill: var(--up); }
+  .twice .box { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+  .twice .t { fill: var(--text); font: 700 30px 'Space Grotesk', sans-serif; }
+  .twice .s { fill: var(--dim); font: 19px 'IBM Plex Sans', sans-serif; }
+  .twice .db path, .twice .db ellipse { fill: var(--panel); stroke: var(--dim); stroke-width: 2; }
+  .twice .agree line { stroke: var(--down); stroke-width: 2.5; stroke-dasharray: 10 8; }
+  .twice .agree circle { fill: var(--down); }
+  .twice .agree text, .twice .key-agree { fill: var(--down); font: 18px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .twice .wire { fill: none; stroke: var(--dim); stroke-width: 3; }
+  .twice .tip { fill: var(--dim); }
+  .twice .pill rect { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .twice .pill text { fill: var(--accent); font: 700 20px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .twice .key { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .twice .key-you { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .twice .stack, .twice .middle, .twice .agree { animation: twice-build .5s ease-out both; }
+  .twice .stack.server { animation-delay: .25s; }
+  .twice .middle { animation-delay: .6s; }
+  .twice .agree { animation-delay: 1s; }
+  @keyframes twice-build { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .twice .stack, .twice .middle, .twice .agree { animation: none; } }
+  .lanes { flex: none; display: block; width: 1664px; height: 620px; overflow: visible; }
+  .lanes text { font-family: 'IBM Plex Sans', sans-serif; }
+  .lanes .cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+  .lanes .title { fill: var(--text); font: 600 28px 'IBM Plex Sans', sans-serif; }
+  .lanes .mono { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .lanes .mid { text-anchor: middle; }
+  .lanes .end { text-anchor: end; }
+  .lanes .track { stroke: var(--line); stroke-width: 3; transition: stroke .3s; }
+  .lanes .track.on { stroke: var(--text); }
+  .lanes .head { fill: var(--line); transition: fill .3s; }
+  .lanes .head.on { fill: var(--text); }
+  .lanes .leader { stroke: var(--line); stroke-width: 2; stroke-dasharray: 3 6; }
+  .lanes .bracket { fill: none; stroke: var(--dim); stroke-width: 2; }
+  .lanes .url rect { fill: var(--bg); stroke: var(--text); stroke-width: 2; }
+  .lanes .url text { fill: var(--text); font: 700 22px 'JetBrains Mono', monospace; text-anchor: middle; dominant-baseline: central; }
+  .lanes .st .box { fill: var(--panel); stroke: var(--line); stroke-width: 2; transition: fill .3s, stroke .3s, filter .3s; }
+  .lanes .st.hot .box { stroke: var(--accent); stroke-width: 3; }
+  .lanes .st.on .box { fill: color-mix(in srgb, var(--text) 12%, var(--panel)); stroke: var(--text); stroke-width: 3; }
+  .lanes .st.hot.on .box { fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); stroke: var(--accent); filter: drop-shadow(0 0 14px var(--accent)); }
+  .lanes .st .ghost { fill: var(--panel); stroke: var(--accent); stroke-width: 2; opacity: .5; }
+  .lanes .t { fill: var(--text); font: 700 30px 'Space Grotesk', sans-serif; text-anchor: middle; }
+  .lanes .st.hot .t { fill: var(--accent); }
+  .lanes .s { fill: var(--dim); font-size: 19px; text-anchor: middle; }
+  .lanes .db path, .lanes .db ellipse { fill: var(--panel); stroke: var(--dim); stroke-width: 2; transition: fill .3s, stroke .3s; }
+  .lanes .db.on path, .lanes .db.on ellipse { fill: color-mix(in srgb, var(--text) 12%, var(--panel)); stroke: var(--text); }
+  .lanes .db text { fill: var(--text); font: 600 20px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .lanes .wire line { stroke: var(--dim); stroke-width: 3; transition: stroke .3s; }
+  .lanes .wire path { fill: var(--dim); transition: fill .3s; }
+  .lanes .wire.on line { stroke: var(--accent); }
+  .lanes .wire.on path { fill: var(--accent); }
+  .lanes .drop { fill: var(--accent); opacity: 0; }
+  .lanes .win { fill: var(--panel); stroke: var(--line); stroke-width: 2; transition: stroke .3s; }
+  .lanes .frame.on .win { stroke: var(--up); stroke-width: 3; }
+  .lanes .bar { fill: var(--line); }
+  .lanes .dot { fill: var(--dim); opacity: .6; }
+  .lanes .who { fill: var(--text); font: 700 18px 'JetBrains Mono', monospace; text-anchor: end; }
+  .lanes .blank { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 6; transition: opacity .3s; }
+  .lanes .seats { transition: opacity .4s; }
+  .lanes .seat { fill: none; stroke: var(--dim); stroke-width: 2; transition: fill .3s, stroke .3s; }
+  .lanes .seat.taken { fill: var(--dim); }
+  .lanes .ring-up { fill: none; stroke: var(--up); stroke-width: 3; }
+  .lanes .live circle { fill: var(--up); }
+  .lanes .live text { fill: var(--up); font: 700 16px 'JetBrains Mono', monospace; }
+  .lanes .band { stroke: var(--line); stroke-width: 28; stroke-linecap: round; }
+  .lanes .band-in { stroke: var(--panel); stroke-width: 20; stroke-linecap: round; }
+  .lanes .band-glow { stroke: var(--text); stroke-width: 20; stroke-linecap: round; opacity: .12; }
+  .lanes .chev { fill: none; stroke: var(--dim); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+  .lanes .unopened { opacity: .25; transition: opacity .5s; }
+  .lanes .pill .skin { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .lanes .pill text { fill: var(--accent); font: 700 20px 'JetBrains Mono', monospace; dominant-baseline: central; }
+  .lanes .pill text.topic { fill: var(--text); }
+  .lanes .listen { transition: opacity .4s; }
+  .lanes .marble { fill: var(--accent); stroke: var(--accent); stroke-width: 4; filter: drop-shadow(0 0 10px var(--accent)); }
+  .lanes .caption { fill: var(--text); font: 500 28px 'IBM Plex Sans', sans-serif; text-anchor: middle; }
+  .chg-slide { gap: 24px; }
+  .chg-slide pre { align-self: flex-start; }
+  .chg-fan { flex: none; display: block; width: 1664px; height: 400px; overflow: visible; }
+  .chg-fan text { font-family: 'IBM Plex Sans', sans-serif; }
+  .chg-fan .chg-cap { fill: var(--dim); font: 600 18px 'JetBrains Mono', monospace; letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+  .chg-fan .chg-box { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+  .chg-fan .chg-ghost { fill: var(--panel); stroke: var(--accent); stroke-width: 2; opacity: .5; }
+  .chg-fan .chg-lit { fill: color-mix(in srgb, var(--accent) 24%, var(--panel)); stroke: var(--accent); stroke-width: 3; filter: drop-shadow(0 0 14px var(--accent)); }
+  .chg-fan .chg-t { fill: var(--text); font: 700 30px 'Space Grotesk', sans-serif; }
+  .chg-fan .chg-t.chg-amber { fill: var(--accent); }
+  .chg-fan .chg-mid { text-anchor: middle; }
+  .chg-fan .chg-end { text-anchor: end; }
+  .chg-fan .chg-s { fill: var(--dim); font-size: 19px; }
+  .chg-fan .chg-mono { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .chg-fan .chg-mono .chg-hit { fill: var(--text); font-weight: 700; }
+  .chg-fan .chg-done { fill: var(--accent); font: 700 20px 'JetBrains Mono', monospace; }
+  .chg-fan .chg-wire { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .chg-fan .chg-miss { fill: none; stroke: var(--dim); stroke-width: 3; stroke-dasharray: 6 8; opacity: .45; }
+  .chg-fan .chg-stop { stroke: var(--dim); stroke-width: 3; stroke-linecap: round; opacity: .6; }
+  .chg-fan .chg-read { stroke: var(--text); stroke-width: 3; }
+  .chg-fan .chg-tip { fill: var(--accent); }
+  .chg-fan .chg-tip-read { fill: var(--text); }
+  .chg-fan .chg-skin { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .chg-fan .chg-topic { fill: var(--text); font: 700 20px 'JetBrains Mono', monospace; dominant-baseline: central; }
+  .chg-fan .chg-db path, .chg-fan .chg-db ellipse { fill: color-mix(in srgb, var(--text) 12%, var(--panel)); stroke: var(--text); stroke-width: 2; }
+  .chg-fan .chg-db text { fill: var(--text); font: 600 20px 'JetBrains Mono', monospace; text-anchor: middle; }
+  .chg-fan .chg-key { fill: var(--dim); font: 18px 'JetBrains Mono', monospace; }
+  .chg-fan .chg-key-you { fill: none; stroke: var(--accent); stroke-width: 3; }
+  .chg-fan .chg-skipped { opacity: .4; }
+  .chg-foot { font-size: 30px; color: var(--dim); }
+
+  .chg-fan .chg-travel { animation: chg-travel .7s ease-out .2s both; }
+  .chg-fan .chg-draw { animation: chg-fade .5s ease-out .9s both; }
+  .chg-fan .chg-arrive { animation: chg-fade .3s ease-out 1.3s both; }
+  .chg-fan .chg-skipped { animation: chg-dim .5s ease-out 1.3s both; }
+  .chg-fan .chg-reads { animation: chg-fade .4s ease-out 1.6s both; }
+  .chg-fan .chg-glow { animation: chg-fade .4s ease-out 2s both; }
+  @keyframes chg-travel { from { opacity: 0; transform: translateX(-120px); } to { opacity: 1; transform: none; } }
+  @keyframes chg-fade { from { opacity: 0; } }
+  @keyframes chg-dim { from { opacity: 1; } to { opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) {
+    .chg-fan .chg-travel, .chg-fan .chg-draw, .chg-fan .chg-arrive,
+    .chg-fan .chg-skipped, .chg-fan .chg-reads, .chg-fan .chg-glow { animation: none; }
+  }
   .station-loop { position: absolute; top: 28px; right: 120px; width: 440px; height: 144px; }
   .paper .mini-loop { --loop-line: #ddd6c6; --loop-dim: var(--ink-dim); --loop-panel: var(--paper); }
   .paper .mini-loop .mini-label { fill: var(--ink); }
@@ -141,15 +266,88 @@
   <aside class="notes">Fanbelt is the Orion technique on http4k, named for Orion's Belt. The idea behind it, then each concept built on the one before, from plain values and functions up to a live multi-user page. One example throughout: a box office where fans reserve seats for a show.</aside>
 </section>
 
-<section class="slide" data-act="The problem">
+<section class="slide" data-act="The problem" style="gap:28px">
   <p class="eyebrow">The problem</p>
   <h2>Live, multi-user UIs get built twice</h2>
-  <div class="cards">
-    <div class="card"><h3>In the browser</h3><p>A state store. A cache. Optimistic updates. An API client. A socket protocol to hear about other people’s changes.</p></div>
-    <div class="card"><h3>On the server</h3><p>The database. An API shaped for the client. Push events, each carrying enough data for the client to patch its copy.</p></div>
-  </div>
+  <svg class="twice" viewBox="0 0 1664 560" role="img" aria-label="Two stacks of code. In the browser: a state store, a cache, optimistic updates, an API client and a socket protocol. On the server: the database, an API shaped for the client and push events. Red dashed lines join each browser piece to the server piece it must agree with, and REST, socket and push wires tangle between them.">
+    <defs>
+      <marker id="twice-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <g class="stack browser">
+      <g transform="translate(0,2)">
+        <rect class="win" width="112" height="60" rx="10"/>
+        <rect class="bar" x="1" y="1" width="110" height="16" rx="9"/>
+        <rect class="seat" x="14" y="30" width="18" height="14" rx="3"/>
+        <rect class="seat taken" x="38" y="30" width="18" height="14" rx="3"/>
+        <rect class="seat" x="62" y="30" width="18" height="14" rx="3"/>
+        <rect class="seat" x="86" y="30" width="14" height="14" rx="3"/>
+      </g>
+      <text class="head" x="136" y="46">In the browser</text>
+
+      <rect class="box" x="0" y="80" width="560" height="76" rx="18"/>
+      <text class="t" x="28" y="114">State store</text><text class="s" x="28" y="140">a second model of the world</text>
+      <rect class="box" x="0" y="174" width="560" height="76" rx="18"/>
+      <text class="t" x="28" y="208">Cache</text><text class="s" x="28" y="234">can be stale</text>
+      <rect class="box" x="0" y="268" width="560" height="76" rx="18"/>
+      <text class="t" x="28" y="302">Optimistic updates</text><text class="s" x="28" y="328">guesses what the server will do</text>
+      <rect class="box" x="0" y="362" width="560" height="76" rx="18"/>
+      <text class="t" x="28" y="396">API client</text><text class="s" x="28" y="422">one call per endpoint</text>
+      <rect class="box" x="0" y="456" width="560" height="76" rx="18"/>
+      <text class="t" x="28" y="490">Socket protocol</text><text class="s" x="28" y="516">hears about other people’s changes</text>
+    </g>
+
+    <g class="stack server">
+      <text class="head" x="1528" y="46" text-anchor="end">On the server</text>
+      <g transform="translate(1552,2)">
+        <rect class="win" width="112" height="60" rx="10"/>
+        <line class="slot" x1="16" y1="20" x2="72" y2="20"/>
+        <line class="slot" x1="16" y1="40" x2="72" y2="40"/>
+        <circle class="light" cx="92" cy="20" r="5"/>
+        <circle class="light" cx="92" cy="40" r="5"/>
+      </g>
+
+      <rect class="box" x="1104" y="80" width="560" height="264" rx="18"/>
+      <text class="t" x="1132" y="200">The database</text><text class="s" x="1132" y="226">the real copy</text>
+      <g class="db">
+        <path d="M1530,150 v92 a50,14 0 0 0 100,0 v-92"/>
+        <ellipse cx="1580" cy="150" rx="50" ry="14"/>
+      </g>
+      <rect class="box" x="1104" y="362" width="560" height="76" rx="18"/>
+      <text class="t" x="1132" y="396">API shaped for the client</text><text class="s" x="1132" y="422">endpoints for each screen</text>
+      <rect class="box" x="1104" y="456" width="560" height="76" rx="18"/>
+      <text class="t" x="1132" y="490">Push events</text><text class="s" x="1132" y="516">enough data to patch the client’s copy</text>
+    </g>
+
+    <g class="middle">
+      <line class="agree-sample" x1="606" y1="30" x2="666" y2="30" stroke="var(--down)" stroke-width="2.5" stroke-dasharray="10 8"/>
+      <text class="key-agree" x="736" y="36">must agree</text>
+      <rect class="key-you" x="852" y="18" width="24" height="24" rx="5"/>
+      <text class="key" x="888" y="36">your code</text>
+
+      <path class="wire" d="M562,404 C760,404 760,478 832,478 C904,478 904,404 1102,404" marker-start="url(#twice-tip)" marker-end="url(#twice-tip)"/>
+      <path class="wire" d="M1104,500 C904,500 904,426 832,426 C760,426 760,500 562,500" marker-end="url(#twice-tip)"/>
+      <path class="wire" d="M562,470 C700,470 700,452 832,452 C964,452 964,470 1102,470" marker-start="url(#twice-tip)" marker-end="url(#twice-tip)"/>
+      <g class="pill" transform="translate(650,404)"><rect x="-42" y="-16" width="84" height="32" rx="16"/><text>REST</text></g>
+      <g class="pill" transform="translate(832,452)"><rect x="-52" y="-16" width="104" height="32" rx="16"/><text>socket</text></g>
+      <g class="pill" transform="translate(1014,500)"><rect x="-42" y="-16" width="84" height="32" rx="16"/><text>push</text></g>
+    </g>
+
+    <g class="agree">
+      <line x1="560" y1="118" x2="1104" y2="150"/><circle cx="560" cy="118" r="5"/><circle cx="1104" cy="150" r="5"/>
+      <text x="832" y="122">same state</text>
+      <line x1="560" y1="212" x2="1104" y2="212"/><circle cx="560" cy="212" r="5"/><circle cx="1104" cy="212" r="5"/>
+      <text x="832" y="200">same rows</text>
+      <line x1="560" y1="306" x2="1104" y2="274"/><circle cx="560" cy="306" r="5"/><circle cx="1104" cy="274" r="5"/>
+      <text x="832" y="278">same writes</text>
+      <line x1="560" y1="378" x2="1104" y2="378"/><circle cx="560" cy="378" r="5"/><circle cx="1104" cy="378" r="5"/>
+      <text x="832" y="366">same contract</text>
+      <line x1="560" y1="520" x2="1104" y2="520"/><circle cx="560" cy="520" r="5"/><circle cx="1104" cy="520" r="5"/>
+      <text x="832" y="550">same event types</text>
+    </g>
+  </svg>
   <p class="lede">Two copies of the state, kept in sync by hand.</p>
-  <aside class="notes">Every live collaborative app grows a second model of the world in the browser, plus a protocol to keep it in sync. Each event type is a contract, and each cache can be stale.</aside>
+  <aside class="notes">Every live collaborative app grows a second model of the world in the browser, plus a protocol to keep it in sync. The browser’s stack is on the left, the server’s on the right, and you write both. Each red dashed line joins two pieces that must agree. The store, the cache and the optimistic updates all copy the database. The API client mirrors the API, and the socket protocol mirrors the push events. Every event type on the REST, socket and push wires is a contract. Change one side and you change the other, or a cache goes stale.</aside>
 </section>
 
 <section class="slide" data-act="The problem">
@@ -191,24 +389,107 @@
   <aside class="notes">Everyone has queued for tickets, so the domain needs no explaining, and it is multi-user, contended and time-based by nature. Every snippet in the talk is from the box office's real code.</aside>
 </section>
 
-<section class="slide" data-act="The example">
+<section class="slide" data-act="The example" id="first-paint">
   <p class="eyebrow">How it works</p>
   <h2>A page is drawn once, then kept live</h2>
-  <p class="lede" style="font-size:30px;margin:0">First paint: a GET</p>
-  <div class="loop">
-    <div class="box arrow-r"><b>Browser</b><span>opens the show’s URL</span></div>
-    <div class="box arrow-r"><b>Page</b><span>checks who is viewing</span></div>
-    <div class="box hot arrow-r"><b>Regions</b><span>each reads its state, in one transaction</span></div>
-    <div class="box"><b>Browser</b><span>shows the whole page, as plain HTML</span></div>
-  </div>
-  <p class="lede" style="font-size:30px;margin:12px 0 0">Then live: a stream, on the same URL</p>
-  <div class="loop">
-    <div class="box arrow-r"><b>Browser</b><span>Datastar asks the same URL for a stream</span></div>
-    <div class="box arrow-r"><b>Stream</b><span>one connection; sends what changed since the paint</span></div>
-    <div class="box hot arrow-r"><b>Regions</b><span>listen for the topics their reads touched</span></div>
-    <div class="box"><b>Quiet</b><span>nothing is sent until one is published</span></div>
-  </div>
-  <aside class="notes">The top row is the classic server rendering from slide 3: one copy of the state, read and rendered as HTML. The bottom row is the liveness added to it. Two requests to one URL, told apart by the Accept header. The page carries a digest of each region it painted, so a region that changed in between is sent as the stream opens, and one that didn't sends nothing. When the tab closes, the stream ends and its regions stop listening. Don't explain topics yet: a topic is the name of a state, which the state slide covers. The next slide is what happens when something changes.</aside>
+  <svg class="lanes" viewBox="0 0 1664 620" role="img" aria-label="Two requests to /shows/1. Top lane: a GET goes to the page, which checks who is viewing; the regions read the state in one transaction, and plain HTML comes back and fills Ann's window. Bottom lane: Datastar asks the same URL for a stream; it sends what changed since the paint, then stays open and quiet while the regions listen for bookings · show 1.">
+    <!-- the browser -->
+    <text class="cap" x="140" y="70">Browser</text>
+    <g class="frame" id="fp-frame" transform="translate(0 100)">
+      <rect class="win" width="280" height="430" rx="14"/>
+      <rect class="bar" x="1" y="1" width="278" height="30" rx="13"/>
+      <circle class="dot" cx="20" cy="16" r="5"/><circle class="dot" cx="38" cy="16" r="5"/><circle class="dot" cx="56" cy="16" r="5"/>
+      <text class="who" x="264" y="22">Ann</text>
+      <rect class="blank" id="fp-blank" x="24" y="56" width="232" height="300" rx="8"/>
+      <g class="seats" id="fp-seats" opacity="0"></g>
+      <circle class="ring-up" id="fp-ring" r="14" opacity="0"/>
+      <g class="live" id="fp-live" opacity="0"><circle cx="30" cy="400" r="7"/><text x="46" y="406">live</text></g>
+    </g>
+
+    <!-- one URL across both lanes -->
+    <path class="bracket" d="M300,150 h12 v220 h-12"/>
+    <line class="leader" x1="312" y1="266" x2="472" y2="266"/>
+    <g class="url" transform="translate(560 266)"><rect x="-88" y="-20" width="176" height="40" rx="20"/><text>/shows/1</text></g>
+
+    <!-- top lane: the GET -->
+    <text class="title" x="380" y="80">First paint: a GET</text>
+    <text class="mono" x="380" y="126">Accept: text/html</text>
+    <line class="track" id="fp-get-out" x1="290" y1="140" x2="1120" y2="140"/>
+    <path class="head" id="fp-get-out-head" d="M1106,130 l14,10 l-14,10 z"/>
+    <line class="track" id="fp-get-back" x1="300" y1="215" x2="1130" y2="215"/>
+    <path class="head" id="fp-get-back-head" d="M302,205 l-14,10 l14,10 z"/>
+    <text class="mono mid" x="1055" y="204">plain HTML</text>
+
+    <g class="st" id="fp-page">
+      <rect class="box" x="700" y="95" width="280" height="90" rx="18"/>
+      <text class="t" x="840" y="132">Page</text>
+      <text class="s" x="840" y="164">checks who is viewing</text>
+    </g>
+
+    <!-- bottom lane: the stream -->
+    <text class="title" x="380" y="320">Then live: a stream, on the same URL</text>
+    <text class="mono" x="380" y="366">Accept: text/event-stream</text>
+    <line class="track" id="fp-sse-out" x1="290" y1="380" x2="1120" y2="380"/>
+    <path class="head" id="fp-sse-out-head" d="M1106,370 l14,10 l-14,10 z"/>
+    <g class="unopened" id="fp-band">
+      <line class="band" x1="300" y1="500" x2="1130" y2="500"/>
+      <line class="band-in" x1="300" y1="500" x2="1130" y2="500"/>
+      <line class="band-glow" id="fp-glow" x1="300" y1="500" x2="1130" y2="500" opacity="0"/>
+      <g id="fp-chevrons"></g>
+    </g>
+
+    <g class="st" id="fp-stream">
+      <rect class="box" x="700" y="335" width="280" height="90" rx="18"/>
+      <text class="t" x="840" y="371">Stream</text>
+      <text class="s" x="840" y="397">one connection; sends what</text>
+      <text class="s" x="840" y="417">changed since the paint</text>
+    </g>
+
+    <!-- the server side: regions on both lanes, and the state they read -->
+    <g class="st hot" id="fp-regions">
+      <rect class="ghost" x="1140" y="105" width="280" height="430" rx="18"/>
+      <rect class="box" x="1130" y="95" width="280" height="430" rx="18"/>
+      <text class="s" x="1270" y="140">each reads its state,</text>
+      <text class="s" x="1270" y="164">in one transaction</text>
+      <text class="t" x="1270" y="320">Regions</text>
+      <text class="s" x="1270" y="456">listen for the topics</text>
+      <text class="s" x="1270" y="480">their reads touched</text>
+    </g>
+
+    <g class="wire" id="fp-reads">
+      <line x1="1490" y1="165" x2="1424" y2="165"/>
+      <path d="M1426,155 l-14,10 l14,10 z"/>
+      <text class="mono mid" x="1452" y="150">reads</text>
+      <circle class="drop" id="fp-drop" cx="1490" cy="165" r="7"/>
+    </g>
+    <g class="db" id="fp-db">
+      <path d="M1490,120 v90 a80,16 0 0 0 160,0 v-90"/>
+      <ellipse cx="1570" cy="120" rx="80" ry="16"/>
+      <text x="1570" y="182">State</text>
+    </g>
+    <text class="mono mid" x="1570" y="262">one transaction</text>
+
+    <g class="listen" id="fp-listen" opacity="0">
+      <text class="mono mid" x="1543" y="346">listening for</text>
+      <g class="pill" transform="translate(1426 380)">
+        <rect class="skin" x="0" y="-18" width="232" height="36" rx="18"/>
+        <text class="topic" x="16" y="0">bookings · show 1</text>
+      </g>
+    </g>
+
+    <!-- the marble, and the label it always carries -->
+    <g id="fp-rider">
+      <g class="pill" id="fp-pill">
+        <rect class="skin" x="0" y="-18" width="80" height="36" rx="18"/>
+        <text x="16" y="0">GET</text>
+      </g>
+      <circle class="marble" id="fp-marble" r="15"/>
+    </g>
+
+    <text class="caption" id="fp-caption" x="832" y="602"></text>
+  </svg>
+  <div class="footer"><span>The example</span><span>6 / 40</span></div>
+  <aside class="notes">Two requests to one URL, told apart by the Accept header. The top lane is the classic server rendering from slide 3. Ann's browser asks for /shows/1, the page checks who is viewing, and each region reads its state in one transaction. Plain HTML comes back and the window fills. The bottom lane is the liveness added to it. Datastar asks the same URL for an event stream. The page carries a digest of each region it painted, so a region that changed in between is sent as the stream opens, and one that didn't sends nothing. Then the stream stays open and quiet, and each region listens for the topics its reads touched, here bookings · show 1. When the tab closes, the stream ends and its regions stop listening. Don't explain topics yet: a topic is the name of a state, which the state slide covers. The next slide starts from this open, quiet stream: it is what happens when something changes.</aside>
 </section>
 
 <section class="slide" data-act="The example" id="change-loop">
@@ -443,18 +724,81 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">Everything here has been introduced: the domain (boxOffice), the actor, the typed input, the rule. Only the fan who reserved a seat can release it, and a paid seat can't be released. seatField is the field the page shows the error against. A refusal rolls back anything written before it. Don't explain the outcomes yet; Changes comes next. Payment can't happen here, because a transaction may run twice: a job does it, two slides on.</aside>
 </section>
 
-<section class="slide" data-act="The feature" data-station="bus">
+<section class="slide chg-slide" data-act="The feature" data-station="bus">
   <p class="eyebrow">Changes</p>
   <h2>Changes: <span class="amber">what</span> changed, not <span class="amber">how</span></h2>
-<pre><code class="language-kotlin">Changes.of(bookings.topic(show))   // "the bookings for this show changed" — re-read them
+<pre><code class="language-kotlin">Changes.of(bookings.topic(show))   // show 1
 Changes.none()</code></pre>
-  <ul class="points">
-    <li>A topic carries <b>no data</b>. Whoever receives it re-reads the state from the database.</li>
-    <li>Published <b>after commit</b>. A refusal rolls back and publishes nothing.</li>
-    <li>Duplicates and reordering do no harm: there is nothing to version or merge.</li>
-  </ul>
-  <p class="lede">Only an operation’s <code>Changes</code> publish. The domain and the HTTP layer never do.</p>
-  <aside class="notes">This is the idea slide made concrete. Every render reads the current state, so ordering and duplication don't matter. With several nodes, a lost message leaves a screen stale until the next change or a periodic re-check.</aside>
+  <svg class="chg-fan" viewBox="0 0 1664 400" role="img" aria-label="An operation sends one topic, bookings · show 1, with empty braces. The topic goes to three regions. The seat map for show 1 and Ann's basket both read bookings · show 1, so each re-reads the state and re-renders. The seat map for show 2 read bookings · show 2, so nothing happens there.">
+    <defs>
+      <marker id="chg-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="chg-tip" d="M0,0 L10,5 L0,10 z"/></marker>
+      <marker id="chg-tip-read" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path class="chg-tip-read" d="M0,0 L10,5 L0,10 z"/></marker>
+    </defs>
+
+    <!-- the operation, and the one name it sends -->
+    <rect class="chg-box" x="0" y="152" width="240" height="120" rx="18"/>
+    <text class="chg-t chg-amber chg-mid" x="120" y="204">Operation</text>
+    <text class="chg-s chg-mid" x="120" y="236">sends only the name</text>
+
+    <line class="chg-wire" x1="240" y1="212" x2="612" y2="212"/>
+    <g transform="translate(264 212)">
+      <g class="chg-travel">
+        <rect class="chg-skin" x="0" y="-20" width="250" height="40" rx="20"/>
+        <text class="chg-topic" x="18" y="0">bookings · show 1</text>
+      </g>
+    </g>
+
+    <!-- the fan: the name reaches every region; only matching reads go on -->
+    <path class="chg-wire chg-draw" d="M610,212 C690,212 680,96 752,96" marker-end="url(#chg-tip)"/>
+    <path class="chg-wire chg-draw" d="M610,212 L752,212" marker-end="url(#chg-tip)"/>
+    <path class="chg-miss chg-draw" d="M610,212 C680,212 670,328 712,328"/>
+    <line class="chg-stop chg-arrive" x1="716" y1="312" x2="716" y2="344"/>
+
+    <!-- the regions -->
+    <text class="chg-cap" x="1010" y="28">Regions</text>
+
+    <g>
+      <rect class="chg-ghost" x="770" y="58" width="500" height="96" rx="18"/>
+      <rect class="chg-box" x="760" y="48" width="500" height="96" rx="18"/>
+      <rect class="chg-lit chg-glow" x="760" y="48" width="500" height="96" rx="18"/>
+      <text class="chg-t" x="788" y="90">Seat map, show 1</text>
+      <text class="chg-mono" x="788" y="124">read: <tspan class="chg-hit">bookings · show 1</tspan></text>
+      <text class="chg-done chg-end chg-glow" x="1236" y="104">re-renders</text>
+    </g>
+
+    <g>
+      <rect class="chg-ghost" x="770" y="174" width="500" height="96" rx="18"/>
+      <rect class="chg-box" x="760" y="164" width="500" height="96" rx="18"/>
+      <rect class="chg-lit chg-glow" x="760" y="164" width="500" height="96" rx="18"/>
+      <text class="chg-t" x="788" y="206">Ann’s basket</text>
+      <text class="chg-mono" x="788" y="240">read: <tspan class="chg-hit">bookings · show 1</tspan></text>
+      <text class="chg-done chg-end chg-glow" x="1236" y="220">re-renders</text>
+    </g>
+
+    <g class="chg-skipped">
+      <rect class="chg-box" x="760" y="280" width="500" height="96" rx="18"/>
+      <text class="chg-t" x="788" y="322">Seat map, show 2</text>
+      <text class="chg-mono" x="788" y="356">read: bookings · show 2</text>
+    </g>
+    <text class="chg-mono chg-arrive" x="1290" y="334">did not read it: nothing happens</text>
+
+    <!-- the state the two matching regions re-read -->
+    <g class="chg-reads">
+      <line class="chg-read" x1="1512" y1="140" x2="1274" y2="97" marker-end="url(#chg-tip-read)"/>
+      <line class="chg-read" x1="1512" y1="172" x2="1274" y2="211" marker-end="url(#chg-tip-read)"/>
+      <text class="chg-mono chg-mid" x="1392" y="162">re-reads the state</text>
+    </g>
+    <g class="chg-db">
+      <path d="M1520,104 v100 a72,14 0 0 0 144,0 v-100"/>
+      <ellipse cx="1592" cy="104" rx="72" ry="14"/>
+      <text x="1592" y="172">State</text>
+    </g>
+
+    <rect class="chg-key-you" x="0" y="364" width="24" height="24" rx="5"/>
+    <text class="chg-key" x="36" y="382">your code</text>
+  </svg>
+  <p class="chg-foot">Published after commit. Duplicates and reordering do no harm.</p>
+  <aside class="notes">Ann reserves a seat for show 1. The operation returns Changes.of(bookings.topic(show)), and what goes out is a name: the bookings for show 1, with nothing in the braces. The name decides who re-reads. The seat map for show 1 read those bookings, and so did Ann’s basket, so each re-reads the state and renders again. The seat map for show 2 read the bookings for show 2, so nothing happens there. Changes.none() publishes nothing. Only an operation’s Changes publish; the domain and the HTTP layer never do. The topic goes out after commit, and a refusal rolls back and publishes nothing. A duplicate or a late topic does no harm, because each region reads the current state, so there is nothing to version or merge. With several nodes, a lost message leaves a screen stale until the next change or a periodic re-check.</aside>
 </section>
 
 <section class="slide" data-act="The feature">
@@ -642,7 +986,7 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
   <div class="replay">
     <div class="replay-loop" id="ann-replay-mount"></div>
     <ol class="beats">
-      <li class="beat given" data-beat="0"><p class="head"><span class="n">0</span><b>Watching</b><span class="tag">PAGE · STREAM · TOPIC</span></p><p class="line">Bob’s page, painted and listening for <code>bookings:1</code></p></li>
+      <li class="beat given" data-beat="0"><p class="head"><span class="n">0</span><b>Watching</b><span class="tag">PAGE · STREAM · TOPIC</span></p><p class="line">Bob’s page, painted and listening for <code>bookings · show 1</code></p></li>
       <li class="beat" data-beat="1"><p class="head"><span class="n">1</span><b>Click</b><span class="tag">ROUTE</span></p><p class="line">Posts to the seat’s reserve route</p></li>
       <li class="beat" data-beat="2"><p class="head"><span class="n">2</span><b>Parse</b><span class="tag">VALUES · ACTOR</span></p><p class="line">Path becomes a <code>ShowSeat</code>, cookie a <code>Fan</code></p></li>
       <li class="beat" data-beat="3"><p class="head"><span class="n">3</span><b>Decide</b><span class="tag">OPERATION · DOMAIN</span></p><p class="line">If F12 is free, Ann reserves it</p></li>
@@ -651,7 +995,7 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
       <li class="beat" data-beat="6"><p class="head"><span class="n">6</span><b>Morph</b><span class="tag">STREAM</span></p><p class="line">Bob sees F12 taken, Ann sees it as hers</p></li>
     </ol>
   </div>
-  <aside class="notes">Every term here has been introduced. Beat 0 is slide 6 with real names: Bob opened the show, his seat map read this show’s bookings, so it listens for <code>bookings:1</code> on a stream that stays open. Then follow the marble round the loop from the start of the talk: when it reaches a station, that beat lights up. Ann takes F12 every time round. Her own POST only gets back a signal, clearing any error. Bob watches F12 turn grey.</aside>
+  <aside class="notes">Every term here has been introduced. Beat 0 is slide 6 with real names: Bob opened the show, his seat map read this show’s bookings, so it listens for <code>bookings · show 1</code> on a stream that stays open. Then follow the marble round the loop from the start of the talk: when it reaches a station, that beat lights up. Ann takes F12 every time round. Her own POST only gets back a signal, clearing any error. Bob watches F12 turn grey.</aside>
 </section>
 
 <!-- ACT 7: THE APP -->
@@ -889,6 +1233,118 @@ interface SeatingContract {
   fromHash();
 </script>
 <script src="../loop.js"></script>
+<script>
+(() => {
+  const slide = document.getElementById('first-paint');
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const $ = id => document.getElementById('fp-' + id);
+  const make = (tag, attrs) => {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    return el;
+  };
+
+  const COLS = 6, ROWS = 5, TAKEN = [1, 2, 9, 16, 22], CHANGED = 13;
+  const seatAt = i => ({ x: 34 + (i % COLS) * 36, y: 80 + Math.floor(i / COLS) * 52 });
+  const seats = Array.from({ length: COLS * ROWS }, (_, i) => {
+    const { x, y } = seatAt(i);
+    const el = make('rect', { class: 'seat' + (TAKEN.includes(i) ? ' taken' : ''), x, y, width: 26, height: 20, rx: 4 });
+    $('seats').appendChild(el);
+    return el;
+  });
+  const changedAt = seatAt(CHANGED);
+  $('ring').setAttribute('cx', changedAt.x + 13);
+  $('ring').setAttribute('cy', changedAt.y + 10);
+
+  Array.from({ length: 13 }, (_, i) => 1090 - i * 64).forEach(x =>
+    $('chevrons').appendChild(make('path', { class: 'chev', d: 'M5,-7 L-3,0 L5,7', transform: `translate(${x} 500)` })));
+
+  const STEP = 1200, MOVE = 600;
+  const steps = [
+    { path: [[300, 140]], label: 'GET', lit: ['get-out'], caption: 'The browser opens the show’s URL' },
+    { path: [[300, 140], [690, 140]], label: 'GET', lit: ['get-out', 'page'], caption: 'The page checks who is viewing' },
+    { path: [[690, 140], [1120, 140]], label: 'GET', lit: ['get-out', 'regions', 'db', 'reads'], caption: 'Each region reads its state, in one transaction' },
+    { path: [[1120, 140], [1120, 215], [300, 215]], label: 'HTML', below: true, lit: ['get-back'], caption: 'The browser shows the whole page, as plain HTML' },
+    { path: [[300, 215], [300, 380]], label: 'stream', lit: ['sse-out'], caption: 'Datastar asks the same URL for a stream' },
+    { path: [[300, 380], [690, 380]], label: 'stream', lit: ['sse-out', 'stream'], caption: 'The stream opens: one connection' },
+    { path: [[690, 380], [1120, 380]], label: 'stream', lit: ['sse-out', 'regions'], caption: 'Regions listen for the topics their reads touched' },
+    { path: [[1120, 380], [1120, 500], [300, 500]], label: 'changes', below: true, lit: [], caption: 'It sends what changed since the paint' },
+    { path: [[300, 500]], label: null, lit: [], caption: 'Then it stays open and quiet until a topic is published' }
+  ];
+  const LIGHTS = ['get-out', 'get-back', 'sse-out', 'page', 'stream', 'regions', 'db', 'reads'];
+
+  const ease = f => f < .5 ? 2 * f * f : 1 - 2 * (1 - f) * (1 - f);
+  const along = (path, f) => {
+    const segs = path.slice(1).map((p, i) => ({ a: path[i], b: p, len: Math.hypot(p[0] - path[i][0], p[1] - path[i][1]) }));
+    const total = segs.reduce((sum, s) => sum + s.len, 0);
+    if (!total) return path[0];
+    const want = total * f;
+    const found = segs.reduce((acc, s) => acc.point ? acc : acc.left <= s.len
+      ? { point: [s.a[0] + (s.b[0] - s.a[0]) * acc.left / s.len, s.a[1] + (s.b[1] - s.a[1]) * acc.left / s.len] }
+      : { left: acc.left - s.len }, { left: want });
+    return found.point || path[path.length - 1];
+  };
+
+  const pill = $('pill'), pillText = pill.querySelector('text'), pillSkin = pill.querySelector('rect');
+  const placeRider = ([x, y], label, below) => {
+    $('rider').setAttribute('opacity', label ? 1 : 0);
+    if (!label) return;
+    const width = label.length * 12 + 32;
+    pillSkin.setAttribute('width', width);
+    pillText.textContent = label;
+    pill.setAttribute('transform', `translate(${(x - width / 2).toFixed(1)} ${(below ? y + 42 : y - 42).toFixed(1)})`);
+    $('marble').setAttribute('cx', x.toFixed(1));
+    $('marble').setAttribute('cy', y.toFixed(1));
+  };
+
+  const render = (i, ms) => {
+    const step = steps[i];
+    const k = Math.min(1, ms / MOVE);
+    placeRider(along(step.path, ease(k)), step.label, step.below);
+    LIGHTS.forEach(id => $(id).classList.toggle('on', step.lit.includes(id)));
+    ['get-out', 'get-back', 'sse-out'].forEach(id => $(`${id}-head`).classList.toggle('on', step.lit.includes(id)));
+    $('caption').textContent = step.caption;
+
+    const dropK = i === 2 ? Math.max(0, (ms - MOVE / 2) / MOVE) : -1;
+    $('drop').setAttribute('cx', (1490 - 66 * Math.min(1, Math.max(0, dropK))).toFixed(1));
+    $('drop').style.opacity = dropK >= 0 && dropK < 1 ? 1 : 0;
+
+    const painted = i > 3 || (i === 3 && k >= 1);
+    const changed = i > 7 || (i === 7 && k >= 1);
+    $('blank').style.opacity = painted ? 0 : 1;
+    $('seats').setAttribute('opacity', painted ? 1 : 0);
+    seats[CHANGED].classList.toggle('taken', changed);
+    $('frame').classList.toggle('on', (i === 3 && k >= 1) || (i === 7 && k >= 1));
+    const ringK = (i === 7 && k >= 1) ? (ms - MOVE) / (STEP - MOVE) : -1;
+    $('ring').setAttribute('r', (14 + 24 * Math.max(0, ringK)).toFixed(1));
+    $('ring').setAttribute('opacity', ringK < 0 || ringK >= 1 ? 0 : (1 - ringK).toFixed(2));
+
+    $('band').classList.toggle('unopened', i < 5);
+    $('glow').setAttribute('opacity', i === 7 ? 1 : 0);
+    $('listen').setAttribute('opacity', i >= 6 ? 1 : 0);
+    $('live').setAttribute('opacity', i >= 8 ? 1 : 0);
+  };
+
+  const last = steps.length - 1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { render(last, STEP); return; }
+  let begin = null;
+  const tick = now => {
+    if (!slide.classList.contains('active')) { begin = null; return; }
+    if (begin === null) begin = now;
+    const t = now - begin;
+    const i = Math.min(last, Math.floor(t / STEP));
+    render(i, i === last ? STEP : t - i * STEP);
+    if (i < last) requestAnimationFrame(tick);
+  };
+  const play = () => {
+    if (!slide.classList.contains('active')) { begin = null; return; }
+    if (begin === null) requestAnimationFrame(tick);
+  };
+  new MutationObserver(play).observe(slide, { attributes: true, attributeFilter: ['class'] });
+  play();
+})();
+</script>
 <script>
   const changeLoop = document.getElementById('change-loop');
   FanbeltLoop.mount(document.getElementById('change-loop-mount'), { active: () => changeLoop.classList.contains('active') });
