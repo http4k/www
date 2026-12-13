@@ -49,16 +49,4 @@ need to launch a real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
 
-### Request and Response toString()
-
-The HttpMessages used by http4k toString in the HTTP wire format, which makes it simple to capture and replay HTTP message
-streams later.
-
-### CURL format
-
-Creates `curl` command for a given request - this is useful to include in audit logs so exact requests can be replayed
-if required:
-
-{{< kotlin file="curl_format.kt" >}}
-
 [http4k]: https://http4k.org
