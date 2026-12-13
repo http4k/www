@@ -49,21 +49,6 @@ need to launch a real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
 
-### Routers - Nestable, path-based Routing
-
-Create a Router using routes() to bind a static or dynamic path to either an HttpHandler, or to another sub-Router.
-These Routers can be nested infinitely deep and http4k will search for a matching route using a depth-first search
-algorithm, before falling back finally to a 404:
-
-{{< kotlin file="routing.kt" >}}
-
-Note that the `http4k-api-openapi` module contains a more typesafe implementation of routing functionality, with
-runtime-generated live documentation in OpenApi format.
-
-#### Testing Routers
-
-{{< kotlin file="RoutingTest.kt" >}}
-
 ### Typesafe parameter destructuring/construction of HTTP messages with Lenses
 
 Getting values from HTTP messages is one thing, but we want to ensure that those values are both present and valid.
