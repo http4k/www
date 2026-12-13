@@ -77,7 +77,32 @@ CREATE TABLE IF NOT EXISTS fanbelt_presence (`key` TEXT CHARACTER SET utf8mb4 CO
 CREATE TABLE IF NOT EXISTS fanbelt_locks (tenant VARCHAR(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL PRIMARY KEY);
 ```
 
-Add an index for each field you filter or sort on: see [Recipe: production](/howto/run_fanbelt_in_production/#production).
+### Table structure
+
+Every document table has the same four columns, whatever its rows hold. `fanbelt_tenants` and `fanbelt_jobs` have them too, and Fanbelt writes those itself.
+
+| Column | What it holds |
+|---|---|
+| `tenant` | The tenant's id. |
+| `id` | The row's id as text: the value its value type wraps. |
+| `seq` | A number the database gives each row as it's inserted. An update keeps it. `Oldest` and `Newest` sort by it, and a `Cursor` is one. |
+| `doc` | The whole row as JSON, written with the JSON object you give the storage. |
+
+On MySQL, `id_hash`, a hash of `id`, is the primary key in place of `id`.
+
+Here, the box office's `orders` table holds one `Order(id, fan, seats = 2, status = Pending)` for the tenant `acme`:
+
+| tenant | id | seq | doc |
+|---|---|---|---|
+| `acme` | `0f8b9d64-…` | `1` | `{"id":"0f8b9d64-…","fan":"3c2e1a90-…","seats":2,"status":"Pending"}` |
+
+A filter reads a field inside `doc`, so add an index for each field you filter on. On Postgres, for the orders of one fan:
+
+```sql
+CREATE INDEX IF NOT EXISTS orders_fan ON orders ((doc -> 'fan'));
+```
+
+A text field you sort or range on needs `COLLATE "C"`: `CREATE INDEX ON people (((doc ->> 'name') COLLATE "C"))`. On MySQL, don't index a path inside `doc`. See [Recipe: production](/howto/run_fanbelt_in_production/#production).
 
 ## Limitations
 
