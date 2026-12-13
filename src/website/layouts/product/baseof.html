@@ -23,6 +23,7 @@
             {{ else if .Params.download_form_id }}<a class="cta-btn cta-btn--primary" href="#download">Get the demo</a>{{ $primary = true }}
             {{ end }}
             {{ with .Params.docs_link }}<a class="cta-btn {{ if $primary }}cta-btn--ghost-dark{{ else }}cta-btn--primary{{ end }}" href="{{ . }}">{{ with $.Params.cta_label }}{{ . }}{{ else }}Read the docs{{ end }} &rarr;</a>{{ $primary = true }}{{ end }}
+            {{ with .Params.talk_link }}<a class="cta-btn cta-btn--ghost-dark" href="{{ . }}">See the talk &rarr;</a>{{ end }}
             {{ if not $primary }}<a class="cta-btn cta-btn--primary" href="#subscribe">Get launch notifications</a>{{ end }}
         </div>
     </div>

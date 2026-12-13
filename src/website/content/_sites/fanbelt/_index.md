@@ -7,6 +7,7 @@ subdomain: fanbelt
 tier: community
 early_access: true
 docs_link: https://www.http4k.org/ecosystem/aether/reference/fanbelt/
+talk_link: https://www.http4k.org/fanbelt/presentation/
 description: "Build live, multi-user web apps on http4k. The server holds the state, every screen updates for everyone looking at it, and every scenario runs **in memory** - from the domain to a real browser."
 features:
     -   title: One copy<br>of the state
@@ -24,7 +25,7 @@ features:
     -   title: Rules are the<br>boundary
         icon: support
         colour: violet
-        description: "Every action ends **Accepted**, **Rejected**, **Denied** or **Hidden**, decided on the server. Pages, routes and operations all ask the same rule."
+        description: "Every operation ends in **Changes**, **Rejected**, **Denied** or **Hidden**, decided on the server. Pages, routes and operations all ask the same rule."
     -   title: Tested in memory,<br>then in a browser
         icon: testability
         colour: red
