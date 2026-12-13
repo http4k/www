@@ -49,3 +49,27 @@ In http4k, an HTTP service is a typealias of a simple function:
 The idea comes from the Twitter paper ["Your Server as a Function"](https://monkey.org/~marius/funsrv.pdf). In a language like Kotlin, it makes services very flexible, because it takes away almost all of the effort to construct one. Here is the simplest example. You need no special infrastructure to create an `HttpHandler`, and no real HTTP container to exercise it:
 
 {{< kotlin file="httphandlers.kt" >}}
+
+<script>
+    (function () {
+        var core = "/ecosystem/http4k/reference/core/";
+        var moved = {
+            "#installation-gradle": "#installation",
+            "#about": "#features",
+            "#filters": "filters/",
+            "#compression-from-66400": "filters/#compression",
+            "#testing-filters": "filters/#testing",
+            "#routers---nestable-path-based-routing": "routing/",
+            "#testing-routers": "routing/#testing",
+            "#typesafe-parameter-destructuringconstruction-of-http-messages-with-lenses": "lenses/",
+            "#code": "lenses/#example",
+            "#serving-static-assets": "static-assets/",
+            "#single-page-apps": "single-page-apps/",
+            "#typesafe-websockets": "websockets/",
+            "#request-and-response-tostring": "message-formats/#wire-format",
+            "#curl-format": "message-formats/#curl"
+        };
+        var target = moved[location.hash];
+        if (target) location.replace(core + target);
+    })();
+</script>
