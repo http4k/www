@@ -118,7 +118,7 @@ Self-contained HTML report with three main sections:
 
 Auto-generated markdown file alongside the HTML report. Contains:
 - Mermaid sequence diagrams per trace
-- MCP operation payloads (when [detail span modifiers](/ecosystem/pro/reference/mcp/#opentelemetry-span-modifiers) are enabled)
+- MCP operation payloads (when [detail span modifiers](/ecosystem/pro/reference/mcp/observability/#detail-span-modifiers) are enabled)
 - Span events (exceptions, state transitions)
 - HTTP transactions with headers table and collapsible bodies
 
