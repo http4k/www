@@ -7,9 +7,11 @@ ecosystem:
   - http4k AI
   - http4k Enterprise
 title: "MCP SDK"
+url: /ecosystem/pro/reference/mcp/
 description: Feature overview of the http4k-ai-mcp-sdk module
 aliases:
     - /ecosystem/http4k/reference/mcp/
+    - /ecosystem/ai/reference/mcp/
 ---
 
 ### Installation (Gradle)
@@ -188,22 +190,6 @@ bound to a prompt definition which describes it's arguments
 using the http4k Lens system.
 
 {{< kotlin file="prompt_example.kt" >}}
-
-[//]: # (### Capability: Sampling)
-
-[//]: # ()
-
-[//]: # (Sampling allows the server to invoke the client LLM model to generate some content. The Sampling capability is modelled)
-
-[//]: # (as a function `&#40;SamplingRequest&#41; -> Sequence<SamplingResponse>`, and you can pass the contents of previous interactions)
-
-[//]: # (as the)
-
-[//]: # (context to the model.)
-
-[//]: # ()
-
-[//]: # ({{< kotlin file="sampling_example.kt" >}})
 
 ### Server Capability: Resources
 
