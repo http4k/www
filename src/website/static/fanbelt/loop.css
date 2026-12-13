@@ -61,3 +61,11 @@
 .loopy .chip rect { fill: var(--loop-bg); stroke: var(--loop-text); stroke-width: 2; }
 .loopy .chip text { fill: var(--loop-text); font: 700 15px var(--loop-mono); text-anchor: middle; dominant-baseline: central; }
 .loopy .caption { fill: var(--loop-text); font: 500 28px var(--loop-sans); text-anchor: middle; transition: opacity .3s; }
+.mini-loop { display: block; width: 100%; height: auto; overflow: visible; }
+.mini-loop .mini-belt { fill: none; stroke: var(--loop-line); stroke-width: 6; }
+.mini-loop .mini-chev { fill: none; stroke: var(--loop-dim); stroke-width: 2; }
+.mini-loop .mini-dot { fill: var(--loop-panel); stroke: var(--loop-dim); stroke-width: 2; }
+.mini-loop .mini-dot.on { fill: var(--loop-accent); stroke: var(--loop-accent); filter: drop-shadow(0 0 6px var(--loop-accent)); }
+.mini-loop .mini-label { fill: var(--loop-accent); font: 700 19px var(--loop-mono); }
+.mini-loop .mini-state path, .mini-loop .mini-state ellipse { fill: var(--loop-panel); stroke: var(--loop-dim); stroke-width: 2; }
+.mini-loop .mini-state.on path, .mini-loop .mini-state.on ellipse { stroke: var(--loop-accent); stroke-width: 3; filter: drop-shadow(0 0 6px var(--loop-accent)); }

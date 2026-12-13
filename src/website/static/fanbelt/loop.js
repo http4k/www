@@ -2,14 +2,14 @@
 // FanbeltLoop.mount(element, { active }) draws the loop into element; it plays while active() is true.
 window.FanbeltLoop = {
   mount(root, { active = () => true } = {}) {
-    root.innerHTML = `<svg class="loopy" viewBox="0 0 1664 620" role="img" aria-label="A belt round two pulleys, turning one way. A click leaves Ann's browser, goes to a route, then your operation, which writes to the database. After commit the bus pulley sends an empty topic, your regions re-read the database, and the stream sends new HTML back to Ann and Bob.">
+    root.innerHTML = `<svg class="loopy" viewBox="0 0 1664 620" role="img" aria-label="A belt round two pulleys, turning one way. A click leaves Ann's browser, goes to a route, then your operation, which changes the state. After commit the bus pulley sends an empty topic, your regions re-read the state, and the stream sends new HTML back to Ann and Bob.">
     <defs>
       <path id="belt" d="M196,126 L1460,126 A160,160 0 0 1 1460,446 L196,446 A160,160 0 0 1 196,126 Z"/>
     </defs>
 
     <text class="cap" x="196" y="70">Browsers</text>
 
-    <!-- inside the loop: the key, the reply note, the database -->
+    <!-- inside the loop: the key, the reply note, the state -->
     <line class="leader" x1="560" y1="200" x2="560" y2="216"/>
     <text class="note" x="560" y="238">the POST gets back</text>
     <text class="note" x="560" y="262">errors cleared, no HTML</text>
@@ -28,7 +28,7 @@ window.FanbeltLoop = {
     <g class="db" id="db">
       <path d="M880,230 v100 a80,16 0 0 0 160,0 v-100"/>
       <ellipse cx="960" cy="230" rx="80" ry="16"/>
-      <text x="960" y="296">Database</text>
+      <text x="960" y="296">State</text>
     </g>
     <g class="wire" id="pull">
       <line x1="960" y1="352" x2="960" y2="414"/>
@@ -101,7 +101,7 @@ window.FanbeltLoop = {
     <g class="st hot" data-stop="operation">
       <rect class="box" x="800" y="0" width="320" height="90" rx="18"/>
       <text class="t" x="960" y="36">Operation</text>
-      <text class="s" x="960" y="62">changes the database,</text>
+      <text class="s" x="960" y="62">changes the state,</text>
       <text class="s" x="960" y="82">says which states changed</text>
     </g>
     <line class="stem hot" data-stop="regions" x1="960" y1="460" x2="960" y2="480"/>
@@ -155,9 +155,9 @@ window.FanbeltLoop = {
     const stops = [
       { name: 'browser', at: 0, in: 'click', out: 'click', turn: 0, caption: 'Ann clicks F12' },
       { name: 'route', at: 364, in: 'click', out: 'POST', turn: .4, caption: 'The route picks the operation' },
-      { name: 'operation', at: 764, in: 'POST', out: 'commit', turn: .7, caption: 'The operation writes to the database and names what changed' },
+      { name: 'operation', at: 764, in: 'POST', out: 'commit', turn: .7, caption: 'The operation changes the state and names what changed' },
       { name: 'bus', at: TOP + QUARTER, in: 'commit', out: 'topic', turn: .3, caption: 'After commit, the bus carries a name and no data' },
-      { name: 'regions', at: TOP + 2 * QUARTER + 500, in: 'topic', out: 'HTML', turn: .6, caption: 'Each subscribed region re-reads the database and re-renders' },
+      { name: 'regions', at: TOP + 2 * QUARTER + 500, in: 'topic', out: 'HTML', turn: .6, caption: 'Each subscribed region re-reads the state and re-renders' },
       { name: 'stream', at: TOP + 2 * QUARTER + 900, in: 'HTML', out: 'HTML', turn: 0, caption: 'The stream sends the new HTML to every open page' },
       { name: 'arrive', at: TOP + 2 * QUARTER + TOP, in: 'HTML', out: 'HTML', turn: 0, hold: 2800, caption: 'Ann sees F12 as hers, Bob sees it taken' }
     ];
@@ -335,3 +335,22 @@ window.FanbeltLoop = {
     requestAnimationFrame(tick);
   }
 };
+
+// FanbeltLoop.mini(station) is a small, still copy of the loop with one station lit and named.
+window.FanbeltLoop.mini = (() => {
+  const STATIONS = [
+    ['browser', 'Browser', 22, 60, 118], ['route', 'Route', 150, 22, 8], ['operation', 'Operation', 250, 22, 8],
+    ['bus', 'Bus', 378, 60, 118], ['regions', 'Regions', 250, 98, 118], ['stream', 'Stream', 150, 98, 118]
+  ];
+  const chevrons = [[100, 22, 0], [200, 22, 0], [300, 22, 0], [300, 98, 180], [200, 98, 180], [100, 98, 180]]
+    .map(([x, y, r]) => `<path class="mini-chev" d="M-4,-5 L2,0 L-4,5" transform="translate(${x} ${y}) rotate(${r})"/>`).join('');
+  const state = on => `<g class="mini-state${on ? ' on' : ''}"><path d="M180,48 v24 a20,6 0 0 0 40,0 v-24"/><ellipse cx="200" cy="48" rx="20" ry="6"/></g>`
+    + (on ? '<text class="mini-label" x="230" y="66" text-anchor="start">State</text>' : '');
+  return lit => {
+    const name = lit === 'state' ? 'State' : STATIONS.find(([id]) => id === lit)[1];
+    const stations = STATIONS.map(([id, label, x, y, ly]) => id === lit
+      ? `<circle class="mini-dot on" cx="${x}" cy="${y}" r="9"/><text class="mini-label" x="${x}" y="${ly}" text-anchor="middle">${label}</text>`
+      : `<circle class="mini-dot" cx="${x}" cy="${y}" r="5"/>`).join('');
+    return `<svg class="mini-loop" viewBox="-20 -12 440 144" role="img" aria-label="The change loop, at ${name}"><path class="mini-belt" d="M60,22 H340 A38,38 0 0 1 340,98 H60 A38,38 0 0 1 60,22 Z"/>${chevrons}${state(lit === 'state')}${stations}</svg>`;
+  };
+})();

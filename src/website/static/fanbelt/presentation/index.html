@@ -106,7 +106,10 @@
   #progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); transition: width .2s; }
   #help { position: fixed; right: 14px; bottom: 10px; font: 13px 'JetBrains Mono', monospace; color: #4b5262; }
   .slide .loopy { flex: none; width: 1664px; height: 620px; }
-  .loopy { --loop-accent: var(--accent); --loop-bg: var(--bg); --loop-dim: var(--dim); --loop-line: var(--line); --loop-panel: var(--panel); --loop-text: var(--text); --loop-up: var(--up);
+  .station-loop { position: absolute; top: 28px; right: 120px; width: 440px; height: 144px; }
+  .paper .mini-loop { --loop-line: #ddd6c6; --loop-dim: var(--ink-dim); --loop-panel: var(--paper); }
+  .paper .mini-loop .mini-label { fill: var(--ink); }
+  .loopy, .mini-loop { --loop-accent: var(--accent); --loop-bg: var(--bg); --loop-dim: var(--dim); --loop-line: var(--line); --loop-panel: var(--panel); --loop-text: var(--text); --loop-up: var(--up);
     --loop-mono: 'JetBrains Mono', monospace; --loop-sans: 'IBM Plex Sans', sans-serif; --loop-display: 'Space Grotesk', sans-serif; }
 </style>
 <link rel="stylesheet" href="../loop.css">
@@ -198,7 +201,7 @@
   <p class="eyebrow">How it works</p>
   <h2>Then every change is this loop</h2>
   <div class="loopy-mount" id="change-loop-mount"></div>
-  <aside class="notes">The belt only turns one way. Follow the marble: Ann clicks F12, the route runs one operation, and the operation writes to the database and names what changed. The POST gets back only cleared errors. After commit, the bus carries a topic name and no data. Every region subscribed to it re-reads the database and re-renders, and the stream sends the new HTML to every open page: Ann sees F12 as hers, and Bob sees it taken. The amber boxes are what the loop asks of your code: an operation names what changed, and a region reads through states, so it knows what to listen for. The stream and the listening regions are the ones the last slide opened. Don't explain the boxes yet; each gets its own slide.</aside>
+  <aside class="notes">The belt only turns one way. Follow the marble: Ann clicks F12, the route runs one operation, and the operation changes the state and names what changed. The POST gets back only cleared errors. After commit, the bus carries a topic name and no data. Every region subscribed to it re-reads the state and re-renders, and the stream sends the new HTML to every open page: Ann sees F12 as hers, and Bob sees it taken. The amber boxes are what the loop asks of your code: an operation names what changed, and a region reads through states, so it knows what to listen for. The stream and the listening regions are the ones the last slide opened. Don't explain the boxes yet; each gets its own slide.</aside>
 </section>
 
 <section class="slide" data-act="The example">
@@ -330,7 +333,7 @@ class BoxOfficeFeature(clock: Clock) :
   <aside class="notes">A feature is one area of the app, and builds its domain object for each transaction. The next slides fill it in: states (what people see; presence, who is here, is a kind of state and comes later), rules (who may) and operations (what they do). The actor is whoever is acting, and not every actor is a person.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="state">
   <p class="eyebrow">State</p>
   <h2>State: a named read. Its name is its topic.</h2>
 <pre><code class="language-kotlin">val shows by state { boxOffice -&gt; boxOffice.shows() }                     // "shows"
@@ -343,7 +346,7 @@ val bookings by state(ShowId) { boxOffice, id -&gt; boxOffice.bookings(id) } // 
   <aside class="notes">This is the stored kind of state; derived and presence come later. The key is a value type because it is part of the topic: bookings for show A and show B are different topics.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="state">
   <p class="eyebrow">Derived states</p>
   <h2>Derived state: built from other states</h2>
 <pre><code class="language-kotlin">val seatMap by derived { ctx, id: ShowId -&gt;
@@ -373,7 +376,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">Presence is kept in shared storage with a lease the node renews, so a viewer whose node dies drops off. How a page joins comes with the web.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="operation">
   <p class="eyebrow">Rule</p>
   <h2>Rule: who may act</h2>
 <pre><code class="language-kotlin">val fan by rule { ctx, actor -&gt; if (actor is Actor.Fan) Allowed(actor) else Denied }</code></pre>
@@ -390,7 +393,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">A rule is named for what it hands down, so operation(yourBooking), two slides on, reads as what you need in order to act. Roles are just conditions on the actor and the data. Denied has nothing to show, because the page never offers that button; the tests post it anyway, to prove the server refuses. Hidden makes someone else's private thing look the same as a missing one. A page names its rule too, and keeps reading it while open: when it stops allowing the viewer, they're sent away.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="operation">
   <p class="eyebrow">Rule</p>
   <h2>Rules build on rules</h2>
 <pre><code class="language-kotlin">val yourBooking by rule { ctx, actor, pick: ShowSeat -&gt;
@@ -410,7 +413,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">A rule is read for who is asking, and for what. flatMap works like the safe-call operator, except it keeps the reason for stopping. operation(yourBooking) gets the booking and has nothing left to check. Rooms in a team chat have the same shape: yourRoom starts from visibleRoom, so an outsider stays Hidden.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="operation">
   <p class="eyebrow">Operation</p>
   <h2>Operation: one block, in a transaction</h2>
 <pre><code class="language-kotlin">val release by operation(yourBooking) { boxOffice, actor, pick: ShowSeat, booking -&gt;
@@ -426,7 +429,7 @@ ctx.read(watching, show)                     // each viewer, and the value they 
   <aside class="notes">Everything here has been introduced: the domain (boxOffice), the actor, the typed input, the rule. Only the fan who reserved a seat can release it, and a paid seat can't be released. seatField is the field the page shows the error against. A refusal rolls back anything written before it. Don't explain the outcomes yet; Changes comes next. Payment can't happen here, because a transaction may run twice: a job does it, two slides on.</aside>
 </section>
 
-<section class="slide" data-act="The feature">
+<section class="slide" data-act="The feature" data-station="bus">
   <p class="eyebrow">Changes</p>
   <h2>Changes: <span class="amber">what</span> changed, not <span class="amber">how</span></h2>
 <pre><code class="language-kotlin">Changes.of(bookings.topic(show))   // "the bookings for this show changed" — re-read them
@@ -508,7 +511,7 @@ with(tenant) {
   <aside class="notes">That is all of http4k the talk needs. Its lenses come up on the route slide.</aside>
 </section>
 
-<section class="slide" data-act="The web">
+<section class="slide" data-act="The web" data-station="browser">
   <p class="eyebrow">Just enough Datastar</p>
   <h2>Datastar in the browser: HTML that talks back</h2>
 <pre><code class="language-html">&lt;button id="seat-F12" data-on:click="@post('shows/…/seats/F12/reserve')"&gt;12&lt;/button&gt;
@@ -523,7 +526,7 @@ data: elements &lt;div id="seats"&gt;… F12 taken …&lt;/div&gt;</code></pre>
   <aside class="notes">That is all of Datastar the talk needs. In Fanbelt you never write data-signals yourself; the page renders it from a class.</aside>
 </section>
 
-<section class="slide" data-act="The web">
+<section class="slide" data-act="The web" data-station="route">
   <p class="eyebrow">Route</p>
   <h2>An operation bound to a POST route</h2>
 <pre><code class="language-kotlin">val asFan = { request: Request -&gt; Actor.Fan(principal(request).id) }
@@ -544,7 +547,7 @@ data: elements &lt;div id="seats"&gt;… F12 taken …&lt;/div&gt;</code></pre>
 </section>
 
 
-<section class="slide" data-act="The web">
+<section class="slide" data-act="The web" data-station="regions">
   <p class="eyebrow">Region</p>
   <h2>Region: a live part of a page, showing one state</h2>
 <pre><code class="language-kotlin">val shows = Region("shows", renderer, boxOffice.shows) { shows -&gt; ShowsView(shows) }
@@ -560,7 +563,7 @@ val seats = Region("seats", renderer, showId, boxOffice.seatMap) { map, _ -&gt; 
   <aside class="notes">The shows state has no key, one list per theatre, so its region takes none. The seat map is keyed by show, so its region takes the show from the URL: one model per show, and a change to one show's bookings redraws only that show's seat map. Filters, page sizes and paging cursors belong in the key too, and in the URL. If the model is equal to the last one, nothing is sent.</aside>
 </section>
 
-<section class="slide" data-act="The web">
+<section class="slide" data-act="The web" data-station="stream">
   <p class="eyebrow">Page</p>
   <h2>Page: one route for the first render and the stream</h2>
 <pre><code class="language-kotlin">val layout = Layout(listOf(shows), renderer) { shell -&gt; TheatrePageView(shell) }  // what it draws
@@ -612,7 +615,7 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
   <aside class="notes">The view may differ per viewer but reads nothing else. First ask whether the browser already knows the difference.</aside>
 </section>
 
-<section class="slide paper" data-act="The web" style="justify-content:center">
+<section class="slide paper" data-act="The web" style="justify-content:center" data-station="regions">
   <p class="eyebrow">Liveness</p>
   <h1 style="font-size:92px">A region re-renders when something it <u>read</u> changes</h1>
   <p class="lede">Each read records the topics it touched, and the region subscribes to them. When one is published, the region re-reads once, renders for each viewer, and sends HTML only to the screens where it changed. There is no subscription list to maintain.</p>
@@ -885,6 +888,12 @@ interface SeatingContract {
 <script>
   const changeLoop = document.getElementById('change-loop');
   FanbeltLoop.mount(document.getElementById('change-loop-mount'), { active: () => changeLoop.classList.contains('active') });
+  document.querySelectorAll('.slide[data-station]').forEach(slide => {
+    const corner = document.createElement('div');
+    corner.className = 'station-loop';
+    corner.innerHTML = FanbeltLoop.mini(slide.dataset.station);
+    slide.appendChild(corner);
+  });
 </script>
 </body>
 </html>
