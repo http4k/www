@@ -53,6 +53,7 @@
   .cards { display: flex; gap: 28px; }
   .card { flex: 1; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 36px; display: flex; flex-direction: column; gap: 14px; }
   .paper .card { background: #ffffff8c; border-color: #ddd6c6; }
+  .route-slide .card { padding: 26px 36px; }
   .card h3 { font-size: 34px; }
   .card p { font-size: 29px; color: var(--dim); }
   .paper .card p { color: var(--ink-dim); }
@@ -78,7 +79,7 @@
   .arrow-d::after { content: '↓'; position: absolute; left: 50%; bottom: -46px; transform: translateX(-50%); color: var(--accent); font-size: 40px; }
   .shot { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
   .slide.divider { justify-content: center; }
-  .marbles { flex: 0 0 auto; height: 640px; width: auto; }
+  .marbles { flex: 0 0 auto; height: 620px; width: auto; }
   .marbles { --m-ink: var(--text); --m-line: var(--line); --m-band: var(--panel); --m-page: var(--bg); --m-hollow: var(--dim); }
   .marbles .band { fill: var(--m-band); }
   .marbles .stage { fill: var(--m-ink); font: 600 13px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
@@ -1244,7 +1245,7 @@ data: elements &lt;div id="seats"&gt;… F12 taken …&lt;/div&gt;</code></pre>
   <aside class="notes">That is all of Datastar the talk needs. In Fanbelt you never write data-signals yourself; the page renders it from a class.</aside>
 </section>
 
-<section class="slide" data-act="The web" data-station="route">
+<section class="slide route-slide" data-act="The web" data-station="route">
   <p class="eyebrow">Route</p>
   <h2>An operation bound to a POST route</h2>
 <pre><code class="language-kotlin">val asFan = { request: Request -&gt; Actor.Fan(principal(request).id) }

@@ -239,7 +239,7 @@ window.FanbeltLoop = {
       }
       const p = pointAt(length), t = tangentAt(length);
       const inward = { x: -t.y, y: t.x };
-      const reach = 30 + Math.abs(inward.x) * width / 2 + Math.abs(inward.y) * 18;
+      const reach = 30 + Math.abs(inward.x) * (width / 2 + 14) + Math.abs(inward.y) * 18;
       const cx = Math.min(1650 - width / 2, Math.max(width / 2 + 14, p.x + inward.x * reach));
       pill.setAttribute('transform', `translate(${(cx - width / 2).toFixed(1)} ${(p.y + inward.y * reach).toFixed(1)})`);
       marble.setAttribute('cx', p.x.toFixed(1));
