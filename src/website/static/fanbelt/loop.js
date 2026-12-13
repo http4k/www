@@ -1,7 +1,8 @@
 // Fanbelt's change loop, shared by the presentation and the product page.
-// FanbeltLoop.mount(element, { active }) draws the loop into element; it plays while active() is true.
+// FanbeltLoop.mount(element, { active, onStop, caption, seat }) draws the loop into element; it plays while active() is true.
+// onStop(name) runs as the marble reaches each stop; caption: false hides the caption; seat fixes Ann's seat (3 is F12) instead of stepping each lap.
 window.FanbeltLoop = {
-  mount(root, { active = () => true } = {}) {
+  mount(root, { active = () => true, onStop = () => {}, caption: showCaption = true, seat: fixedSeat } = {}) {
     root.innerHTML = `<svg class="loopy" viewBox="0 0 1664 620" role="img" aria-label="A belt round two pulleys, turning one way. A click leaves Ann's browser, goes to a route, then your operation, which changes the state. After commit the bus pulley sends an empty topic, your regions re-read the state, and the stream sends new HTML back to Ann and Bob.">
     <defs>
       <path id="belt" d="M196,126 L1460,126 A160,160 0 0 1 1460,446 L196,446 A160,160 0 0 1 196,126 Z"/>
@@ -256,6 +257,8 @@ window.FanbeltLoop = {
       el.style.opacity = frac < .7 ? 1 : 0;
     };
     const SEATS = 6;
+    const seatOf = lap => fixedSeat ?? (lap + 3) % SEATS;
+    let lastStop = null;
     const annSeats = [...$('frameAnn').querySelectorAll('.seat')];
     const bobSeats = [...$('frameBob').querySelectorAll('.seat')];
     const showChange = (x, k) => ['ringAnn', 'ringBob'].forEach(id => {
@@ -267,7 +270,7 @@ window.FanbeltLoop = {
     const caption = $('caption');
     const tell = text => {
       if (text && caption.textContent !== text) caption.textContent = text;
-      caption.setAttribute('opacity', text ? 1 : 0);
+      caption.setAttribute('opacity', text && showCaption ? 1 : 0);
     };
     const flyChip = (el, from, to, k) => {
       const visible = k > 0 && k < 1;
@@ -285,7 +288,8 @@ window.FanbeltLoop = {
       $('rider').setAttribute('opacity', fade.toFixed(2));
 
       light(stop);
-      tell(stop ? stops[leg.stop].caption.replace('F12', `F${9 + (lap + 3) % SEATS}`) : null);
+      if (stop && stop !== lastStop) { lastStop = stop; onStop(stop); }
+      tell(stop ? stops[leg.stop].caption.replace('F12', `F${9 + seatOf(lap)}`) : null);
       $('db').classList.toggle('on', stop === 'operation' || stop === 'regions');
       $('write').classList.toggle('on', stop === 'operation');
       $('pull').classList.toggle('on', stop === 'regions');
@@ -293,7 +297,7 @@ window.FanbeltLoop = {
       if (stop === 'regions') drop('pull-drop', 352, frac); else $('pull-drop').style.opacity = 0;
       $('commit').classList.toggle('on', (leg.move === 2 && length >= 1240) || (stop === 'bus' && frac < .3));
 
-      const seat = (lap + 3) % SEATS;
+      const seat = seatOf(lap);
       const seatX = 24 + 25 * seat;
       const landed = stop === 'arrive' && frac >= .35;
       const held = landed || !!leg.reset;

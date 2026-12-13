@@ -106,6 +106,20 @@
   #progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--accent); transition: width .2s; }
   #help { position: fixed; right: 14px; bottom: 10px; font: 13px 'JetBrains Mono', monospace; color: #4b5262; }
   .slide .loopy { flex: none; width: 1664px; height: 620px; }
+  .replay { display: flex; gap: 40px; align-items: center; flex: 1; min-height: 0; }
+  .replay-loop { flex: none; width: 1150px; }
+  .slide .replay-loop .loopy { width: 1150px; height: auto; }
+  .beats { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+  .beat { display: flex; flex-direction: column; gap: 0; padding: 6px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); transition: background .3s, border-color .3s, box-shadow .3s; }
+  .beat.given { border-style: dashed; background: none; }
+  .beat .head { display: flex; align-items: baseline; gap: 14px; margin: 0; }
+  .beat .n { font: 700 32px/1 'Space Grotesk', sans-serif; color: var(--dim); transition: color .3s; }
+  .beat b { font: 700 28px/1.2 'Space Grotesk', sans-serif; transition: color .3s; }
+  .beat .tag { margin-left: auto; font-size: 16px; color: var(--dim); letter-spacing: .04em; transition: color .3s; }
+  .beat .line { margin: 0; font-size: 21px; line-height: 1.3; color: var(--dim); }
+  .beat.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--panel)); box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 40%, transparent); }
+  .beat.on .n, .beat.on b, .beat.on .tag { color: var(--accent); }
+  .beat.on .line { color: var(--text); }
   .station-loop { position: absolute; top: 28px; right: 120px; width: 440px; height: 144px; }
   .paper .mini-loop { --loop-line: #ddd6c6; --loop-dim: var(--ink-dim); --loop-panel: var(--paper); }
   .paper .mini-loop .mini-label { fill: var(--ink); }
@@ -622,32 +636,22 @@ val header by derived { ctx, id: ShowId -&gt; Header(…, ctx.read(watching, id)
   <aside class="notes">This is the other half of "a change says what changed": the operation names the topic, and whatever read that state receives it.</aside>
 </section>
 
-<section class="slide" data-act="The web">
-  <p class="eyebrow">Putting it together</p>
-  <h2>Bob opens the show: every concept, in order</h2>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">1</span>Open</h3><p>Bob’s browser asks for the show’s URL</p><p class="tag amber">PAGE</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">2</span>Read</h3><p>The seat map reads this show’s state, in one transaction</p><p class="tag amber">REGION · STATE</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">3</span>Paint</h3><p>The page’s template renders every region. Bob sees the seats.</p><p class="tag amber">PAGE</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">4</span>Connect</h3><p>Datastar asks the same URL for a stream: one connection for the page</p><p class="tag amber">STREAM</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">5</span>Catch up</h3><p>Anything that changed since the paint is sent. Nothing else is.</p><p class="tag amber">STREAM</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">6</span>Listen</h3><p>The seat map listens for the topic it read: the bookings for this show</p><p class="tag amber">TOPIC</p></div>
-  </div>
-  <aside class="notes">The opening map's first slide, with real names. Bob is now watching. Nothing more is sent to him until a topic his regions read is published, which is what the next slide makes happen: Ann using the route from earlier.</aside>
-</section>
-
-<section class="slide" data-act="The web">
+<section class="slide" data-act="The web" id="ann-replay">
   <p class="eyebrow">Putting it together</p>
   <h2>Ann reserves F12: every concept, in order</h2>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">1</span>Click</h3><p>The click posts to the seat’s reserve route</p><p class="tag amber">ROUTE</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">2</span>Parse</h3><p>The lenses turn the POST’s path into a <code>ShowSeat</code>, and its cookie into a <code>Fan</code></p><p class="tag amber">VALUES · ACTOR</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">3</span>Decide</h3><p>If F12 is free, Ann reserves it: checked and written in one transaction</p><p class="tag amber">OPERATION · DOMAIN</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">4</span>Announce</h3><p>After commit: the bookings for this show changed</p><p class="tag amber">TOPIC</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">5</span>Re-read</h3><p>The seat map reads once and renders for each viewer</p><p class="tag amber">REGION</p></div>
-    <div class="card"><h3><span class="amber" style="font-size:52px;margin-right:14px">6</span>Morph</h3><p>Bob’s screen shows F12 as taken. Ann’s shows it as hers.</p><p class="tag amber">STREAM</p></div>
+  <div class="replay">
+    <div class="replay-loop" id="ann-replay-mount"></div>
+    <ol class="beats">
+      <li class="beat given" data-beat="0"><p class="head"><span class="n">0</span><b>Watching</b><span class="tag">PAGE · STREAM · TOPIC</span></p><p class="line">Bob’s page, painted and listening for <code>bookings:1</code></p></li>
+      <li class="beat" data-beat="1"><p class="head"><span class="n">1</span><b>Click</b><span class="tag">ROUTE</span></p><p class="line">Posts to the seat’s reserve route</p></li>
+      <li class="beat" data-beat="2"><p class="head"><span class="n">2</span><b>Parse</b><span class="tag">VALUES · ACTOR</span></p><p class="line">Path becomes a <code>ShowSeat</code>, cookie a <code>Fan</code></p></li>
+      <li class="beat" data-beat="3"><p class="head"><span class="n">3</span><b>Decide</b><span class="tag">OPERATION · DOMAIN</span></p><p class="line">If F12 is free, Ann reserves it</p></li>
+      <li class="beat" data-beat="4"><p class="head"><span class="n">4</span><b>Announce</b><span class="tag">TOPIC</span></p><p class="line">After commit: the show’s bookings changed</p></li>
+      <li class="beat" data-beat="5"><p class="head"><span class="n">5</span><b>Re-read</b><span class="tag">REGION</span></p><p class="line">Reads once, renders for each viewer</p></li>
+      <li class="beat" data-beat="6"><p class="head"><span class="n">6</span><b>Morph</b><span class="tag">STREAM</span></p><p class="line">Bob sees F12 taken, Ann sees it as hers</p></li>
+    </ol>
   </div>
-  <aside class="notes">Every term here has been introduced: walk through it as the change loop from the start of the talk, with real names, while Bob watches. Ann's own POST only gets back a signal, clearing any error.</aside>
+  <aside class="notes">Every term here has been introduced. Beat 0 is slide 6 with real names: Bob opened the show, his seat map read this show’s bookings, so it listens for <code>bookings:1</code> on a stream that stays open. Then follow the marble round the loop from the start of the talk: when it reaches a station, that beat lights up. Ann takes F12 every time round. Her own POST only gets back a signal, clearing any error. Bob watches F12 turn grey.</aside>
 </section>
 
 <!-- ACT 7: THE APP -->
@@ -888,6 +892,15 @@ interface SeatingContract {
 <script>
   const changeLoop = document.getElementById('change-loop');
   FanbeltLoop.mount(document.getElementById('change-loop-mount'), { active: () => changeLoop.classList.contains('active') });
+  const annReplay = document.getElementById('ann-replay');
+  const BEATS = { browser: 1, route: 2, operation: 3, bus: 4, regions: 5, stream: 6, arrive: 6 };
+  const beats = [...annReplay.querySelectorAll('.beat')];
+  FanbeltLoop.mount(document.getElementById('ann-replay-mount'), {
+    active: () => annReplay.classList.contains('active'),
+    onStop: stop => beats.forEach(beat => beat.classList.toggle('on', Number(beat.dataset.beat) === BEATS[stop])),
+    caption: false,
+    seat: 3
+  });
   document.querySelectorAll('.slide[data-station]').forEach(slide => {
     const corner = document.createElement('div');
     corner.className = 'station-loop';
