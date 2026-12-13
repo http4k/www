@@ -1,0 +1,3 @@
+<div id="seats">
+{{#each seats}}<button id="seat-{{seat}}" class="seat" data-fan="{{fan}}" data-on:click="@post('shows/{{../show}}/seats/{{seat}}/reserve')">{{seat}}</button>{{/each}}
+</div>
