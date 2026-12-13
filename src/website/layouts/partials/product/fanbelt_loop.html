@@ -1,0 +1,18 @@
+{{ with .Params.loop }}
+<section class="section--ink product-loop">
+    <div class="section-rail">
+        <div class="section-head section-head--center">{{ with .eyebrow }}<div class="eyebrow">{{ . }}</div>{{ end }}<h2 class="section-h2">{{ .title }}</h2>{{ with .lede }}<p class="section-lede">{{ . | markdownify }}</p>{{ end }}</div>
+        <div class="product-loop__frame"><div class="product-loop__mount" data-fanbelt-loop></div></div>
+    </div>
+</section>
+<link rel="stylesheet" href="/fanbelt/loop.css">
+<script src="/fanbelt/loop.js"></script>
+<script>
+(function () {
+    var mount = document.querySelector("[data-fanbelt-loop]");
+    var visible = false;
+    new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(mount);
+    FanbeltLoop.mount(mount, { active: function () { return visible; } });
+})();
+</script>
+{{ end }}

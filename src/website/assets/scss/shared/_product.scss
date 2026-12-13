@@ -178,3 +178,16 @@
     .code-step__num { position: static; margin-bottom: 14px; }
     .ai-stack .section-h2 { font-size: 2.125rem; }
 }
+
+.product-loop .section-rail { padding-bottom: var(--section-py); }
+.product-loop .loopy {
+  --loop-accent: var(--orange); --loop-bg: var(--ink); --loop-dim: var(--text-on-ink-muted); --loop-line: var(--ink-border);
+  --loop-panel: var(--ink-surface); --loop-text: var(--text-on-ink); --loop-up: var(--green);
+  --loop-mono: var(--font-mono); --loop-sans: var(--font-sans); --loop-display: var(--font-sans);
+}
+.product-loop__frame { overflow-x: auto; scrollbar-color: var(--ink-border) transparent; }
+@media (max-width: 760px) {
+  .product-loop__mount { min-width: 760px; }
+  .product-loop .loopy .s { display: none; }
+  .product-loop .loopy .t { transform: translateY(20px); }
+}

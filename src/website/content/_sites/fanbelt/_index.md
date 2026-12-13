@@ -41,6 +41,11 @@ features:
         icon: support
         colour: cyan
         description: "Start on one node in memory. Add **Postgres** and **Redis** for a shared bus and presence, and any node serves any request. Nothing else changes."
+post_features_partial: product/fanbelt_loop.html
+loop:
+    eyebrow: // THE LOOP
+    title: Every change goes round one loop
+    lede: "A click posts to an **operation**, which writes and names what changed. Every page showing that state re-reads it and gets new HTML, Ann's and Bob's alike. The POST itself never answers with new UI."
 code_steps_title: From click to every screen
 code_steps_lede: "A box office where fans race for seats. Five steps, all from the real examples - and every scenario runs in memory."
 code_steps:

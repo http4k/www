@@ -1,0 +1,63 @@
+/* Fanbelt's change loop, shared by the presentation and the product page.
+   A host sets the --loop-* colours and fonts on .loopy. */
+.loopy { display: block; width: 100%; height: auto; overflow: visible; }
+.loopy text { font-family: var(--loop-sans); }
+.loopy .cap { fill: var(--loop-dim); font: 600 18px var(--loop-mono); letter-spacing: .16em; text-transform: uppercase; text-anchor: middle; }
+.loopy .band { fill: none; stroke: var(--loop-line); stroke-width: 28; }
+.loopy .band-in { fill: none; stroke: var(--loop-panel); stroke-width: 20; }
+.loopy .trail { fill: none; stroke: var(--loop-text); stroke-width: 20; opacity: .2; stroke-linecap: round; }
+.loopy .chev { fill: none; stroke: var(--loop-dim); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .6; }
+.loopy .rim { fill: var(--loop-panel); stroke: var(--loop-line); stroke-width: 2; }
+.loopy .teeth line { stroke: var(--loop-line); stroke-width: 4; stroke-linecap: round; }
+.loopy .hub { fill: var(--loop-bg); stroke: var(--loop-line); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.loopy .st.on .hub { fill: color-mix(in srgb, var(--loop-text) 8%, var(--loop-bg)); stroke: var(--loop-text); stroke-width: 3; }
+.loopy .st .box { fill: var(--loop-panel); stroke: var(--loop-line); stroke-width: 2; transition: fill .3s, stroke .3s, filter .3s; }
+.loopy .st.hot .box { stroke: var(--loop-accent); stroke-width: 3; }
+.loopy .st.on .box { fill: color-mix(in srgb, var(--loop-text) 12%, var(--loop-panel)); stroke: var(--loop-text); stroke-width: 3; }
+.loopy .st.hot.on .box { fill: color-mix(in srgb, var(--loop-accent) 24%, var(--loop-panel)); stroke: var(--loop-accent); filter: drop-shadow(0 0 14px var(--loop-accent)); }
+.loopy .st .ghost { fill: var(--loop-panel); stroke: var(--loop-accent); stroke-width: 2; opacity: .5; }
+.loopy .t { fill: var(--loop-text); font: 700 30px var(--loop-display); text-anchor: middle; }
+.loopy .st.hot .t { fill: var(--loop-accent); }
+.loopy .s { fill: var(--loop-dim); font-size: 19px; text-anchor: middle; }
+.loopy .stem { stroke: var(--loop-line); stroke-width: 3; transition: stroke .3s; }
+.loopy .stem.on { stroke: var(--loop-text); }
+.loopy .stem.hot.on { stroke: var(--loop-accent); }
+.loopy .frame .win { fill: var(--loop-panel); stroke: var(--loop-line); stroke-width: 2; transition: stroke .3s; }
+.loopy .frame.on .win { stroke: var(--loop-up); stroke-width: 3; }
+.loopy .frame .bar { fill: var(--loop-line); }
+.loopy .frame .dot { fill: var(--loop-dim); opacity: .6; }
+.loopy .frame text { fill: var(--loop-text); font: 700 15px var(--loop-mono); text-anchor: end; }
+.loopy .seat { fill: none; stroke: var(--loop-dim); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.loopy .seat.mine { fill: var(--loop-accent); stroke: var(--loop-accent); }
+.loopy .seat.taken { fill: var(--loop-dim); stroke: var(--loop-dim); }
+.loopy .cursor { fill: var(--loop-text); stroke: var(--loop-bg); stroke-width: 1.5; }
+.loopy .ping { fill: none; stroke: var(--loop-text); stroke-width: 2; }
+.loopy .ring-up { fill: none; stroke: var(--loop-up); stroke-width: 3; }
+.loopy .db path, .loopy .db ellipse { fill: var(--loop-panel); stroke: var(--loop-dim); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.loopy .db.on path, .loopy .db.on ellipse { fill: color-mix(in srgb, var(--loop-text) 12%, var(--loop-panel)); stroke: var(--loop-text); }
+.loopy .db text { fill: var(--loop-text); font: 600 20px var(--loop-mono); text-anchor: middle; }
+.loopy .wire line { stroke: var(--loop-dim); stroke-width: 3; transition: stroke .3s; }
+.loopy .wire path { fill: var(--loop-dim); transition: fill .3s; }
+.loopy .wire.on line { stroke: var(--loop-accent); }
+.loopy .wire.on path { fill: var(--loop-accent); }
+.loopy .wire text { fill: var(--loop-dim); font: 18px var(--loop-mono); text-anchor: end; }
+.loopy .drop { fill: var(--loop-accent); opacity: 0; }
+.loopy .commit line { stroke: var(--loop-dim); stroke-width: 3; transition: stroke .3s; }
+.loopy .commit text { fill: var(--loop-dim); font: 18px var(--loop-mono); text-anchor: middle; transition: fill .3s; }
+.loopy .commit.on line { stroke: var(--loop-text); }
+.loopy .commit.on text { fill: var(--loop-text); }
+.loopy .note { fill: var(--loop-dim); font: 18px var(--loop-mono); text-anchor: middle; }
+.loopy .leader { stroke: var(--loop-line); stroke-width: 2; stroke-dasharray: 3 6; }
+.loopy .key { fill: var(--loop-text); font-size: 22px; }
+.loopy .key-you { fill: none; stroke: var(--loop-accent); stroke-width: 3; }
+.loopy .key-lib { fill: var(--loop-panel); stroke: var(--loop-line); stroke-width: 2; }
+.loopy .marble { fill: var(--loop-accent); stroke: var(--loop-accent); stroke-width: 4; filter: drop-shadow(0 0 10px var(--loop-accent)); }
+.loopy .marble.hollow { fill: var(--loop-bg); }
+.loopy .pill .skin { fill: var(--loop-bg); stroke: var(--loop-accent); stroke-width: 2; }
+.loopy .pill text { fill: var(--loop-accent); font: 700 20px var(--loop-mono); dominant-baseline: central; }
+.loopy .pill text.topic { fill: var(--loop-text); }
+.loopy .pill .slot { fill: none; stroke: var(--loop-dim); stroke-width: 2; stroke-dasharray: 4 4; }
+.loopy .pill text.empty { fill: var(--loop-dim); font-weight: 400; text-anchor: middle; }
+.loopy .chip rect { fill: var(--loop-bg); stroke: var(--loop-text); stroke-width: 2; }
+.loopy .chip text { fill: var(--loop-text); font: 700 15px var(--loop-mono); text-anchor: middle; dominant-baseline: central; }
+.loopy .caption { fill: var(--loop-text); font: 500 28px var(--loop-sans); text-anchor: middle; transition: opacity .3s; }
