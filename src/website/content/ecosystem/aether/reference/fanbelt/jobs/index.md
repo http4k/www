@@ -9,16 +9,18 @@ description: "Work that runs after an operation commits, on one node per key."
 weight: 4
 ---
 
+A job is work that runs after an operation commits, outside any transaction, such as charging a card. The operation records the job in the same transaction as its writes, so a crash makes the work late but never loses it. Each key runs on one node at a time.
+
 Here, a box office charges each order with a payment provider. `checkout` places an order and names the `charge` job for it. The job asks the provider, then records the answer with `paid` or `declined`:
 
 {{< kotlin file="orders.kt" region="job" >}}
 
-A job is work on one key, a value type whose factory it is given. Its body gets the tenant's `scope` and the key, with no transaction open, reads what it needs (here the order), and records what it did by executing operations.
+Each job runs on one key. Its body gets the tenant's `scope` and the key, with no transaction open. It reads what it needs (here, the order) and records what it did by executing operations.
 
-- **Named by an operation:** `Changes.of(charge.topic(placed.id))`, with as many keys as you like. That records a row for the job and key in the tenant's `fanbelt_jobs` table, in the operation's own transaction, and after commit wakes every node running `Jobs`, which runs it at once. If the wake is lost, the work is late, never lost.
+- **Named by an operation:** `Changes.of(charge.topic(placed.id))`, with as many keys as you like. That records a row for the job and key in the tenant's `fanbelt_jobs` table, in the operation's own transaction. After commit, it wakes every node running `Jobs`, and the job runs at once. If the wake is lost, the work is late, never lost.
 - **Done when the body returns:** the row is deleted.
-- **A body that throws** is one `JobFailed(job, key, cause)` event, naming the key that failed. The row stays, and the key runs again a second later, or at once after a restart.
-- **No backoff or giving up in Fanbelt.** An app that wants to give up records its attempts in its own domain, and the body does nothing once it has given up.
+- **A body that throws** produces one `JobFailed(job, key, cause)` event, naming the key that failed. The row stays, and the key runs again a second later, or at once after a restart.
+- **Fanbelt has no backoff and never gives up.** To give up, record the attempts in your own domain, and make the body do nothing once it has given up.
 - **Recorded work is found again:** at start-up, when the bus reconnects, and once per heal (`FANBELT_BACKPLANE_HEAL`, five minutes by default), `Jobs` reads every recorded row and runs it.
 - **One node per key:** each run takes a lock on its job, tenant and key, without waiting. A node that can't take it leaves the key to the holder, which runs it again if it was named during the run. A key named just as the run finishes waits for the next heal.
 - **The lock keeps runners apart, and nothing else.** Operations never take it, so the key's state can change while the body runs, and the operation that records the result decides from the state as it is then. To make "in progress" something others can see, see [showing work in progress](/howto/integrate_fanbelt_with_other_systems/#showing-work-in-progress).

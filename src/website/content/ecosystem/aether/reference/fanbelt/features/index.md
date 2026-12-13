@@ -9,7 +9,7 @@ description: "States, operations and rules: what people can see and do."
 weight: 3
 ---
 
-A feature is the states, rules and operations of one area of the app, over its domain. The examples on this page are from a box office, where fans reserve seats at shows. `BoxOfficeFeature` is a `Feature<BoxOffice, Actor>`: its domain class is `BoxOffice`, and its actor is whoever acts:
+A feature holds the states, rules and operations for one area of the app, over that area's domain. The examples come from the box office, where fans reserve seats at shows. `BoxOfficeFeature` is a `Feature<BoxOffice, Actor>`: its domain class is `BoxOffice`, and its actor is a fan or the system:
 
 {{< kotlin file="boxoffice.kt" region="actor" >}}
 
@@ -27,9 +27,11 @@ It declares its states, its presence, its rules and its operations:
 
 A state is named after its property, and that name is its topic. A value of `null` means its subject doesn't exist.
 
-- **Stored:** `by state { domain -> … }` or `by state(Keys) { domain, key -> … }`, where `Keys` is the key's value factory. A key that becomes a topic (a stored state's, a presence's, a job's) is given by its factory, which shows it the same way in each; a key that never leaves the process (a derived state's, a rule's, a visit's) is typed in the lambda. `bookings.topic(id)` is its topic, for `Changes.of(…)`; with no key, `shows.topic()`. **Gotcha:** every feature in a tenant shares one set of topics, so give states different names across features. Two states called `list` would redraw each other's regions.
-- **Presence:** `by presence(Members, Keys)` is who's here, read as a map (take `.keys`). `scope.join(watching, fan, show)` returns a lease; close it to leave. `by presence(Members)` has no key. Joining and leaving publish, so operations never do.
-- **Presence carrying a value:** `by presence(Members, carrying = SeatRef)`, or per key `presence(Members, Keys, carrying = SeatRef)`, where `SeatRef` is a value type, read as `Map<Member, SeatRef?>`. Here, each fan could carry the seat they are looking at. Carry one with `scope.carry(looking, actor, key, value)`, or bind it to a route: `workspace.carry(looking, actor) { seat(it) }`. Only someone present can carry a value: anyone else's post answers 404 and is reported as `CarryRefused`, with the presence, who and the key. The value goes when the member's last lease ends. See [Recipe: per-viewer, short-lived state](/howto/build_live_ui_with_fanbelt/#per-viewer-short-lived-state).
+- **Stored:** `by state { domain -> … }` or `by state(Keys) { domain, key -> … }`, where `Keys` is the key's value factory. `bookings.topic(id)` is its topic, for `Changes.of(…)`. With no key, use `shows.topic()`.
+- **Keys:** a key that becomes part of a topic (on a stored state, a presence or a job) comes from its value factory, so it looks the same everywhere. A key that never leaves the process (on a derived state, a rule or a visit) is a typed lambda parameter.
+- **Gotcha: state names are shared.** Every feature in a tenant shares one set of topics, so give states different names across features. Two states called `list` would redraw each other's regions.
+- **Presence:** `by presence(Members, Keys)` is who's here, read as a map (take `.keys`). `scope.join(watching, fan, show)` returns a lease; close it to leave. `by presence(Members)` has no key. Joining and leaving publish on their own, so an operation never publishes presence.
+- **Presence carrying a value:** `by presence(Members, carrying = SeatRef)`, or `presence(Members, Keys, carrying = SeatRef)` per key, where `SeatRef` is a value type. It reads as `Map<Member, SeatRef?>`. Here, each fan could carry the seat they're looking at. Carry one with `scope.carry(looking, actor, key, value)`, or bind it to a route: `workspace.carry(looking, actor) { seat(it) }`. Only someone present can carry a value. Anyone else's post answers 404, and the app reports it as `CarryRefused`, with the presence, who and the key. The value goes when the member's last lease ends. See [Recipe: per-viewer, short-lived state](/howto/build_live_ui_with_fanbelt/#per-viewer-short-lived-state).
 - **Derived:** `by derived { ctx, key -> … ctx.read(a, key) … }` reads other states, in one transaction; with no key, `by derived { ctx -> … }`.
 
 **A derived state's block** gets a `ctx` (a `StateContext`) and the key; a rule's gets `ctx`, the actor and the key:
@@ -46,7 +48,7 @@ A state is named after its property, and that name is its topic. A value of `nul
 
 {{< kotlin file="operations.kt" region="clear" >}}
 
-The first form takes a rule keyed on its whole input: `release` names `yourBooking`, and its input, the `ShowSeat`, is the key. The second form takes no input, guarded by a rule on the actor alone. Here, a fan clears their own wishlist.
+`release` takes a rule keyed on its whole input: it names `yourBooking`, and its input, the `ShowSeat`, is the key. `clear` takes no input, and a rule on the actor alone guards it: a fan clears their own wishlist.
 
 An operation runs in one write transaction, which never interleaves with the tenant's other writes, and ends in one of four outcomes:
 
@@ -79,8 +81,11 @@ A rule decides who may do something. Operations, pages and routes share it. It a
 - **A rule with no key narrows the actor:** `val fan by rule { ctx, actor -> if (actor is Actor.Fan) Allowed(actor) else Denied }`, then `operation(fan) { boxOffice, actor, pick: ShowSeat, fan -> … }`.
 - **Rules build on rules** with `flatMap`, which carries on from `Allowed` and may refuse: `yourBooking` starts with `ctx.read(fan, actor).flatMap { fan -> … }`. `map` changes what was found without refusing.
 - **A rule is a state,** so other rules and states can read it: `ctx.read(rule, actor, key)`, or `ctx.read(rule, actor)` for a rule with no key, and `tenant.read(rule, actor, key)` in a test.
-- **Pages and routes name rules too:** `Viewing(actor, key, rule)` guards a page. A route that reads state binds a rule as its handler, with the actor and key worked out from the request as for a page: `workspace.read(boxOffice.yourBooking, asFan, showSeat) { booking, pick -> … }`, or `workspace.read(boxOffice.fan, asFan) { fan -> … }` for a rule with no key. Here, `asFan` and `showSeat` work the actor and the key out from the request. The handler gets what the rule found, then the actor and the key if it names them, in the order a region's view gets them: `{ found -> }`, `{ found, actor -> }` for a rule with no key, `{ found, key -> }` and `{ found, actor, key -> }`. It never gets the request: anything else it needs belongs in the rule's key. A refusal answers 403 (404 for `Hidden`), and a key that doesn't parse answers 400. See [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
-- **Refusals are reported** as `OperationRefused` on `events`, with the operation, the actor, the key the rule was checked on and the rule; a value carried by someone not present, as `CarryRefused`, with the presence, the actor and the key. A page or a `workspace.read` route its rule refuses reports `PageRefused` or `ReadRefused`, with the rule, the actor and the key. The actor and key are held as they are, and the key is `null` when there is none, as in `Redrawn`. So the event log shows who is sending what they shouldn't, and about what. Events name what they're about by its type: an operation by `OperationName`, a visit by `VisitName`, a rule or presence by `StateName`, a job by `JobName` and a region by `RegionId`.
+- **Pages and routes name rules too.** `Viewing(actor, key, rule)` guards a page. A route that reads state binds a rule as its handler, and works out the actor and key from the request as a page does: `workspace.read(boxOffice.yourBooking, asFan, showSeat) { booking, pick -> … }`, or `workspace.read(boxOffice.fan, asFan) { fan -> … }` for a rule with no key. Here, `asFan` and `showSeat` work out the actor and the key. A refusal answers 403 (404 for `Hidden`), and a key that doesn't parse answers 400. See [Recipe: who may see a page](/howto/secure_a_fanbelt_app/#who-may-see-a-page).
+- **A route's handler gets what the rule found,** then the actor and the key if it names them, in the same order as a region's view: `{ found -> }`, `{ found, actor -> }` for a rule with no key, `{ found, key -> }` and `{ found, actor, key -> }`. It never gets the request, so anything else it needs belongs in the rule's key.
+- **Refusals are reported** on `events`, so the event log shows who is sending what they shouldn't, and about what. A refused operation reports `OperationRefused`, with the operation, the actor, the key the rule was checked on and the rule. A refused carry reports `CarryRefused`, with the presence, the actor and the key. A refused page or `workspace.read` route reports `PageRefused` or `ReadRefused`, with the rule, the actor and the key.
+- **Events hold the actor and key as they are.** The key is `null` when there is none, as in `Redrawn`.
+- **Events name what they're about by type:** an operation by `OperationName`, a visit by `VisitName`, a rule or presence by `StateName`, a job by `JobName` and a region by `RegionId`.
 - **Gotcha:** a rule an operation uses can't read presence. It fails rather than seeing nobody.
 
 ## Driving it directly

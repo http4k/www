@@ -13,7 +13,7 @@ One node needs no backplane. To run several nodes, give every node the same [sto
 
 ## How it works
 
-- **Every node uses the same storage and the same transport.** No sticky sessions.
+- **Every node uses the same storage and the same transport,** so any node can serve any request. You need no sticky sessions.
 - **The transport tells the other nodes which topics changed:** names only, no data.
 - **If a message is lost, the heal catches it up:** every view re-reads (`FANBELT_BACKPLANE_HEAL`), and sends nothing if nothing changed.
 - **Presence leases live in the shared presence backend,** so a dead node's viewers expire.
@@ -21,7 +21,7 @@ One node needs no backplane. To run several nodes, give every node the same [sto
 ## Choices
 
 - **Transport:** `PostgresTransport(dataSource)`, which keeps two of the data source's connections while it runs, or `RedisTransport(uri)`.
-- **Presence:** `ExposedBackend(…).presence()` or `ExposedPresenceBackend(db)`, `JooqBackend(…).presence()` or `JooqPresenceBackend(dataSource)`, or `RedisPresenceBackend(uri)`. A presence table in SQL needs the `fanbelt_presence` table from [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema).
+- **Presence:** `ExposedBackend(…).presence()` or `ExposedPresenceBackend(db)`, `JooqBackend(…).presence()` or `JooqPresenceBackend(dataSource)`, or `RedisPresenceBackend(uri)`. Presence in SQL needs the `fanbelt_presence` table from [Schema](/ecosystem/aether/reference/fanbelt/storage/#schema).
 - **A backend is built from its connection details only.** A transport is handed the node's runtime when it starts. Presence is told the time on each call, so nodes in one process can share one presence backend.
 
 **Gotcha:** MySQL has no transport, so several nodes on MySQL need `RedisTransport`.

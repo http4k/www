@@ -9,7 +9,7 @@ description: "Every Fanbelt term, in one place."
 weight: 12
 ---
 
-These are Fanbelt's terms. To learn them in order, read [the tutorial](/tutorial/building_with_fanbelt/part1/); for their API, [the reference](/ecosystem/aether/reference/fanbelt/reference/).
+To learn these terms in order, read [the tutorial](/tutorial/building_with_fanbelt/part1/). For their API, see [the reference](/ecosystem/aether/reference/fanbelt/reference/).
 
 ## The model
 
@@ -96,7 +96,7 @@ The browser's small pieces of state, such as a field's text or an error, declare
 An isolated customer space: a theatre, a team, an organisation. Code is always in exactly one, and can't choose another. It exists from when it's created until it's deleted. Fanbelt keeps its row; the app's operations decide what's in it.
 
 **Tenancy**:
-How a tenant is created and deleted. Declared as a feature is, with no infra: its creations write a tenant's first facts and can name jobs, and its deletions allow or refuse. Each runs on the infra it is given, which keeps each tenant's row: `main` gives its infra, and a route goes through its workspace, which also lists the tenants that exist. Deleting a tenant removes all its rows and closes its open pages.
+How a tenant is created and deleted. It's declared as a feature is, with no infra. Its creations write a tenant's first facts and can name jobs, and its deletions allow or refuse. Each one runs on the infra it's given, which keeps each tenant's row: `main` passes its own infra, and a route goes through its workspace, which also lists the tenants that exist. Deleting a tenant removes all its rows and closes its open pages.
 
 **Tenant row**:
 Fanbelt's row for a tenant: its id and when it was created. A tenant exists while its row does. What the app keeps about a tenant, such as its name, is in the app's own tables.
@@ -146,7 +146,7 @@ Trace events drawn as one lane per operation, topic, region and browser.
 ## Testing
 
 **Contract**:
-A test's scenarios written once, in the app's language, against a driver. An interface, never a class: one per area of the app, composed into the app's contract, and kept in `testFixtures`.
+A test's scenarios written once, in the app's language, against a driver. It's an interface, never a class. There's one per area of the app, composed into the app's contract and kept in `testFixtures`.
 
 **Driver**:
 One way of running a contract: through the features (a test tenant), through an emulated browser, or through a real one.

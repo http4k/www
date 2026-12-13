@@ -9,7 +9,7 @@ description: "Regions, pages and routes: the live web over a feature."
 weight: 5
 ---
 
-A page is drawn from regions, each a live view of one state. Routes run operations, which change what the regions show. The examples on this page are from a box office, where fans reserve seats at shows. `BoxOfficeFeature` has a `seatMap` state for each show, a `fan` rule that admits only fans, and operations to reserve and release seats.
+A page is drawn from regions, each a live view of one state. Routes run operations, which change what the regions show. The examples come from the box office, where fans reserve seats at shows. `BoxOfficeFeature` has a `seatMap` state for each show, a `fan` rule that admits only fans, and operations to reserve and release seats.
 
 ## Regions
 
@@ -22,7 +22,8 @@ The key comes from the request, here with a path lens:
 {{< kotlin file="web.kt" region="seats" >}}
 
 - **Key:** a function of the request, such as a path lens. A state with no key takes none: `Region("shows", renderer, boxOffice.shows) { … }`. Key on the viewer only when the *read* differs per viewer; when only the look differs, do it in the view.
-- **View:** `{ model, key -> … }`, or `{ model, viewer, key -> … }` when the look differs per viewer; a state with no key drops the key: `{ model -> … }`, `{ model, viewer -> … }`. The viewer is whoever the page's `Viewing` admitted, so a region that uses it only fits a page whose actor is that type. The view reads those and nothing else: no request, no storage, no presence. A look that differs per *page* rather than per viewer, such as which channel in a sidebar is the current one, goes in the browser: the page sets a local signal and the template's `data-class` reads it.
+- **View:** `{ model, key -> … }`, or `{ model, viewer, key -> … }` when the look differs per viewer; a state with no key drops the key: `{ model -> … }`, `{ model, viewer -> … }`. The viewer is whoever the page's `Viewing` admitted, so a region that uses it only fits a page whose actor is that type. The view reads those and nothing else: no request, no storage, no presence.
+- **Per-page looks go in the browser.** If a look differs per *page* rather than per viewer, such as which sidebar channel is the current one, the page sets a local signal and the template's `data-class` reads it.
 - **Template:** renders exactly one root element carrying the region's id.
 - **Absent and failing:** a `null` model renders a "gone" view, which carries the region's id too, so a subject removed while someone watches is just another change. A read or view that throws shows `fallback` and reports `RedrawFailed`, and the rest of the page carries on.
 - **Gotcha:** models and view models must be data classes, or unchanged models are re-sent and renders aren't shared.
@@ -44,15 +45,15 @@ The show's page draws the seat map for fans, and counts each fan as watching whi
 
 - **`Viewing(actor, key, rule, leaveTo, onConnect)`** is who may view it, and what about. `actor` and `key` are worked out from the request once; `rule` is the rule they must pass, on the key or on the actor alone, and `leaveTo` is where a refused viewer is sent (`/` by default, on arrival or while watching). Leave out what a page doesn't have: a page that lists every show, `Viewing(asFan, boxOffice.fan)`, has no key, and `Viewing(principal)` has neither key nor rule.
 - **The view and `onConnect` are handed an `Admitted(actor, key, found)`:** the viewer and key the rule checked. It destructures: `{ shell, (_, show, fan) -> … }`. With no rule, `found` is `Unit`; with no key, `key` is.
-- **`Layout(regions, renderer, subject, signals) { shell, admitted -> … }`** is what the page draws; one that needs only the shell takes `{ shell -> … }`. What the page shows frozen as it was on arrival, not live, the view reads once from the scope it can be handed, `{ scope, shell, admitted -> … }`: for example "new since you were last here", read before the visit marks everything seen.
+- **`Layout(regions, renderer, subject, signals) { shell, admitted -> … }`** is what the page draws. A layout that needs only the shell takes `{ shell -> … }`. To show something as it was on arrival, not live, the view takes the scope and reads it once: `{ scope, shell, admitted -> … }`. For example, read "new since you were last here" before the visit marks everything as seen.
 - **`onConnect` runs as their stream opens,** given the tenant's scope and who was admitted, and returns a `Subscription` that's closed when the stream ends.
-- **What arriving means is declared on the feature as a `visit`,** and bound as `onConnect`. Its body is given the tenant's scope and returns what leaving closes. A visit whose actor and input are the page's actor and key is an `onConnect` as it stands, as `onConnect = boxOffice.watch` is above. One that isn't maps who was admitted to its actor, as `arrive { admitted -> admitted.actor.id }` does for a visit with no input. A test opens it in the tenant: `tenant.open(boxOffice.watch, Actor.Fan(ann), show)`.
+- **What arriving means is declared on the feature as a `visit`,** and bound as `onConnect`. Its body gets the tenant's scope and returns what leaving closes. If a visit's actor and input match the page's actor and key, bind it as it is, as `onConnect = boxOffice.watch` does above. If they don't, map who was admitted to the visit's actor, as `arrive { admitted -> admitted.actor.id }` does for a visit with no input. A test opens a visit in the tenant: `tenant.open(boxOffice.watch, Actor.Fan(ann), show)`.
 - **A visit can be guarded by a rule,** with the same forms as an operation, and is then handed what the rule found. `watch` joins the fan to the show's `watching` presence. It needs no `when` on the sealed `Actor`, because the `fan` rule narrowed it:
 
 {{< kotlin file="boxoffice.kt" region="watch" >}}
 
- A refusal opens nothing, and Denied or Hidden is reported as `VisitRefused`, with the visit, the actor, the key and the rule, so a test that opens it for someone the page would refuse is refused too.
-- **A visit is a domain fact, not a page's load script.** `watch` means "watching this show" whichever page binds it. A page can still join one presence inline in `onConnect`, but a visit can be opened in a test and guarded by the same rule as the page, so prefer one.
+ A refusal opens nothing. A `Denied` or `Hidden` visit is reported as `VisitRefused`, with the visit, the actor, the key and the rule. A test that opens the visit for someone the page would refuse is refused too.
+- **A visit is a domain fact, not a page's load script.** `watch` means "watching this show" whichever page binds it. A page can still join one presence inline in `onConnect`, but a visit can be opened in a test and guarded by the same rule as the page, so prefer a visit.
 - **With no rule,** a page is open to the tenant, and `Page(workspace, layout)` has no viewer at all.
 - **A key that doesn't parse is a 400,** for the page and its stream, as a region's is.
 - **The viewer is worked out for the first paint and the stream alike,** so the view and `onConnect` are given the same one.
@@ -78,7 +79,7 @@ Something that needn't stay live, such as a download, is a route that binds a ru
 
 {{< kotlin file="web.kt" region="csv" >}}
 
-The rule finds what may be served, `Hidden` when it's missing. Later changes don't show until it's fetched again. A panel or modal binds the same way, answering with `datastarElements` into an empty placeholder outside the page's regions.
+The rule finds what may be served, or answers `Hidden` when it's missing. Later changes don't show until it's fetched again. A panel or modal binds the same way, answering with `datastarElements` into an empty placeholder outside the page's regions.
 
 ## Routes
 
@@ -96,7 +97,7 @@ Invoke an operation with the workspace, the actor and where its input comes from
 | `Denied` | 403 |
 | `Hidden` | 404 |
 
-The default `Feedback` is `ErrorSignals`; `GoTo` moves the browser. A route never publishes and never returns HTML. A hand-written route that reads a lens wraps itself in `CatchLensFailure()`.
+The default `Feedback` is `ErrorSignals`; `GoTo` moves the browser. A route never publishes and never returns HTML. Wrap a hand-written route that reads a lens in `CatchLensFailure()`.
 
 Mount the tenant's routes and pages with `workspace.routes(…)` beside the app's own:
 

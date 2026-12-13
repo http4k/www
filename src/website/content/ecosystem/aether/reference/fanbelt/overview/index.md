@@ -8,14 +8,14 @@ url: /ecosystem/aether/reference/fanbelt/
 description: "Live, multi-user web apps on http4k: the server holds the state, and every open page updates as it changes."
 ---
 
-Fanbelt is a framework for live, multi-user web apps on http4k. The server holds all the state. Each change is an **operation**, which writes to storage and names what changed. Each part of a page is a **region**, which re-renders when something it read changes, and streams the new HTML to the browser over SSE, where [Datastar](https://data-star.dev) swaps it in. It's the [Orion technique](https://orion-tour.pages.dev/) on the JVM.
+Fanbelt is a framework for live, multi-user web apps on http4k. All the state lives on the server, and every open page updates as that state changes. There is no client-side copy to keep in sync. Each change is an **operation**: it writes to storage and names what it changed. Each part of a page is a **region**. When something a region read changes, the region re-renders and streams the new HTML to the browser over SSE, where [Datastar](https://data-star.dev) swaps it in. It's the [Orion technique](https://orion-tour.pages.dev/) on the JVM.
 
-**Start here:** [the tutorial](/tutorial/building_with_fanbelt/part1/) builds one app, a box office, one concept at a time. Then:
+**Start here:** [the tutorial](/tutorial/building_with_fanbelt/part1/) builds one app, a box office, one concept at a time. After that:
 
-- [the reference](/ecosystem/aether/reference/fanbelt/reference/): the API of every concept, on pages for [data](/ecosystem/aether/reference/fanbelt/data/), [features](/ecosystem/aether/reference/fanbelt/features/), [jobs](/ecosystem/aether/reference/fanbelt/jobs/), [pages](/ecosystem/aether/reference/fanbelt/pages/), [tenancy](/ecosystem/aether/reference/fanbelt/tenancy/) and [running an app](/ecosystem/aether/reference/fanbelt/running/), with [storage](/ecosystem/aether/reference/fanbelt/storage/), [the backplane](/ecosystem/aether/reference/fanbelt/backplane/) and [testing](/ecosystem/aether/reference/fanbelt/testing/) on pages of their own;
-- the how-to guides, for common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/);
-- [the theory](/ecosystem/aether/reference/fanbelt/theory/): the model behind it, as rules to argue with;
-- [the glossary](/ecosystem/aether/reference/fanbelt/glossary/): every term, in one place.
+- [the reference](/ecosystem/aether/reference/fanbelt/reference/) has the API of every concept: [data](/ecosystem/aether/reference/fanbelt/data/), [features](/ecosystem/aether/reference/fanbelt/features/), [jobs](/ecosystem/aether/reference/fanbelt/jobs/), [pages](/ecosystem/aether/reference/fanbelt/pages/), [tenancy](/ecosystem/aether/reference/fanbelt/tenancy/), [running an app](/ecosystem/aether/reference/fanbelt/running/), [storage](/ecosystem/aether/reference/fanbelt/storage/), [the backplane](/ecosystem/aether/reference/fanbelt/backplane/) and [testing](/ecosystem/aether/reference/fanbelt/testing/);
+- the how-to guides show common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/);
+- [the theory](/ecosystem/aether/reference/fanbelt/theory/) explains the model behind it;
+- [the glossary](/ecosystem/aether/reference/fanbelt/glossary/) defines every term in one place.
 
 **See it in a talk:** [the Fanbelt presentation](/fanbelt/presentation/) walks through the model and the box office, slide by slide.
 
@@ -75,11 +75,11 @@ sequenceDiagram
     S-->>B: swapped in, in every open browser
 ```
 
-A POST never answers with new UI. It runs an **operation**, which writes to storage and says *which states it changed*. Every open page showing one of those states is subscribed to it. Each re-reads the state, re-renders that part of itself (a **region**), and sends the HTML down the page's one stream. You still write the domain, the views and the templates. The loop asks two things of that code: an operation names what changed, and a region reads through states, so its reads record what to listen for.
+A POST never answers with new UI. It runs an **operation**, which writes to storage and says *which states it changed*. Every region that read one of those states re-reads it once and renders it for each viewer. It sends new HTML down the page's one stream, but only to screens where the HTML changed. Regions subscribe themselves: each read records the topics it touched, so there's no subscription list to maintain.
 
-A region re-renders when something it read changes. Each read records the topics it touched, and the region subscribes to them. When one is published, the region re-reads once, renders for each viewer, and sends HTML only to the screens where it changed. There's no subscription list to maintain.
+You still write the domain, the views and the templates. The loop asks two things of that code: an operation names what changed, and a region reads through states.
 
-These two walk-throughs follow a box office: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. `reserve` is the operation, `watching` is a presence, and `ShowSeat` is the id of one seat at one show.
+Here's the loop in the tutorial's box office. Each theatre is a tenant, fans watch a show's seat map, and they reserve seats. `reserve` is the operation, `watching` is a presence, and `ShowSeat` is the id of one seat at one show.
 
 ### Bob opens a show
 
@@ -102,7 +102,14 @@ These two walk-throughs follow a box office: each theatre is a tenant, fans watc
 
 ## The principles
 
-The server owns the truth. A change says *what* changed and never *how*. Liveness comes from what a view read. Everything you can see has an address. The [theory](/ecosystem/aether/reference/fanbelt/theory/) states them as rules to argue with.
+Four ideas hold the design together:
+
+- the server owns the truth;
+- a change says *what* changed, never *how*;
+- liveness comes from what a view read;
+- everything you can see has an address.
+
+[The theory](/ecosystem/aether/reference/fanbelt/theory/) states each one as a rule to argue with.
 
 ## The rings
 
@@ -128,7 +135,7 @@ An app is built in rings, and each ring depends only on the rings inside it: the
 - **No client state.** No store, no cache, no optimistic UI. Rich widgets can be islands, web components fed by attributes, but nothing on the client owns state: see [islands](/howto/build_live_ui_with_fanbelt/#islands).
 - **No sync protocol.** No event payloads, no CRDTs. Topics name what to re-read.
 - **No API to design.** Pages post what the user did and receive HTML.
-- **No auth or policy.** Those are your app's, wired with ordinary http4k.
+- **No auth or policy.** Those stay in your app, wired with ordinary http4k.
 
 ## Installation (Gradle)
 

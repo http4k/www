@@ -9,7 +9,7 @@ description: "Where a Fanbelt app keeps its data, and the SQL that creates it."
 weight: 8
 ---
 
-Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `AppInfra` builds it from the runtime, with its last argument: `AppInfra(runtime) { runtime -> storage }`. With none, it is in memory, on one node.
+Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `AppInfra` builds it from the runtime, with its last argument: `AppInfra(runtime) { runtime -> storage }`. If you give it no storage, it keeps everything in memory, on one node.
 
 ## Choices
 
@@ -18,13 +18,13 @@ Storage keeps each tenant's rows, its recorded jobs and the list of tenants. `Ap
 - **jOOQ:** `JooqBackend(dataSource, PostgresDatabase(), runtime.events).storage(json)`, or `JooqDocumentStorage(dataSource, json, PostgresDatabase(), runtime.events)`.
 - **The database:** `PostgresDatabase()`, `PostgresDatabase(KeyLocking)`, or `MySqlDatabase()` on MySQL.
 
-Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that `Jobs` takes, and SQL storage reports what it recovers from to the events it is built with.
+Pick the backend for the library your own tables use (`tables.exposed { }` or `tables.jooq { }`). Both keep the same tables, so a change of backend is a change of wiring. Each storage brings the locks that `Jobs` takes. SQL storage reports what it recovers from to the events it is built with.
 
 **Gotcha:** for storage and presence in one SQL database, build both over one Exposed `Database` (one `ExposedBackend` does this), or over one `DataSource` on jOOQ. Otherwise each read that shows presence holds two connections.
 
 ## Schema
 
-Fanbelt never creates schema. Your migrations run this SQL, and each statement runs again safely. For migrations written in Kotlin, `PostgresSchema` and `MySqlSchema` give the same statements: `tenants()`, `documents(name)`, `jobs()`, `presence()`, and on MySQL `locks()`. Create `fanbelt_tenants` first: every document table and `fanbelt_jobs` refers to it, so a tenant's rows are deleted with it.
+Fanbelt never creates schema. Your migrations run this SQL, and every statement is safe to run again. For migrations written in Kotlin, `PostgresSchema` and `MySqlSchema` give the same statements: `tenants()`, `documents(name)`, `jobs()`, `presence()`, and on MySQL `locks()`. Create `fanbelt_tenants` first: every document table and `fanbelt_jobs` refer to it, so a tenant's rows are deleted with it.
 
 **Postgres:**
 

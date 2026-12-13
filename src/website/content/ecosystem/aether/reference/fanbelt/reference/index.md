@@ -9,7 +9,7 @@ weight: 1
 description: "Fanbelt's concepts, and the shape of its API."
 ---
 
-Fanbelt's concepts, and the one rule that shapes every call. Each concept has a page of its own: what to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order; the [how-to guides](/howto/) show common patterns. The snippets come from a **box office**: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. Each page shows the parts it uses.
+This section covers Fanbelt's concepts and the few rules that shape every call. Each concept has its own page: what to call, with what, and the gotcha that bites. The [tutorial](/tutorial/building_with_fanbelt/part1/) teaches the concepts in order, and the [how-to guides](/howto/) show common patterns. The snippets come from the tutorial's **box office**: each theatre is a tenant, fans watch a show's seat map, and they reserve seats. Each page shows the parts of it that it uses.
 
 ```mermaid
 sequenceDiagram
@@ -42,9 +42,9 @@ sequenceDiagram
 
 ## The shape of the API
 
-Every call follows one rule, so a call you haven't seen can be guessed.
+Every call follows the same few rules, so you can guess a call you haven't seen.
 
-- **Things are declared or constructed.** A feature declares its states, rules, operations, presences, visits and jobs (`val reserve by operation(fan) { … }`), named after their properties. The web's parts are constructed: `Region(…)`, `Layout(…)`, `Viewing(…)`, `Page(workspace, layout, viewing)`, `Workspace(…)`.
+- **Things are declared or constructed.** A feature declares its states, rules, operations, presences, visits and jobs (`val reserve by operation(fan) { … }`), and each one takes its name from its property. The web's parts are constructed: `Region(…)`, `Layout(…)`, `Viewing(…)`, `Page(workspace, layout, viewing)`, `Workspace(…)`.
 - **Actions are `context.verb(thing, …)`.** The context says where it runs, and the thing is the first argument:
 
 | Context | Where | Verbs |
@@ -56,5 +56,5 @@ Every call follows one rule, so a call you haven't seen can be guessed.
 | `tenant` | a test | `read`, `execute`, `given`, `join`, `carry`, `open` |
 
 - **The actor comes before the key,** in calls, declarations and lambdas alike: `scope.join(watching, fan, show)`, `presence(Members, Keys)`, `rule { ctx, actor, key -> }`, a region's view `{ model, actor, key -> }`.
-- **Every form exists wherever one does:** with and without a key, and with and without an actor. Leave out what you don't have: `scope.read(shows)`, `workspace.read(boxOffice.fan, asFan) { fan -> }`.
-- **Lambdas are handed values, never the request.** A binding works the actor and key out from the request; the lambda gets them.
+- **If one form of a call exists, every form does:** with and without a key, and with and without an actor. Leave out what you don't have: `scope.read(shows)`, `workspace.read(boxOffice.fan, asFan) { fan -> }`.
+- **Lambdas get values, never the request.** A binding works out the actor and key from the request and passes them in.

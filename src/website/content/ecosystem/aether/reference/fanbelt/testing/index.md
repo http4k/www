@@ -9,11 +9,11 @@ description: "Test a Fanbelt app in memory, in an emulated browser and in a real
 weight: 10
 ---
 
-The [tutorial](/tutorial/building_with_fanbelt/part5/) builds one contract and runs it three ways. This page is the API.
+The [tutorial](/tutorial/building_with_fanbelt/part5/) builds one contract and runs it three ways: in memory, in an emulated browser and in a real one. This page covers the API.
 
 ## Contracts
 
-Write scenarios once as a contract, against a driver interface of verbs (`adds`, `watches`, `sees`) that returns a `Verdict` (`Accepted`, `Rejected(reasons)`, `Denied`, `Hidden`, or `Unavailable` when the page offered no way to try). Make one user act and *another*, already watching, see; the domain driver reads the same states, with the same keys, as the regions show. Wrap checks on other people's screens in `eventually { }`. The test kit is the `testing` module.
+Write each scenario once, as a contract, against a driver interface of verbs (`adds`, `watches`, `sees`). Each verb returns a `Verdict`: `Accepted`, `Rejected(reasons)`, `Denied`, `Hidden`, or `Unavailable` when the page offered no way to try. Make one user act, and *another* user, already watching, see the result. The domain driver reads the same states, with the same keys, as the regions show. Wrap checks on other people's screens in `eventually { }`. The test kit is in the `http4k-fanbelt-testing` module.
 
 - **Contracts are interfaces.** A scenario is a `@Test` default method, and the one abstract member is `val driver`. Write one contract for each area of the app, and an app contract that extends them all, so a test class runs everything by implementing one interface and naming its driver.
 - **Contracts and driver interfaces go in `testFixtures`.** The drivers, and the tests that implement the contracts, stay in `test`.
@@ -22,9 +22,9 @@ Write scenarios once as a contract, against a driver interface of verbs (`adds`,
 
 ## Domain driver: `TestTenant`
 
-One tenant, `acme`, on a deterministic `TestRuntime`, in memory unless the last argument builds storage from its runtime, as `AppInfra`'s does (`TestTenant { runtime -> storage }`); build features from `tenant.runtime`.
+`TestTenant` is one tenant, `acme`, on a deterministic `TestRuntime`. It keeps its data in memory, unless its last argument builds storage from its runtime, as `AppInfra`'s does: `TestTenant { runtime -> storage }`. Build features from `tenant.runtime`.
 
-Here, a box office test opens a theatre with one show. Bob watches the show, ann reserves a seat, and then bob tries to reserve the same seat. `Theatres` is the app's tenancy, and `BoxOfficeFeature` has a `bookings` state, a `watching` presence, a `watch` visit and a `reserve` operation:
+Here, a box office test opens a theatre with one show. Bob watches the show, Ann reserves a seat, and then Bob tries to reserve the same seat. `Theatres` is the app's tenancy, and `BoxOfficeFeature` has a `bookings` state, a `watching` presence, a `watch` visit and a `reserve` operation:
 
 {{< kotlin file="BoxOfficeTest.kt" region="test" >}}
 
@@ -33,9 +33,9 @@ Here, a box office test opens a theatre with one show. Bob watches the show, ann
 - **Steps run in the tenant,** with the operation or state as the first argument: `tenant.execute(boxOffice.reserve, actor, seat)` returns a `Verdict`; `read(bookings, show)`, `join(watching, actor, show)` and `carry(looking, actor, key, value)` (no key: `read(state)`, `join(presence, actor)`, `carry(presence, actor, value)`). For several steps, use `with(tenant) { … }`.
 - **Arrange with `given(operation, actor, input)`:** it returns the operation's result, and fails the test if it is refused. `tables { … }` reads the tenant's rows no state shows, `tick(duration)` moves the clock and `settle()` runs what's pending.
 - The `TestRuntime` you give it records events in `runtime.events`, so a test can check a failure path.
-- **Attached to an app:** build the infra, give it to `App`, and attach the tenant to it, so the test acts and reads in the app it drives over HTTP: `val infra = AppInfra(runtime)`, `App(runtime) { infra }.apply { start() }`, then create the tenant through the app's tenancy on that infra, and attach to it: `TestTenant(infra, TenantId.of("acme"))`. The app's runtime needs a `TestScheduler`, which the tenant runs as it settles. The node starts and closes the infra.
+- **Attached to an app:** attach the tenant to the app's infra, so the test acts and reads in the app it drives over HTTP. Build the infra with `val infra = AppInfra(runtime)`, and give it to `App` with `App(runtime) { infra }.apply { start() }`. Then create the tenant through the app's tenancy on that infra, and attach to it with `TestTenant(infra, TenantId.of("acme"))`. The app's runtime needs a `TestScheduler`, which the tenant runs as it settles. The node starts and closes the infra.
 - `tenant.runs(orders.charge)` runs those jobs on the tenant's node (here, the payment job from [Jobs](/ecosystem/aether/reference/fanbelt/jobs/)): a named job has run by the time `execute` returns, and its retries run as `tick` moves the clock. Build the features from the tenant first, so they can be given to it.
-- **Missed publishes fail the step that missed them.** After each `execute`, `given`, `join`, `carry`, `tick` and `settle`, and before each `read`, every state the test has read is read again, and one that changed without its topics being published fails the step. It only checks states the test has read, so read what a page would show before acting. A visit opens as a page's would on connecting (`val visit = tenant.open(boxOffice.watch, bob, show)`), settling after arriving and again when it's closed.
+- **Missed publishes fail the step that missed them.** After each `execute`, `given`, `join`, `carry`, `tick` and `settle`, and before each `read`, every state the test has read is read again, and one that changed without its topics being published fails the step. It only checks states the test has read, so read what a page would show before acting. A visit opens as it would when a page connects (`val visit = tenant.open(boxOffice.watch, bob, show)`). The tenant settles after the visit arrives, and again when it closes.
 
 ## UI driver: `browser`
 
@@ -45,7 +45,7 @@ Here, a box office test opens a theatre with one show. Bob watches the show, ann
 
 ## Real browser: `Http4kBrowser`
 
-`Http4kBrowser(chromium, uri)` comes from `http4k-testing-playwright`. `browser.newPage(cookie)` gives each user a page in a context of its own; close the `Playwright` when done; `page.verdictAt`, `page.navigates` and `page.posting` mirror the emulator.
+`Http4kBrowser(chromium, uri)` comes from `http4k-testing-playwright`. `browser.newPage(cookie)` gives each user a page in its own context. Close the `Playwright` when you're done. `page.verdictAt`, `page.navigates` and `page.posting` mirror the emulator.
 
 ## Several nodes
 
@@ -57,4 +57,4 @@ Pass fakes for external services to `App`, so the UI driver stays deterministic.
 
 ## Marbles
 
-Pass `MarbleEvents()` as the app's events, and it draws each test's steps (operations, topics, re-reads, patches) one lane each, as text and HTML in `build/reports/marbles`: how a change spread, for when a test fails or a page redraws more than it should. The HTML groups the lanes by stage (acted, published, redrawn and sent) and draws a line from each step to the steps it led to. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).
+Pass `MarbleEvents()` as the app's events. It draws each test's steps (operations, topics, re-reads, patches), one lane each, as text and HTML in `build/reports/marbles`. Use it to see how a change spread when a test fails or a page redraws more than it should. The HTML groups the lanes by stage (acted, published, redrawn and sent) and draws a line from each step to the steps it led to. A `○` is a read that found nothing new. See [Recipe: marble traces](/howto/observe_a_fanbelt_app/#marble-traces).

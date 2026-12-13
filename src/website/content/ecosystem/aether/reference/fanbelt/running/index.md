@@ -9,11 +9,17 @@ description: "Wire an app into a node, and run it in production."
 weight: 7
 ---
 
+An app is one function, `App`, that wires everything together and returns a `Node`. `main` picks the technology and the starting data, and runs it.
+
 ## Wiring: `App`
 
 `fun App(runtime: AppRuntime = AppRuntime(), infrastructure: (AppRuntime) -> AppInfra = ::AppInfra): Node`.
 
-- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps. `openTelemetry` is `GlobalOpenTelemetry` by default: each event carries the current trace, and each outbound call is traced. Each outbound call is also reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry). `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events. `scheduler` is a `FanbeltScheduler`: by default `VirtualThreadScheduler()`, which runs each task on a virtual thread of its own, so a task that blocks doesn't hold up the others. Tests pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
+- **`AppRuntime(clock, random, openTelemetry, events, scheduler, http)`** is everything with side effects. `http` is the outbound client every adapter wraps.
+- **Observability:** `openTelemetry` is `GlobalOpenTelemetry` by default. Each event carries the current trace, and each outbound call is traced and reported to `events` as an `HttpEvent.Outgoing`. `events` is `FanbeltEvents(openTelemetry)` by default, which writes each event to stdout as JSON and to OpenTelemetry. See [OpenTelemetry](/howto/observe_a_fanbelt_app/#opentelemetry).
+- **Decorating:** `withEvents` replaces the events, and `withHttp` replaces the outbound client. Decorate the runtime before you build `AppInfra` from it, so the infra reports through the same events.
+- **Scheduling:** `scheduler` is a `FanbeltScheduler`. The default, `VirtualThreadScheduler()`, runs each task on its own virtual thread, so a task that blocks doesn't hold up the others.
+- **Tests** pass a `TestRuntime`, whose `TestScheduler` runs work only on `runUntilIdle()` and moves time only on `tick(by)`.
 - **`AppInfra(runtime, transport, presenceBackend, env) { runtime -> storage }`**, each defaulting to one node in memory. The last argument builds storage from the runtime:
 
 | Part | Default | Choices |
@@ -59,7 +65,7 @@ A publish costs one read for each key that watches it, on each node, and then a 
 - **Keep shared and per-viewer apart.** An attribute of a shared row (who reserved a seat) goes in the shared model, and the view picks by viewer. A highlight goes in a small overlay region. Only data that differs per viewer gets a per-viewer key.
 - **A state with no key that everyone watches must be cheap.** Don't gather every member's view of the tenant into one: key it per member, so it's read again only when what that member sees changes.
 - **Arriving touches only the one arriving.** A stream that writes as it opens or closes publishes to everyone watching what it wrote, and reconnects and deploys multiply it. A visit that marks what the viewer has seen changes only that viewer's own record.
-- **Every filtered field has an index, and every list read a limit.**
+- **Give every filtered field an index, and every list read a limit.**
 
 ## Production
 
@@ -85,4 +91,4 @@ The rest (indexes, poolers, proxies, locking, presence leases) is in [Recipe: pr
 ## Limitations
 
 - Behind a path-rewriting proxy, `Workspace`'s default lookup needs the prefix added.
-- Over HTTP/1.1, a browser stalls after about six open tabs of one app.
+- Over HTTP/1.1, a browser stalls after about six open tabs of one app. Serve the app over HTTP/2 to avoid this.

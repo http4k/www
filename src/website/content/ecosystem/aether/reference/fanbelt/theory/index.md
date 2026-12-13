@@ -38,7 +38,7 @@ Everything else, including authorisation, live pages, presence, expiry and backg
 ## Rules
 
 1. **Only operations change facts.** Watchers and jobs write by running operations.
-2. **The trace is the liveness.** Whoever holds a state's trace knows when its value may have changed, and nothing else is needed to keep a view current. Time is part of the trace: a state that depends on the clock says when it goes stale, and its watchers read it again then.
+2. **The trace is the liveness.** Whoever holds a state's trace knows when its value may have changed, and nothing else is needed to keep a view current. Time is part of the trace (rule 9).
 3. **Publishing means "re-read", never "here's what changed".** Topics carry no data, so watchers act on the whole current value. That makes a missed or duplicate message harmless, and makes retrying the same as publishing again.
 4. **An operation drops the trace.** It reads states once, inside its transaction, so it may depend only on facts and its own input. Anything else it relies on must first become a fact. That's why states can read presence and operations can't: presence has a trace, but it isn't a fact.
 5. **Authorisation is a state.** A rule is a state whose value is `Allowed(found)`, `Hidden`, `Denied` or `Rejected`. The same rule decides what a page shows and what an operation allows, so the two can't drift apart.
