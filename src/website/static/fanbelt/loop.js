@@ -1,8 +1,8 @@
 // Fanbelt's change loop, shared by the presentation and the product page.
-// FanbeltLoop.mount(element, { active, onStop, caption, seat }) draws the loop into element; it plays while active() is true.
-// onStop(name) runs as the marble reaches each stop; caption: false hides the caption; seat fixes Ann's seat (3 is F12) instead of stepping each lap.
+// FanbeltLoop.mount(element, { active, onStop, caption, captionIn, seat }) draws the loop into element; it plays while active() is true.
+// onStop(name) runs as the marble reaches each stop; caption: false hides the caption; captionIn shows it in that element, outside the drawing; seat fixes Ann's seat (3 is F12) instead of stepping each lap.
 window.FanbeltLoop = {
-  mount(root, { active = () => true, onStop = () => {}, caption: showCaption = true, seat: fixedSeat } = {}) {
+  mount(root, { active = () => true, onStop = () => {}, caption: showCaption = true, captionIn, seat: fixedSeat } = {}) {
     root.innerHTML = `<svg class="loopy" viewBox="0 0 1664 620" role="img" aria-label="A belt round two pulleys, turning one way. A click leaves Ann's browser, goes to a route, then your operation, which changes the state. After commit the bus pulley sends an empty topic, your regions re-read the state, and the stream sends new HTML back to Ann and Bob.">
     <defs>
       <path id="belt" d="M196,126 L1460,126 A160,160 0 0 1 1460,446 L196,446 A160,160 0 0 1 196,126 Z"/>
@@ -265,11 +265,14 @@ window.FanbeltLoop = {
       el.setAttribute('r', (10 + 26 * Math.max(0, k)).toFixed(1));
       el.setAttribute('opacity', k < 0 || k >= 1 ? 0 : (1 - k).toFixed(2));
     });
+    if (captionIn) root.querySelector('svg').setAttribute('viewBox', '0 0 1664 584');
     const caption = $('caption');
-    const tell = text => {
-      if (text && caption.textContent !== text) caption.textContent = text;
-      caption.setAttribute('opacity', text && showCaption ? 1 : 0);
-    };
+    const tell = captionIn
+      ? text => { if (text && captionIn.textContent !== text) captionIn.textContent = text; }
+      : text => {
+        if (text && caption.textContent !== text) caption.textContent = text;
+        caption.setAttribute('opacity', text && showCaption ? 1 : 0);
+      };
     const flyChip = (el, from, to, k) => {
       const visible = k > 0 && k < 1;
       el.setAttribute('opacity', visible ? 1 - k * k : 0);

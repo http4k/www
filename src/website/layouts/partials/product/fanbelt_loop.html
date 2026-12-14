@@ -2,6 +2,7 @@
 <section class="section--ink product-loop">
     <div class="section-rail">
         <div class="section-head section-head--center">{{ with .eyebrow }}<div class="eyebrow">{{ . }}</div>{{ end }}<h2 class="section-h2">{{ .title }}</h2>{{ with .lede }}<p class="section-lede">{{ . | markdownify }}</p>{{ end }}</div>
+        <p class="product-loop__caption" aria-live="polite" data-fanbelt-caption></p>
         <div class="product-loop__frame"><div class="product-loop__mount" data-fanbelt-loop></div></div>
     </div>
 </section>
@@ -12,7 +13,7 @@
     var mount = document.querySelector("[data-fanbelt-loop]");
     var visible = false;
     new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(mount);
-    FanbeltLoop.mount(mount, { active: function () { return visible; } });
+    FanbeltLoop.mount(mount, { active: function () { return visible; }, captionIn: document.querySelector("[data-fanbelt-caption]") });
 })();
 </script>
 {{ end }}

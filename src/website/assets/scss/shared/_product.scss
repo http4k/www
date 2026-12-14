@@ -185,6 +185,7 @@
   --loop-panel: var(--ink-surface); --loop-text: var(--text-on-ink); --loop-up: var(--green);
   --loop-mono: var(--font-mono); --loop-sans: var(--font-sans); --loop-display: var(--font-sans);
 }
+.product-loop__caption { min-height: 1.5em; margin: 0 0 1rem; color: var(--text-on-ink); font: 500 1.375rem/1.5 var(--font-sans); text-align: center; }
 .product-loop__frame { overflow-x: auto; scrollbar-color: var(--ink-border) transparent; }
 @media (max-width: 760px) {
   .product-loop__mount { min-width: 760px; }
