@@ -46,7 +46,7 @@ post_features_partial: product/fanbelt_loop.html
 loop:
     eyebrow: // THE LOOP
     title: Every change goes round one loop
-    lede: "A click posts to an **operation**, which writes and names what changed. Every open page showing that state then re-reads it, and every user sees the change."
+    lede: "Here, Ann and Bob both have a box office's seat map open for one show. Ann's click on a seat posts to an **operation**, which reserves it and names what changed: that show's **bookings**. Every open page that shows those bookings then re-reads them, so Bob sees the seat taken at once."
 code_steps_title: From click to every screen
 code_steps_lede: "A box office where fans race for seats. Five steps, all from the real examples - and every scenario runs in memory."
 code_steps:
