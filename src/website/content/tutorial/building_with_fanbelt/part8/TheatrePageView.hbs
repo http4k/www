@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base href="{{shell.base}}">
+  <meta charset="utf-8">
+  <title>Box office</title>
+  <script type="module" src="https://cdn.jsdelivr.net/gh/starfederation/datastar@v1.0.4/bundles/datastar.js"></script>
+  <style>body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; }</style>
+</head>
+<body data-init="{{shell.connect}}">
+  <h1>What's on</h1>
+  {{{shell.regions.shows}}}
+</body>
+</html>

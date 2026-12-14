@@ -23,4 +23,4 @@ Create `UiBoxOfficeDriver.kt`:
 
 Run `./gradlew test`. The contract now runs twice: in memory, and through the app.
 
-In the last part, it runs in a real browser.
+In the next part, it runs in a real browser.

@@ -33,8 +33,4 @@ Create `PlaywrightBoxOfficeDriver.kt`:
 
 Run `./gradlew test`. The contract now runs three ways: in memory, in an emulated browser, and in Chromium. Write each new scenario once, in the contract, and it runs in all three.
 
-## Where to next
-
-- **[The overview](/ecosystem/aether/reference/fanbelt/)** explains how Fanbelt works.
-- **[The reference](/ecosystem/aether/reference/fanbelt/reference/)** has the API of every concept, including what this tutorial left out: background jobs, many nodes, and failure events.
-- **[The how-to guides](/howto/)** have common patterns: [securing an app](/howto/secure_a_fanbelt_app/), [live UI](/howto/build_live_ui_with_fanbelt/), [other systems](/howto/integrate_fanbelt_with_other_systems/), [observing an app](/howto/observe_a_fanbelt_app/) and [production](/howto/run_fanbelt_in_production/).
+In the last part, the app keeps its data in Postgres, and runs on two nodes.
