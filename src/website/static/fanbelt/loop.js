@@ -138,7 +138,7 @@ window.FanbeltLoop = {
       <circle id="marble" class="marble" r="15"/>
     </g>
 
-    <text class="caption" id="caption" x="832" y="610" opacity="0"></text>
+    <text class="caption" id="caption" x="832" y="640" opacity="0"></text>
   </svg>`;
     const NS = 'http://www.w3.org/2000/svg';
     const $ = id => root.querySelector(`#${id}`);
@@ -266,6 +266,7 @@ window.FanbeltLoop = {
       el.setAttribute('opacity', k < 0 || k >= 1 ? 0 : (1 - k).toFixed(2));
     });
     if (captionIn) root.querySelector('svg').setAttribute('viewBox', '0 0 1664 584');
+    else if (showCaption) root.querySelector('svg').setAttribute('viewBox', '0 0 1664 652');
     const caption = $('caption');
     const tell = captionIn
       ? text => { if (text && captionIn.textContent !== text) captionIn.textContent = text; }
