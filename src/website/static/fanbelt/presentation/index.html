@@ -16,7 +16,7 @@
     --accent: #ffb547; --up: #22d38a; --down: #ff5468; --paper: #f5f2ea; --ink: #171a22; --ink-dim: #5a6070;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: #07090d; overflow: hidden; }
+  html, body { margin: 0; height: 100%; background: #07090d; overflow: hidden; touch-action: pan-y pinch-zoom; }
   #deck { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
   .slide {
     position: absolute; inset: 0; display: none; flex-direction: column; gap: 40px;
@@ -1710,6 +1710,14 @@ interface SeatingContract {
     if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   });
   addEventListener('click', e => { if (!e.target.closest('a')) show(current + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+  let swipe = null;
+  addEventListener('touchstart', e => { swipe = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe.x, dy = e.changedTouches[0].clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+  });
   const fromHash = () => show((parseInt(location.hash.slice(1), 10) || 1) - 1);
   addEventListener('hashchange', fromHash);
   fit();
