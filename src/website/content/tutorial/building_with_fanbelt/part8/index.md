@@ -32,7 +32,7 @@ Create `storage.kt`:
 {{< kotlin file="storage.kt" >}}
 
 - **The database stores each row as JSON,** so `BoxOfficeJson` registers every value type that the rows hold. If you miss one, nothing fails until runtime.
-- **Fanbelt never creates tables.** `migrate` creates them: the list of tenants, one table for each `TableName`, the recorded jobs, and presence. Every statement is safe to run again.
+- **Fanbelt never creates tables.** `migrate` creates them: the list of tenants, one table for each `TableName`, and presence. Every statement is safe to run again.
 - **The index serves the one filter the box office has:** `bookings(show)` reads the bookings where `show` is that show.
 
 ## Step 3. Two nodes
