@@ -15,6 +15,9 @@ kotlin {
     jvmToolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+    compilerOptions {
+        freeCompilerArgs.add("-Xreturn-value-checker=disable")
+    }
 }
 
 buildscript {
