@@ -27,7 +27,6 @@ fun migrate(dataSource: DataSource) {
     val statements = PostgresSchema.tenants() +
         PostgresSchema.documents(TableName.of("shows")) +
         PostgresSchema.documents(TableName.of("bookings")) +
-        PostgresSchema.jobs() +
         PostgresSchema.presence() +
         "CREATE INDEX IF NOT EXISTS bookings_show ON bookings ((doc -> 'show'))"
 
