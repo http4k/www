@@ -1,6 +1,6 @@
 [versions]
 amazon-s3 = "2.61.0"
-aws-lambda-java-events = "3.16.1"
+aws-lambda-java-events = "3.17.0"
 azure-search-documents = "12.2.1"
 forkhandles-bom = "4.0.0.0"
 google-http-client = "2.2.1"
