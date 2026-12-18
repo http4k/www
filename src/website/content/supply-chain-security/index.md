@@ -69,7 +69,7 @@ Each provenance attestation follows the [in-toto Statement v1](https://in-toto.i
 
 Provenance signing runs in a dedicated CI job, separate from the job that compiles the code. The build job holds no signing keys; a separate signing job - running no build logic - signs the artifacts and publishes them. This defence-in-depth reduces the risk of a compromised build tampering with signatures or exfiltrating signing material.
 
-## SLSA Level 3 Provenance
+## SLSA Provenance
 
 All http4k Enterprise Edition artifacts are published with **SLSA Build Level 2** provenance as standard, generated on hosted GitHub Actions infrastructure with signing isolated from the build (see Build Isolation, above).
 
