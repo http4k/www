@@ -5,7 +5,7 @@ ecosystem: http4k Core
 title: Changelog
 description: http4k Core Changelog
 aliases:
-  - /changelog
+  - /changelog/
 ---
 
 http4k is released in two flavours. Community releases (`A.B.C.D`) are published to Maven Central (repo1.maven.org) for everyone. Enterprise releases (`A.B.C.D-ee`) are published to [maven.http4k.org](https://maven.http4k.org) for [http4k Enterprise](/enterprise/) customers. See [Distribution](/distribution/) for more on the release channels.
