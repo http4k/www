@@ -33,7 +33,7 @@
 }
 
 .landing--ink .hero-title {
-    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-size: clamp(2.4rem, 4.7vw, 3.8rem);
     line-height: 1.04;
     letter-spacing: -0.03em;
     font-weight: 700;
@@ -43,6 +43,13 @@
 }
 
 .hero-em { color: var(--orange); }
+
+.hero-rotator { display: grid; }
+.hero-rotator__line { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0.6s; }
+.hero-rotator__line.is-active { opacity: 1; visibility: visible; }
+@media (max-width: 575.98px) {
+    .landing--ink .hero-rotator { font-size: clamp(1.5rem, calc(11vw - 6px), 2.4rem); }
+}
 
 .landing .hero-sub {
     font-size: 1.2rem;

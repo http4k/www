@@ -1,0 +1,18 @@
+- lines: ["Server as a", "Function.", "We meant it"]
+  em: literally
+  tail: "."
+- lines: ["Remember when", "your JVM apps", "used to be"]
+  em: simple
+  tail: "?"
+- lines: ["What you read in", "your editor is", "exactly what"]
+  em: runs
+  tail: "."
+- lines: ["Your whole app,", "tested end to end,", "in-memory, in"]
+  em: milliseconds
+  tail: "."
+- lines: ["No proxies. No", "surprises. Just", "code you can"]
+  em: follow
+  tail: "."
+- lines: ["Didn't we ditch", "J2EE because", "it was"]
+  em: complicated
+  tail: "?"

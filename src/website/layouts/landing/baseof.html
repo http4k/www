@@ -11,7 +11,40 @@
         <div class="row align-items-center h-100 g-5">
             <div class="col-lg-6">
                 <div class="hero-kicker">// THE FUNCTIONAL TOOLKIT FOR KOTLIN&nbsp;&nbsp;·&nbsp;&nbsp;SINCE 2017</div>
-                <h1 class="hero-title">Server as a Function.<br>We meant it <span class="hero-em">literally</span>.</h1>
+                <h1 class="hero-title hero-rotator" id="heroRotator">
+                    {{- range $i, $h := hugo.Data.headlines -}}
+                    <span class="hero-rotator__line{{ if eq $i 0 }} is-active{{ end }}"{{ if ne $i 0 }} aria-hidden="true"{{ end }}>{{ range $h.lines }}{{ . }}<br>{{ end }}<span class="hero-em">{{ $h.em }}</span>{{ $h.tail }}</span>
+                    {{- end -}}
+                </h1>
+                <script>
+                (function () {
+                    var rotator = document.getElementById("heroRotator");
+                    var lines = rotator.querySelectorAll(".hero-rotator__line");
+                    var current = 0;
+                    var timer = null;
+
+                    function select(i) {
+                        current = i;
+                        lines.forEach(function (line, j) {
+                            line.classList.toggle("is-active", j === i);
+                            if (j === i) line.removeAttribute("aria-hidden"); else line.setAttribute("aria-hidden", "true");
+                        });
+                    }
+
+                    select(Math.floor(Math.random() * lines.length));
+                    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                    if (reduceMotion || lines.length < 2) return;
+                    function stop() { if (timer) { clearInterval(timer); timer = null; } }
+                    function start() {
+                        stop();
+                        timer = setInterval(function () { select((current + 1) % lines.length); }, 6000);
+                    }
+
+                    rotator.addEventListener("mouseenter", stop);
+                    rotator.addEventListener("mouseleave", start);
+                    start();
+                })();
+                </script>
                 <p class="hero-sub">No annotations. No reflection. No container. No magic. Just immutable
                     Kotlin functions you can read, test in-memory in milliseconds, and actually trust in
                     production - from your first endpoint to your hundredth service.</p>
