@@ -42,6 +42,6 @@ For deployments that cannot upgrade immediately, explicitly supply a `nonceVerif
 |------------------|---------------------------------------------------------------------------------------------------|
 | 11/07/2021 20:48 | Vulnerability introduced alongside `DigestAuthProvider` (commit `8a52b615b1`)                     |
 | 26/05/2026 18:32 | Discovered during the Claude-assisted security review pass; default removed (commit `4f904b4692`) |
-| 27/05/2026 09:07 | Fix released in http4k CE v6.48.0.0 and http4k EE LTS v5.42.0.0 / v4.51.0.0                       |
+| 27/05/2026 09:07 | Fix released in http4k CE v6.48.0.0 and http4k EE LTS v5.51.0.0 / v4.51.0.0                       |
 | 01/06/2026 16:12 | Advisory `GHSA-c7jm-38gq-h67h` opened on GitHub                                                   |
 | 16/06/2026 14:06 | Public disclosure                                                                                 |

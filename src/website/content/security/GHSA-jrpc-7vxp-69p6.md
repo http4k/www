@@ -42,6 +42,6 @@ For deployments that cannot upgrade immediately, wrap `reverseProxy()` with a ho
 |------------------|--------------------------------------------------------------------------------------------------------------|
 | 03/07/2025 18:58 | Matcher concept introduced with `Contains` as default (commit `0121b05537`)                                  |
 | 27/05/2026 21:21 | Discovered during the Claude-assisted security review pass; default changed to `Exact` (commit `54c6385615`) |
-| 30/05/2026 12:50 | Fix released in http4k CE v6.49.0.0 and http4k EE LTS v5.42.0.0 / v4.51.0.0                                  |
+| 30/05/2026 12:50 | Fix released in http4k CE v6.49.0.0 and http4k EE LTS v5.51.0.0 / v4.51.0.0                                  |
 | 01/06/2026 16:19 | Advisory `GHSA-jrpc-7vxp-69p6` opened on GitHub                                                              |
 | 16/06/2026 14:06 | Public disclosure                                                                                            |
