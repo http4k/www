@@ -13,6 +13,6 @@
 - lines: ["No proxies. No", "surprises. Just", "code you can"]
   em: follow
   tail: "."
-- lines: ["Didn't we ditch", "J2EE because", "it was"]
+- lines: ["Didn't we stop", "using J2EE", "because it was"]
   em: complicated
   tail: "?"
