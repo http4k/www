@@ -42,7 +42,7 @@ params:
 
   versions:
     http4k: "6.61.0.0"
-    http4k-ee: "6.71.0.0-ee"
+    http4k-ee: "6.72.0.0-ee"
     http4k-lts: "5.50.0.0-lts"
 
   favicons:
